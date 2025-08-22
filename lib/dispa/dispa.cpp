@@ -1,0 +1,107 @@
+#include "dispa.h"
+#include "timer.h"
+#include "ampu.h"
+
+// MULTIPLEXADO PARA EL VALOR DE TENSIÓN
+void fundis(uint8_t num_dis_final) // función doisplay
+{
+  static uint16_t dispa[14] =
+      {
+          /*dcbapgfe*/
+          0b11110011, // 0: enciende a, b, c, d, e, f
+          0b01100000, // 1: enciende b, c
+          0b10110101, // 2: enciende a, b, d, e, g
+          0b11110100, // 3: enciende a, b, c, d, g
+          0b01100110, // 4: enciende b, c, f, g
+          0b11010110, // 5: enciende a, c, d, f, g
+          0b11011111, // 6: enciende a, c, d, e, f, g
+          0b01110000, // 7: enciende a, b, c
+          0b11111111, // 8: enciende a, b, c, d, e, f, g
+          0b11110110, // 9: enciende a, b, c, d, f, g
+
+          0b00000000, // VALORES PARA EL BINARIO
+          0b01000000, // VALORES PARA EL BINARIO
+          0b00000001, // VALORES PARA EL BINARIO
+          0b01000001  // VALORES PARA EL BINARIO
+      };
+  PORTD = (PORTD & 0b00001111) | ((~dispa[num_dis_final] & 0b11110000)); // enmascarar para PORTD: PD4 a PB3
+  PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0
+}
+/////////////////////////////////////////////////
+// ACTIVACIÓN DEL DISPLAY Y ENVIADOR DE DATOS PARA EL MUESTREO
+void multiplex(uint16_t num_dis, uint8_t modo) 
+{
+  static uint32_t vartime = 0; // conjunto con el gater del tiempo para crear un bien muestreo
+
+    uint16_t dispa_1 = 0; // dato a mandar en el multiplexado
+    uint16_t dispa_2 = 0; // dato a mandar en el multiplexado
+    uint16_t dispa_3 = 0; // dato a mandar en el multiplexado
+    uint16_t dispa_4 = 0; // dato a mandar en el multiplexado
+
+    switch (modo)
+    {
+      case DECIMAL: // Conversor del Decimal
+        dispa_1 = (num_dis / 1000) % 10;
+        dispa_2 = (num_dis / 100) % 10;
+        dispa_3 = (num_dis / 10) % 10;
+        dispa_4 = num_dis % 10;      
+        break;
+
+      case BINARIO: // Conversor del Binario
+        dispa_1 = 10 + ((num_dis & 0b11000000)>>6);
+        dispa_2 = 10 + ((num_dis & 0b00110000)>>4);
+        dispa_3 = 10 + ((num_dis & 0b00001100)>>2);
+        dispa_4 = 10 + ((num_dis & 0b00000011));      
+        break;
+    }
+
+  if (get_time() > vartime)
+  {
+    // delay n bloqueante
+
+    static uint8_t cnt_dispa = 0;
+
+    PORTD &= ~((1 << PD2) | (1 << PD3));
+    PORTB &= ~((1 << PB4) | (1 << PB5));
+    set_bit(PORTB, PB3); // punto
+
+    switch (cnt_dispa)
+    {
+      // ************************************************************* /
+    case 0:
+      PORTD |= (1 << PD2);
+      fundis(dispa_1); // miles
+
+      set_bit(PORTB, PB3);
+      break;
+      //************************************************************* /
+    case 1:
+      PORTD |= (1 << PD3);
+      fundis(dispa_2); // centena
+
+      set_bit(PORTB, PB3);
+      break;
+      //************************************************************* /
+    case 2:
+      PORTB |= (1 << PB4);
+      fundis(dispa_3); // decena
+
+      set_bit(PORTB, PB3);
+      break;
+      //************************************************************* /
+    case 3:
+      PORTB |= (1 << PB5);
+      fundis(dispa_4); // unidad
+
+      set_bit(PORTB, PB3);
+      break;
+      //************************************************************* /
+    }
+    if (cnt_dispa++ >= 3)
+      cnt_dispa = 0; //(cnt_dispa++ >= 3)? cnt_dispa =0 : cnt_dispa;
+
+    vartime = get_time() + T_MUX;
+  }
+}
+/////////////////////////////////////////////////
+/////////////////////////////////////////////////

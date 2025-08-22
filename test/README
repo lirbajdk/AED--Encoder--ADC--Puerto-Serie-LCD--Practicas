@@ -1,0 +1,37 @@
+
+This directory is intended for PlatformIO Unit Testing and project tests.
+
+Unit Testing is a software testing method by which individual units of
+source code, sets of one or more MCU program modules together with associated
+control data, usage procedures, and operating procedures, are tested to
+determine whether they are fit for use. Unit testing finds problems early
+in the development cycle.
+
+More information about PlatformIO Unit Testing:
+- https://docs.platformio.org/page/plus/unit-testing.html
+
+(a) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN1 (pin PC1) del Arduino Nano y visualice el resultado en ocho LEDs (utilice dos segmentos solamente de cada display) del entrenador de manera que:
+
+    -   La conversión debe interpretarse en 8 bits. Para esto puede realizar una conversión en 10 bits y desplazar los mismos a 
+        fin de descartar los 2 de mas bajo peso o utilizar la opción del registro ADMUX para justificar a la izquierda (ADLAR)
+    -   Al presionar un pulsador conectado a AN0 (cualquiera) se produce una nueva conversión.
+
+(b) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 3 (tres) visualizadores (display) 7 segmentos. Para esto DEBE utilizar lo desarrollado en el TP de multiplexado. 
+
+    -   La conversión se realiza utilizando solo los 8 bits mas significativos despreciando los bits menos significativos. Dicho dato deberá aparecer en decimal sobre los visualizadores 
+    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
+    -   Dado que el modo del conversor es de 8 bits, el rango de datos a visualizarse se encontrará entre 000 y 255.
+    -   Utilice la función de 4 dígitos del TP de multiplexado y modifíquela para su uso con solo tres displays.
+
+(c) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 4 (cuatro) visualizadores (display) 7 segmentos de manera que:
+    -   La conversión se realiza en 10 bits. Dicho dato deberá aparecer en decimal sobre los visualizadores.
+    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
+    -   Dado que el modo del conversor es de 10 bits, el rango de datos a visualizarse se encontrará entre 0000 y 1023.
+
+(d) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 4 (cuatro) visualizadores (display) 7 segmentos de manera que:
+    -   La conversión se realiza en 10 bits. Dicho dato deberá aparecer en miliVolts sobre los visualizadores
+    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
+    -   Dado que el modo del conversor es de 10 bits, el rango de datos a visualizarse deberá convertirse a su equivalente en miliVolts, por lo que ahora los valores se encontrarán entre 0000 mV y 4995 mV (ver enlace anterior)
+
+(e) Mediante los pulsadores conectados a AN0 (deberá ingresar el potenciometro por AN1 modificando la entrada del multiplexor), el microentrenador deberá configurarse para realizar selectivamente los cuatro puntos anteriores: presionar el primer pulsador ejecuta la opción (a) del tp, el segundo la (b), el tercero la (c), etc.
+y se queda!

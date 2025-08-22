@@ -1,0 +1,27 @@
+#ifndef encoder_H
+#define encoder_H
+
+#include <Arduino.h>
+
+uint16_t get_AD(uint8_t channel);
+// Definición de pines del encoder
+#define ENCODER_A PC1   // (PCINT0)
+#define ENCODER_B PC2   // (PCINT1)
+#define ENCODER_BTN PC3 // Pin 10 (PCINT2) - opcional
+
+// Máscaras para los pines del encoder
+#define ENCODER_A_MASK (1 << ENCODER_A)
+#define ENCODER_B_MASK (1 << ENCODER_B)
+#define ENCODER_BTN_MASK (1 << ENCODER_BTN)
+
+
+// Prototipos de funciones
+    void encoder_init();
+    void pcint_init();
+    uint8_t read_encoder_pins();
+    void encoder();
+
+
+#endif
+
+
