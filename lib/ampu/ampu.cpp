@@ -42,23 +42,31 @@ void modo_manual() // uint16_t numero
         break;
   
     case BOTO_1:   // BOTÓN 1
+        {
         uint16_t nbin_AD1 = (uint32_t)get_AD(1) * 50 / 200;
         multiplex(nbin_AD1, BINARIO); 
+        }
         break;
 
     case BOTO_2:   // BOTÓN 2
+        {
         uint16_t n255_AD1  = (uint32_t)get_AD(1) * 50 / 200;
         multiplex(n255_AD1, DECIMAL);
+        }
         break;
 
     case BOTO_3:   // BOTÓN 3
+        {
         uint16_t n1023_AD1  = (uint32_t)get_AD(1) * 5000 / 4995;
         multiplex(n1023_AD1, DECIMAL);
+        }
         break;
         
     case BOTO_4:    // BOTÓN 4
+        {
         uint16_t n4995_AD1  = (uint32_t)get_AD(1) * 5000 / 1024;
         multiplex(n4995_AD1, DECIMAL);
+        }
         break;
     }
 }
