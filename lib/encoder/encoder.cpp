@@ -4,39 +4,39 @@
 #include "encoder.h"
 
 // Variables globales
-volatile int16_t encoder_count = 0;
+volatile uint16_t encoder_count = 2;
 volatile uint8_t encoder_state = 0;
-volatile uint8_t encoder_prev_state = 0;
 
 
 // Interrupción por cambio en Puerto C (PCINT8-14)
 ISR(PCINT1_vect)
 {
     uint8_t current_state = read_encoder_pins();
+    
+    static uint8_t encoder_prev_state = 0;
 
+    uint8_t state_change = (encoder_prev_state << 2) | current_state;
     // Detectar transición
     if (current_state != encoder_prev_state)
     {
         // Máquina de estados para decodificar el encoder
-        uint8_t state_change = (encoder_prev_state << 2) | current_state;
-
         switch (state_change)
         {
         case 0b0001: // 00 -> 01: giro horario
         case 0b0111: // 01 -> 11: giro horario
         case 0b1110: // 11 -> 10: giro horario
         case 0b1000: // 10 -> 00: giro horario
-            encoder_count++;
+            encoder_count = 1;
             break;
 
         case 0b0010: // 00 -> 10: giro antihorario
         case 0b1011: // 10 -> 11: giro antihorario
         case 0b1101: // 11 -> 01: giro antihorario
         case 0b0100: // 01 -> 00: giro antihorario
-            encoder_count--;
+            encoder_count = 0;
             break;
         }
-        
+
         encoder_prev_state = current_state;
     }
 }
@@ -55,7 +55,7 @@ void encoder_init(void)
     PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK);
     
     // Leer estado inicial
-    encoder_prev_state = read_encoder_pins();
+    //encoder_prev_state = read_encoder_pins();
 }
 
 // Inicializar interrupciones PCINT para Puerto C
@@ -75,10 +75,10 @@ void pcint_init(void)
 
 void encoder()
 {
-    int16_t last_count = 0;
+    uint16_t last_count = 0;
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
-    int16_t current_count = encoder_count;
+    uint16_t current_count = encoder_count;
     sei();
     // Si el contador cambió, mostrar el valor
     if (current_count != last_count)
@@ -90,5 +90,6 @@ void encoder()
         // Aquí puedes agregar tu lógica para usar el valor del encoder
         // Por ejemplo: controlar un display, ajustar parámetros, etc.
     }else multiplex(2, BINARIO);
+
 
 }

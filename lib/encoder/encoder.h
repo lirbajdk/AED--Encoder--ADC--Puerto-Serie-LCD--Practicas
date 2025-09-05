@@ -20,6 +20,7 @@ uint16_t get_AD(uint8_t channel);
     void pcint_init();
     uint8_t read_encoder_pins();
     void encoder();
+    uint8_t encoder_giro(uint8_t enco);
 
 
 #endif
