@@ -78,7 +78,7 @@ void pcint_init(void)
 void encoder()
 {
     //static uint32_t time = 0; //uint16_t last_count = 0;    //uint8_t cnt = read_encoder_pins();    //uint8_t last_state = 0;
-
+    static uint8_t cnt = 0;  
 
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
@@ -89,15 +89,26 @@ void encoder()
     switch (current_count)
     {
     case 0: 
-        multiplex(1, BINARIO_1);
+        multiplex(cnt, DECIMAL); // cambios entre BINARIO_1 o el _2 y DECIMAL para variar entre puntos
+        cnt++;
+        encoder_count = 2;
+
+        //cnt > 15 ? cnt = 15: cnt; 
+
+        // multiplex(1, BINARIO_1);
         break;
     case 1:
-        multiplex(2, BINARIO_1);
+        multiplex(cnt, DECIMAL);
+        cnt--;
+        encoder_count = 2;
+        //cnt < 0 ? cnt = 0: cnt; 
+
+        // multiplex(2, BINARIO_1);
         break;
     case 2:
-        multiplex(0, BINARIO_1);
+        multiplex(cnt, DECIMAL);
         break;    
     }
 
-    
+
 }
