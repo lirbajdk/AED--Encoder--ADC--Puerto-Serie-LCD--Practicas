@@ -10,28 +10,31 @@ in the development cycle.
 More information about PlatformIO Unit Testing:
 - https://docs.platformio.org/page/plus/unit-testing.html
 
-(a) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN1 (pin PC1) del Arduino Nano y visualice el resultado en ocho LEDs (utilice dos segmentos solamente de cada display) del entrenador de manera que:
+Se puede conectar en 3 pines no utilizados del microentrenador (ej:PC0,PC1 y PC2) teniendo en cuenta no utilizar interrupciones externas ya que están ocupadas en pines dedicados al display de 7 segmentos. Para el siguiente trabajo se desea utilizar el encoder en las siguientes modalidades:
 
-    -   La conversión debe interpretarse en 8 bits. Para esto puede realizar una conversión en 10 bits y desplazar los mismos a 
-        fin de descartar los 2 de mas bajo peso o utilizar la opción del registro ADMUX para justificar a la izquierda (ADLAR)
-    -   Al presionar un pulsador conectado a AN0 (cualquiera) se produce una nueva conversión.
+    1-  Leer los pulsos provenientes del encoder indicando los mismos en un led
 
-(b) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 3 (tres) visualizadores (display) 7 segmentos. Para esto DEBE utilizar lo desarrollado en el TP de multiplexado. 
+    2-  Leer los pulsos provenientes del encoder indicando en un led los pulsos y en otro el sentido de giro (encendido GIRO DERECHA, apagado GIRO IZQUIERDA)
 
-    -   La conversión se realiza utilizando solo los 8 bits mas significativos despreciando los bits menos significativos. Dicho dato deberá aparecer en decimal sobre los visualizadores 
-    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
-    -   Dado que el modo del conversor es de 8 bits, el rango de datos a visualizarse se encontrará entre 000 y 255.
-    -   Utilice la función de 4 dígitos del TP de multiplexado y modifíquela para su uso con solo tres displays.
+    3-  Con el giro del encoder in/decrementar la cuenta binaria representada en 4 bits en los leds
 
-(c) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 4 (cuatro) visualizadores (display) 7 segmentos de manera que:
-    -   La conversión se realiza en 10 bits. Dicho dato deberá aparecer en decimal sobre los visualizadores.
-    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
-    -   Dado que el modo del conversor es de 10 bits, el rango de datos a visualizarse se encontrará entre 0000 y 1023.
+    4-  Con el giro del encoder in/decrementar la cuenta decimal de 0 a 9 en un display 7 segmentos
 
-(d) Realizar un programa que convierta a digital  un nivel de tensión (de 0 a 5V) presente en el canal AN0 (pin PC0) del Arduino Nano y visualice el resultado en 4 (cuatro) visualizadores (display) 7 segmentos de manera que:
-    -   La conversión se realiza en 10 bits. Dicho dato deberá aparecer en miliVolts sobre los visualizadores
-    -   La conversión del dato se realizará en forma continua, es decir sin la necesidad de presionar ningún pulsador.
-    -   Dado que el modo del conversor es de 10 bits, el rango de datos a visualizarse deberá convertirse a su equivalente en miliVolts, por lo que ahora los valores se encontrarán entre 0000 mV y 4995 mV (ver enlace anterior)
+    5-  Con el giro del encoder in/decrementar la cuenta decimal de 00 a 99 en 2 display 7 segmentos y memorizar un valor del rango cada vez que se pulsa el eje (memorice en RAM 5 valores como mínimo). Presionado un pulsador en un puerto a elección se visualiza el valor almacenado luego de cada accionamiento.
 
-(e) Mediante los pulsadores conectados a AN0 (deberá ingresar el potenciometro por AN1 modificando la entrada del multiplexor), el microentrenador deberá configurarse para realizar selectivamente los cuatro puntos anteriores: presionar el primer pulsador ejecuta la opción (a) del tp, el segundo la (b), el tercero la (c), etc.
-y se queda!
+    6-  Utilizando sus funciones de multiplexado (TP N°1) realice un temporizador regresivo de 59 minutos 59 segundos, donde el encoder permita configurar el valor desde donde se inicia el tiempo descendente. La cuenta regresiva inicia al pulsar el eje del encoder. Si al momento de descontar se pulsa nuevamente, el mismo pone en pausa la cuenta y solo la reinicia si se vuelve a pulsar. Al finalizar la cuenta todos los display parpadean colocando 88:88 a ritmo de 500ms durante 10 segundos, luego de esto el temporizador vuelve al valor configurado inicialmente (debe permitir modificaciones). Se recomienda diseñar/diagramar el funcionamiento (en papel y lápiz) utilizando diagramas de estados:
+
+
+
+
+apra el 1
+
+        //if (cnt != last_state)
+    //{
+    //    
+    //    PORTD ^= (1 << 4);
+    //    //multiplex(192, BINARIO_2);
+    //    
+    //}//else multiplex(0, BINARIO_2);
+    ////else PORTD &= ~(1<<4);
+    //last_state = cnt;

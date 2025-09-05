@@ -31,8 +31,10 @@ void fundis(uint8_t num_dis_final) // función doisplay
           0b00000010, // VALORES PARA EL BINARIO_2
           0b00100010  // VALORES PARA EL BINARIO_2
       };
+
+
   PORTD = (PORTD & 0b00001111) | ((~dispa[num_dis_final] & 0b11110000)); // enmascarar para PORTD: PD4 a PB3
-  PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0
+  PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0      // por este punto lo que vy a ahcer es desabilitar el apagado de todos los segmentos voy a dejar los de arriba a libertad 
 }
 /////////////////////////////////////////////////
 // ACTIVACIÓN DEL DISPLAY Y ENVIADOR DE DATOS PARA EL MUESTREO
