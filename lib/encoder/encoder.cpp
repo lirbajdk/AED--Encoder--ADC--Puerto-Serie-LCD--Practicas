@@ -4,9 +4,7 @@
 #include "encoder.h"
 
 // Variables globales
-volatile uint16_t encoder_count = 2;
-volatile uint8_t encoder_state = 0;
-
+uint8_t encoder_count = 2;
 
 // Interrupción por cambio en Puerto C (PCINT8-14)
 ISR(PCINT1_vect)
@@ -75,21 +73,22 @@ void pcint_init(void)
 
 void encoder()
 {
-    uint16_t last_count = 0;
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
-    uint16_t current_count = encoder_count;
+    uint8_t current_count = encoder_count;
     sei();
-    // Si el contador cambió, mostrar el valor
-    if (current_count != last_count)
+
+    switch (current_count)
     {
-        last_count = current_count;
-
-        // Parpadear LED para indicar movimiento
+    case 0: 
         multiplex(1, BINARIO);
-        // Aquí puedes agregar tu lógica para usar el valor del encoder
-        // Por ejemplo: controlar un display, ajustar parámetros, etc.
-    }else multiplex(2, BINARIO);
-
+        break;
+    case 1:
+        multiplex(2, BINARIO);
+        break;
+    case 2:
+        multiplex(0, BINARIO);
+        break;    
+    }
 
 }
