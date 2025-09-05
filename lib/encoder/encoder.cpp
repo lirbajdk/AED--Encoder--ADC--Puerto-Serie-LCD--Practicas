@@ -91,16 +91,16 @@ void encoder()
         //multiplex(cnt, DECIMAL); // cambios entre BINARIO_1 o el _2 y DECIMAL para variar entre puntos
         cnt++;
         encoder_count = 2;
-        cnt > 9 ? cnt = 9 : cnt; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
-        cnt < 0 ? cnt = 0 : cnt;
+        cnt > 99 ? cnt = 99 : cnt; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
+        cnt <= 0 ? cnt = 0 : cnt;
 
         break;
     case 1:
         //multiplex(cnt, DECIMAL);
         cnt--;
         encoder_count = 2;
-        cnt > 9 ? cnt = 9 : cnt;
-        cnt < 0 ? cnt = 0 : cnt;
+        cnt <= 1 ? cnt = 1 : cnt;
+        cnt > 99 ? cnt = 99 : cnt;
 
         break;
     case 2:
