@@ -2,10 +2,12 @@
 #include "timer.h"
 #include "ampu.h"
 
+//PD4 sector de arriba 
+
 // MULTIPLEXADO PARA EL VALOR DE TENSIÓN
 void fundis(uint8_t num_dis_final) // función doisplay
 {
-  static uint16_t dispa[14] =
+  static uint16_t dispa[18] =
       {
           /*dcbapgfe*/
           0b11110011, // 0: enciende a, b, c, d, e, f
@@ -19,10 +21,15 @@ void fundis(uint8_t num_dis_final) // función doisplay
           0b11111111, // 8: enciende a, b, c, d, e, f, g
           0b11110110, // 9: enciende a, b, c, d, f, g
 
-          0b00000000, // VALORES PARA EL BINARIO
-          0b01000000, // VALORES PARA EL BINARIO
-          0b00000001, // VALORES PARA EL BINARIO
-          0b01000001  // VALORES PARA EL BINARIO
+          0b00000000, // VALORES PARA EL BINARIO_1
+          0b01000000, // VALORES PARA EL BINARIO_1
+          0b00000001, // VALORES PARA EL BINARIO_1
+          0b01000001, // VALORES PARA EL BINARIO_1
+
+          0b00000000, // VALORES PARA EL BINARIO_2   //e3sto funciona con las leytritas de arba
+          0b00100000, // VALORES PARA EL BINARIO_2
+          0b00000010, // VALORES PARA EL BINARIO_2
+          0b00100010  // VALORES PARA EL BINARIO_2
       };
   PORTD = (PORTD & 0b00001111) | ((~dispa[num_dis_final] & 0b11110000)); // enmascarar para PORTD: PD4 a PB3
   PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0
@@ -47,11 +54,17 @@ void multiplex(uint16_t num_dis, uint8_t modo)
         dispa_4 = num_dis % 10;      
         break;
 
-      case BINARIO: // Conversor del Binario
+      case BINARIO_1: // Conversor del Binario
         dispa_1 = 10 + ((num_dis & 0b11000000)>>6);
         dispa_2 = 10 + ((num_dis & 0b00110000)>>4);
         dispa_3 = 10 + ((num_dis & 0b00001100)>>2);
         dispa_4 = 10 + ((num_dis & 0b00000011));      
+        break;
+      case BINARIO_2: // Conversor del Binario
+        dispa_1 = 14 + ((num_dis & 0b11000000)>>6);
+        dispa_2 = 14 + ((num_dis & 0b00110000)>>4);
+        dispa_3 = 14 + ((num_dis & 0b00001100)>>2);
+        dispa_4 = 14 + ((num_dis & 0b00000011));      
         break;
     }
 

@@ -1,10 +1,12 @@
 #include <Arduino.h>
 #include "ampu.h"
 #include "dispa.h"
+#include "timer.h"
 #include "encoder.h"
 
 // Variables globales
 uint8_t encoder_count = 2;
+uint8_t enco_cnt_seg = 2;
 
 // Interrupción por cambio en Puerto C (PCINT8-14)
 ISR(PCINT1_vect)
@@ -25,6 +27,7 @@ ISR(PCINT1_vect)
         case 0b1110: // 11 -> 10: giro horario
         case 0b1000: // 10 -> 00: giro horario
             encoder_count = 1;
+            enco_cnt_seg == 1 ? enco_cnt_seg++ : enco_cnt_seg = 1;
             break;
 
         case 0b0010: // 00 -> 10: giro antihorario
@@ -32,6 +35,7 @@ ISR(PCINT1_vect)
         case 0b1101: // 11 -> 01: giro antihorario
         case 0b0100: // 01 -> 00: giro antihorario
             encoder_count = 0;
+            enco_cnt_seg == 0 ? enco_cnt_seg-- : enco_cnt_seg = 0;
             break;
         }
 
@@ -73,22 +77,39 @@ void pcint_init(void)
 
 void encoder()
 {
+#include "dispa.h"
+    static uint32_t time = 0;
+    uint16_t last_count = 0;
+    uint16_t last_state = 0;
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
     uint8_t current_count = encoder_count;
     sei();
-
+    if (enco_cnt_seg != last_state)
+    {
+        
+        // PORTD |= (1<<4);
+        multiplex(192, BINARIO_2);
+        
+    }else multiplex(0, BINARIO_2);
+    //else PORTD &= ~(1<<4);
+    last_state = enco_cnt_seg;
+    
+    /*if (get_time() >= time)
+    {
+        time = get_time() + 5; */  
+       
     switch (current_count)
     {
     case 0: 
-        multiplex(1, BINARIO);
+        multiplex(1, BINARIO_1);
         break;
     case 1:
-        multiplex(2, BINARIO);
+        multiplex(2, BINARIO_1);
         break;
     case 2:
-        multiplex(0, BINARIO);
+        multiplex(0, BINARIO_1);
         break;    
     }
-
+    //}
 }

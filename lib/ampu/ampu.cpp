@@ -44,7 +44,7 @@ void modo_manual() // uint16_t numero
     case BOTO_1:   // BOTÓN 1
         {
         uint16_t nbin_AD1 = (uint32_t)get_AD(1) * 50 / 200;
-        multiplex(nbin_AD1, BINARIO); 
+        multiplex(nbin_AD1, BINARIO_1); 
         }
         break;
 

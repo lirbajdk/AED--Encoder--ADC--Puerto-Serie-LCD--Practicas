@@ -26,8 +26,8 @@
 #define RAN_MIN_4 83 + 8
 #define RAN_MAX_4 83 - 8
 
-#define DECIMAL 10
-#define BINARIO 2
+// #define DECIMAL 10
+// #define BINARIO 2
 
 void config_timer0();
 void config_IO();
