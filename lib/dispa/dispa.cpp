@@ -62,12 +62,12 @@ void multiplex(uint16_t num_dis, uint8_t modo)
         dispa_3 = 10 + ((num_dis & 0b00001100)>>2);
         dispa_4 = 10 + ((num_dis & 0b00000011));      
         break;
-        
+
       case BINARIO_2: // Conversor del Binario
-        dispa_1 = 14 + ((num_dis & 0b10000000)>>6);
-        dispa_2 = 14 + ((num_dis & 0b00100000)>>4);
-        dispa_3 = 14 + ((num_dis & 0b00001000)>>2);
-        dispa_4 = 14 + ((num_dis & 0b00000010));      
+        dispa_1 = 14 + ((num_dis & 0b10000000)>>7);
+        dispa_2 = 14 + ((num_dis & 0b00100000)>>5);
+        dispa_3 = 14 + ((num_dis & 0b00001000)>>3);
+        dispa_4 = 14 + ((num_dis & 0b00000010)>>1);      
         break;
     }
 
