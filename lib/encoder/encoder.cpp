@@ -79,6 +79,7 @@ void encoder()
 {
     //static uint32_t time = 0; //uint16_t last_count = 0;    //uint8_t cnt = read_encoder_pins();    //uint8_t last_state = 0;
     static uint8_t cnt = 0;  
+    uint8_t remapeo = (cnt * 15) / 255;  
  
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
@@ -91,20 +92,20 @@ void encoder()
         //multiplex(cnt, DECIMAL); // cambios entre BINARIO_1 o el _2 y DECIMAL para variar entre puntos
         cnt++;
         encoder_count = 2;
-        cnt > 99 ? cnt = 99 : cnt; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
-        cnt <= 0 ? cnt = 0 : cnt;
+        /*cnt > 99 ? cnt = 99 : cnt; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
+        cnt <= 0 ? cnt = 0 : cnt;*/
 
         break;
     case 1:
         //multiplex(cnt, DECIMAL);
         cnt--;
         encoder_count = 2;
-        cnt <= 1 ? cnt = 1 : cnt;
-        cnt > 99 ? cnt = 99 : cnt;
+        /*cnt <= 1 ? cnt = 1 : cnt;
+        cnt > 99 ? cnt = 99 : cnt;*/
 
         break;
     case 2:
-        multiplex(cnt, DECIMAL);
+        multiplex(remapeo, BINARIO_1);
         break;    
     }
 }
