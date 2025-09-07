@@ -6,18 +6,25 @@
 
 // Variables globales
 uint8_t encoder_count = 2;
+uint8_t enco_bot = 0;
 //uint8_t enco_cnt_seg = 2;
 
 // Interrupción por cambio en Puerto C (PCINT8-14)
 ISR(PCINT1_vect)
 {
+    static uint32_t last_button_time = 0;
+
+    //uint8_t e_flg_bot = 0;   
     uint8_t current_state = read_encoder_pins();
     
     static uint8_t encoder_prev_state = 0;
 
     uint8_t state_change = (encoder_prev_state << 2) | current_state;
+    
+    uint8_t boton_presionado = (read_button() == 0);
+    
     // Detectar transición
-    if (current_state != encoder_prev_state)
+    if (current_state != encoder_prev_state && !boton_presionado)
     {
         // Máquina de estados para decodificar el encoder
         switch (state_change)
@@ -38,9 +45,29 @@ ISR(PCINT1_vect)
            //enco_cnt_seg == 0 ? enco_cnt_seg-- : enco_cnt_seg = 0;
             break;
         }
-
         encoder_prev_state = current_state;
     }
+        if (read_button() == 0) // Botón presionado
+    {
+        static uint32_t time = get_time();
+        if ((time - last_button_time) > DEBNCING) 
+        {
+            enco_bot = !enco_bot;  // Toggle del estado del botón
+            last_button_time = time;
+        }
+    }
+
+
+
+    /*
+    if (read_button() == 0) 
+    { // Botón presionado (lógica invertida por pull-up)
+        if (get_time() >= tiempo) 
+        {
+            enco_bot = ~enco_bot;
+            tiempo = get_time() + DEBOUNCING;
+        }
+    }*/
 }
 
 // Leer estado actual de los pines del encoder
@@ -49,12 +76,17 @@ uint8_t read_encoder_pins()
     return (PINC & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
 }
 
+// Leer estado del botón
+uint8_t read_button() {
+    return (PINC & ENCODER_BTN_MASK); // 0 = presionado, 1 = no presionado
+}
+
 // Inicializar pines del encoder
 void encoder_init(void) 
 {
     // Configurar pines como entrada con pull-up
-    DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK);
-    PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK);
+    DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK | ENCODER_BTN_MASK);
+    PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK | ENCODER_BTN_MASK);
     
     // Leer estado inicial
     //encoder_prev_state = read_encoder_pins();
@@ -69,43 +101,72 @@ void pcint_init(void)
     // Configurar máscara para los pines específicos
     PCMSK1 |= (1 << PCINT9);   // PC0 (ENCODER_A)
     PCMSK1 |= (1 << PCINT10);   // PC1 (ENCODER_B)
-    // PCMSK1 |= (1 << PCINT10);  // PC2 (botón - opcional)
+    PCMSK1 |= (1 << PCINT11);  // PC2 (botón - opcional)
     
     // Habilitar interrupciones globales
     sei();
 }
 
-void encoder()
+void encoder(uint8_t m)
 {
-    //static uint32_t time = 0; //uint16_t last_count = 0;    //uint8_t cnt = read_encoder_pins();    //uint8_t last_state = 0;
+    // para indicar el valor del remapeo puede ser 9 o 99
+    uint8_t slc = 0;
+    switch (m)
+    {
+/************************ */
+    case CONFIG_9:
+        slc = 9;
+        break;
+/************************ */
+    case CONFIG_99:
+        slc = 99;
+        break;
+/************************ */
+    case CONFIG_CUENTA:
+
+        break;
+    }
+    /*--------------------------------------*/
+    static uint8_t vec_mem[6] = {0,0,0,0,0,0};
     static uint8_t cnt = 0;  
-    uint8_t remapeo = (cnt * 15) / 255;  
- 
+    uint8_t remapeo = (cnt * slc) / 255;  // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0 
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
     uint8_t current_count = encoder_count;
     sei();
-
+    /*-----------------------------------------*/
+    /*------------GUARDA DE MEMORIA------------*/
+    if(enco_bot != 0) 
+    {
+        uint8_t clic_enco = remapeo;
+        for (static uint8_t i = 0; i < MAX_MEMORIA; i++)
+        {   vec_mem[i] = clic_enco;     }
+    }
+    /*------------GUARDA DE MEMORIA------------*/
+    /*-----------------------------------------*/
+    /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
     switch (current_count)
     {
-    case 0: 
-        //multiplex(cnt, DECIMAL); // cambios entre BINARIO_1 o el _2 y DECIMAL para variar entre puntos
+    /***********************************/
+    case 0: // AUMENTO DE VALORES
         cnt++;
+        remapeo == slc ? remapeo = slc : remapeo; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
         encoder_count = 2;
-        /*cnt > 99 ? cnt = 99 : cnt; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
-        cnt <= 0 ? cnt = 0 : cnt;*/
 
         break;
-    case 1:
-        //multiplex(cnt, DECIMAL);
+    /***********************************/
+    case 1: // DESAUMENTO DE VALORES
         cnt--;
+        remapeo == 1 ? remapeo = 1 : remapeo;  //limites para que no se zarpe del 0 a 99 o del 99 al 0, es goti 
         encoder_count = 2;
-        /*cnt <= 1 ? cnt = 1 : cnt;
-        cnt > 99 ? cnt = 99 : cnt;*/
 
         break;
-    case 2:
-        multiplex(remapeo, BINARIO_1);
-        break;    
+    /***********************************/
+    case 2: // PARA MOSTRAR EN DISPLAYS
+        multiplex(remapeo, DECIMAL);
+        break; 
+    /***********************************/   
     }
+    /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
+
 }

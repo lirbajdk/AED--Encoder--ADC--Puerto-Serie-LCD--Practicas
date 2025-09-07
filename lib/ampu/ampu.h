@@ -54,5 +54,19 @@ typedef enum
     BOTO_4,
     BOTO_SET
 }boto_t;
+//--------------------//
+////////////////////////
+//----CONFIGURACÓN----//
+typedef enum
+{
+    CONFIG_9,
+    CONFIG_99,
+    CONFIG_CUENTA
+}config_t;
+//----CONFIGURACÓN----//
+////////////////////////
+//--------------------//
+
+
 
 #endif

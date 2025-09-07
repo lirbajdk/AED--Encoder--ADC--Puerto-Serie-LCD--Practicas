@@ -2,6 +2,7 @@
 #include "dispa.h"
 #include "timer.h"
 #include "adc.h"
+#include "encoder.h"
 
 void config_timer0()
 {
@@ -24,6 +25,7 @@ void config_IO()
 //------SECUENCIA-----//
 void modo_manual() // uint16_t numero
 {
+    
     static boto_t boto = BOTO_SET;
     uint16_t n_button  = (uint32_t)get_AD(0) * 500 / 1024;
         // uint16_t enc_pulse_a  = (uint32_t)get_AD(0) * 500 / 1024;
@@ -43,27 +45,42 @@ void modo_manual() // uint16_t numero
   
     case BOTO_1:   // BOTÓN 1
         {
-        uint16_t nbin_AD1 = (uint32_t)get_AD(1) * 50 / 200;
-        multiplex(nbin_AD1, BINARIO_1); 
+            encoder(CONFIG_9);
+
+        // uint16_t nbin_AD1 = (uint32_t)get_AD(1) * 50 / 200;
+        // multiplex(nbin_AD1, BINARIO_1); 
         }
         break;
 
     case BOTO_2:   // BOTÓN 2
         {
-        uint16_t n255_AD1  = (uint32_t)get_AD(1) * 50 / 200;
-        multiplex(n255_AD1, DECIMAL);
+            encoder(CONFIG_99);
+        // uint16_t n255_AD1  = (uint32_t)get_AD(1) * 50 / 200;
+        // multiplex(n255_AD1, DECIMAL);
         }
         break;
 
     case BOTO_3:   // BOTÓN 3
         {
-        uint16_t n1023_AD1  = (uint32_t)get_AD(1) * 5000 / 4995;
-        multiplex(n1023_AD1, DECIMAL);
+            
+
+            static uint32_t time_p = 0;
+            if(get_time() >= time_p)
+            {
+                
+            }
+
+
+
+            time_p = get_time() + PRESS;
+        // uint16_t n1023_AD1  = (uint32_t)get_AD(1) * 5000 / 4995;
+        // multiplex(n1023_AD1, DECIMAL);
         }
         break;
         
     case BOTO_4:    // BOTÓN 4
         {
+            encoder(CONFIG_CUENTA);
         uint16_t n4995_AD1  = (uint32_t)get_AD(1) * 5000 / 1024;
         multiplex(n4995_AD1, DECIMAL);
         }

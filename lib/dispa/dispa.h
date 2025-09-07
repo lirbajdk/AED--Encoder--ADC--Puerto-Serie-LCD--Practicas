@@ -12,6 +12,8 @@
 #define DECIMAL 10
 #define BINARIO_1 2
 #define BINARIO_2 3
+#define PRESS 2000 //segundos 
+
 
 
 
