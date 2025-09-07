@@ -111,15 +111,18 @@ void encoder(uint8_t m)
 {
     // para indicar el valor del remapeo puede ser 9 o 99
     uint8_t slc = 0;
+    uint8_t vec_fil = 0;
     switch (m)
     {
 /************************ */
     case CONFIG_9:
         slc = 9;
+        vec_fil = 0; 
         break;
 /************************ */
     case CONFIG_99:
         slc = 99;
+        vec_fil = 1;
         break;
 /************************ */
     case CONFIG_CUENTA:
@@ -127,21 +130,26 @@ void encoder(uint8_t m)
         break;
     }
     /*--------------------------------------*/
-    static uint8_t vec_mem[6] = {0,0,0,0,0,0};
+    static uint8_t vec_mem[2][6] = {
+                    {0,0,0,0,0,0},
+                    {0,0,0,0,0,0}  };
     static uint8_t cnt = 0;  
     uint8_t remapeo = (cnt * slc) / 255;  // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0 
+    static uint8_t ea_enco_bot = 0; // estado anteioro del eje del encoder
+    
     // Leer valor actual de forma segura (deshabilitando interrupciones)
     cli();    
     uint8_t current_count = encoder_count;
     sei();
     /*-----------------------------------------*/
     /*------------GUARDA DE MEMORIA------------*/
-    if(enco_bot != 0) 
+    if(enco_bot != 0 && ea_enco_bot != 1) 
     {
         uint8_t clic_enco = remapeo;
         for (static uint8_t i = 0; i < MAX_MEMORIA; i++)
-        {   vec_mem[i] = clic_enco;     }
-    }
+        {   vec_mem[vec_fil][i] = clic_enco;     }
+
+    }ea_enco_bot = enco_bot;
     /*------------GUARDA DE MEMORIA------------*/
     /*-----------------------------------------*/
     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/

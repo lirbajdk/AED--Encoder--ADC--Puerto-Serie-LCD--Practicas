@@ -25,68 +25,135 @@ void config_IO()
 //------SECUENCIA-----//
 void modo_manual() // uint16_t numero
 {
-    
     static boto_t boto = BOTO_SET;
     uint16_t n_button  = (uint32_t)get_AD(0) * 500 / 1024;
+    static uint16_t est_ant_bot = 0;
+                static uint16_t est_ant_bot1 = 0;
+
+    static uint32_t time = 0;
+    //static bool permiso = true;
         // uint16_t enc_pulse_a  = (uint32_t)get_AD(0) * 500 / 1024;
         // uint16_t enc_pulse_b  = (uint32_t)get_AD(0) * 500 / 1024;
 
-        if      (n_button != 0 && ((n_button <= RAN_MIN_1) && (n_button >= RAN_MAX_1))) boto = BOTO_1;
-        else if (n_button != 0 && ((n_button <= RAN_MIN_2) && (n_button >= RAN_MAX_2))) boto = BOTO_2;
-        else if (n_button != 0 && ((n_button <= RAN_MIN_3) && (n_button >= RAN_MAX_3))) boto = BOTO_3;
-        else if (n_button != 0 && ((n_button <= RAN_MIN_4) && (n_button >= RAN_MAX_4))) boto = BOTO_4;
-
+        
     switch(boto) // sistema para los botones  
     {
     case BOTO_SET: // Etapa de seteo para preguntar cual boto se debe accionar
-
-
+        
+            if (n_button != 0 && est_ant_bot1 == 0)
+            {
+                if      (n_button != 0 && BOTON_1) boto = BOTO_1;
+                else if (n_button != 0 && BOTON_2) boto = BOTO_2;
+                else if (n_button != 0 && BOTON_3) boto = BOTO_3;
+                else if (n_button != 0 && BOTON_4) boto = BOTO_4;
+                multiplex(1111,DECIMAL);
+            }
+            est_ant_bot = n_button;
+        
         break;
   
     case BOTO_1:   // BOTÓN 1
-        {
+        
+        /*-----------------------------------------------*/
             encoder(CONFIG_9);
-
-        // uint16_t nbin_AD1 = (uint32_t)get_AD(1) * 50 / 200;
-        // multiplex(nbin_AD1, BINARIO_1); 
-        }
+            if (n_button != 0 && BOTON_3) 
+                fun_mem(CONFIG_9, n_button) ;
+        /*-----------------------------------------------*/
+        /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso*/
+        if ((n_button != 0 && BOTON_2)) boto = BOTO_SET;
+            est_ant_bot = n_button;
+           
         break;
 
     case BOTO_2:   // BOTÓN 2
-        {
+        
+        /*-----------------------------------------------*/
             encoder(CONFIG_99);
-        // uint16_t n255_AD1  = (uint32_t)get_AD(1) * 50 / 200;
-        // multiplex(n255_AD1, DECIMAL);
-        }
+            if (n_button != 0 && BOTON_3) 
+                fun_mem(CONFIG_99, n_button) ;
+        /*-----------------------------------------------*/
+        /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
+        if (n_button != 0 && BOTON_1) boto = BOTO_SET;
+            est_ant_bot = n_button;
+        
         break;
 
     case BOTO_3:   // BOTÓN 3
-        {
-            
-
-            static uint32_t time_p = 0;
-            if(get_time() >= time_p)
-            {
-                
-            }
-
-
-
-            time_p = get_time() + PRESS;
-        // uint16_t n1023_AD1  = (uint32_t)get_AD(1) * 5000 / 4995;
-        // multiplex(n1023_AD1, DECIMAL);
-        }
+        
+            // XD me quédó libre
+        
         break;
         
     case BOTO_4:    // BOTÓN 4
-        {
+        
             encoder(CONFIG_CUENTA);
-        uint16_t n4995_AD1  = (uint32_t)get_AD(1) * 5000 / 1024;
-        multiplex(n4995_AD1, DECIMAL);
-        }
+
+
+        /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
+        if (n_button != 0 && ((n_button <= RAN_MIN_4) && (n_button >= RAN_MAX_4))) boto = BOTO_SET;
+        
         break;
     }
 }
+
+void fun_mem(uint8_t cngrcn, uint16_t n_button)
+{
+    static uint32_t time_p = 0;
+    /*if(get_time() >= time_p)
+            {
+                
+                time_p = get_time() + PRESS;
+            }*/
+    static uint8_t press = 0;   // estado del botón
+    static uint32_t press_start = 0;  // cuándo empezó la pulsación
+        
+
+    /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
+    //if (n_button != 0 && BOTON_3) boto = BOTO_SET;
+
+    if (n_button != 0 && get_time() >= time_p)
+    {
+        /* code */
+    }
+    
+
+
+    if ((n_button != 0 && BOTON_3) && !press) 
+    {   press = 1;  press_start = get_time();    }// guardamos el tiempo de inicio
+    
+    else if (n_button == 0 && press) 
+    {
+        // Se acaba de soltar -> medir duración
+        uint32_t duracion = get_time() - press_start;
+
+        if (duracion >= SEGUN_3){ // >>> PULSACIÓN LARGA
+            
+            multiplex(255,BINARIO_1);
+        }else{ // >>> PULSACIÓN CORTA
+           /*for (static uint8_t i = 0; i < MAX_MEMORIA; i++)
+                {   ;     }*/
+            multiplex(15,BINARIO_1);
+
+                // boto = BOTO_SET;  
+            }
+            press = 0; // reset
+        }
+
+        /* if (val == 0 && n_button != 0)
+        {
+            if (get_time() >= time_3)
+            {
+                
+                time_3 = get_time() + SEGUN_3;            
+            }
+            
+        }else{
+
+        }
+        */
+        
+
+    }
 
 //------SECUENCIA-----//
 modo_t modo = MANUAL;

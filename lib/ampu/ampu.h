@@ -11,26 +11,40 @@
 #define clear_bit(SFR, bit) SFR &= ~(1 << bit)
 //--------------------//
 #define CERO 0
+#define SEGUN_3 3000
 
 //-----RANGO DE LAS DE TENSIONES-----//
 /*---TENSIÓN _1 / BOTÓN _1---*/
 #define RAN_MIN_1 115 + 8
 #define RAN_MAX_1 115 - 8
+
+#define BOTON_1 ((n_button <= RAN_MIN_1) && (n_button >= RAN_MAX_1))
+
 /*---TENSIÓN _2 / BOTÓN _2---*/
 #define RAN_MIN_2 237 + 8
 #define RAN_MAX_2 237 - 8
+
+#define BOTON_2 ((n_button <= RAN_MIN_2) && (n_button >= RAN_MAX_2))
+
 /*---TENSIÓN _3 / BOTÓN _3---*/
 #define RAN_MIN_3 152 + 8
 #define RAN_MAX_3 152 - 8
+
+#define BOTON_3 ((n_button <= RAN_MIN_3) && (n_button >= RAN_MAX_3))
+
 /*---TENSIÓN _4 / BOTÓN _4---*/
 #define RAN_MIN_4 83 + 8
 #define RAN_MAX_4 83 - 8
+
+#define BOTON_4 ((n_button <= RAN_MIN_4) && (n_button >= RAN_MAX_4))
 
 // #define DECIMAL 10
 // #define BINARIO 2
 
 void config_timer0();
 void config_IO();
+
+void fun_mem(uint8_t b, uint16_t a);
 
 void modo_manual(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
 

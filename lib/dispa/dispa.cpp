@@ -2,7 +2,7 @@
 #include "timer.h"
 #include "ampu.h"
 
-//PD4 sector de arriba 
+// PD4 sector de arriba
 
 // MULTIPLEXADO PARA EL VALOR DE TENSIÓN
 void fundis(uint8_t num_dis_final) // función doisplay
@@ -32,44 +32,43 @@ void fundis(uint8_t num_dis_final) // función doisplay
           0b01000001  // VALORES PARA EL BINARIO_2
       };
 
-
   PORTD = (PORTD & 0b00001111) | ((~dispa[num_dis_final] & 0b11110000)); // enmascarar para PORTD: PD4 a PB3
-  PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0      // por este punto lo que vy a ahcer es desabilitar el apagado de todos los segmentos voy a dejar los de arriba a libertad 
+  PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0      // por este punto lo que vy a ahcer es desabilitar el apagado de todos los segmentos voy a dejar los de arriba a libertad
 }
 /////////////////////////////////////////////////
 // ACTIVACIÓN DEL DISPLAY Y ENVIADOR DE DATOS PARA EL MUESTREO
-void multiplex(uint16_t num_dis, uint8_t modo) 
+void multiplex(uint16_t num_dis, uint8_t modo)
 {
   static uint32_t vartime = 0; // conjunto con el gater del tiempo para crear un bien muestreo
 
-    uint16_t dispa_1 = 0; // dato a mandar en el multiplexado
-    uint16_t dispa_2 = 0; // dato a mandar en el multiplexado
-    uint16_t dispa_3 = 0; // dato a mandar en el multiplexado
-    uint16_t dispa_4 = 0; // dato a mandar en el multiplexado
+  uint16_t dispa_1 = 0; // dato a mandar en el multiplexado
+  uint16_t dispa_2 = 0; // dato a mandar en el multiplexado
+  uint16_t dispa_3 = 0; // dato a mandar en el multiplexado
+  uint16_t dispa_4 = 0; // dato a mandar en el multiplexado
 
-    switch (modo)
-    {
-      case DECIMAL: // Conversor del Decimal
-        dispa_1 = (num_dis / 1000) % 10;
-        dispa_2 = (num_dis / 100) % 10;
-        dispa_3 = (num_dis / 10) % 10;
-        dispa_4 = num_dis % 10;      
-        break;
+  switch (modo)
+  {
+  case DECIMAL: // Conversor del Decimal
+    dispa_1 = (num_dis / 1000) % 10;
+    dispa_2 = (num_dis / 100) % 10;
+    dispa_3 = (num_dis / 10) % 10;
+    dispa_4 = num_dis % 10;
+    break;
 
-      case BINARIO_1: // Conversor del Binario
-        dispa_1 = 10 + ((num_dis & 0b11000000)>>6);
-        dispa_2 = 10 + ((num_dis & 0b00110000)>>4);
-        dispa_3 = 10 + ((num_dis & 0b00001100)>>2);
-        dispa_4 = 10 + ((num_dis & 0b00000011));      
-        break;
+  case BINARIO_1: // Conversor del Binario
+    dispa_1 = 10 + ((num_dis & 0b11000000) >> 6);
+    dispa_2 = 10 + ((num_dis & 0b00110000) >> 4);
+    dispa_3 = 10 + ((num_dis & 0b00001100) >> 2);
+    dispa_4 = 10 + ((num_dis & 0b00000011));
+    break;
 
-      case BINARIO_2: // Conversor del Binario
-        dispa_1 = 14 + ((num_dis & 0b11000000)>>7);
-        dispa_2 = 14 + ((num_dis & 0b00110000)>>5);
-        dispa_3 = 14 + ((num_dis & 0b00001100)>>3);
-        dispa_4 = 14 + ((num_dis & 0b00000011)>>1);      
-        break;
-    }
+  case BINARIO_2: // Conversor del Binario
+    dispa_1 = 14 + ((num_dis & 0b11000000) >> 7);
+    dispa_2 = 14 + ((num_dis & 0b00110000) >> 5);
+    dispa_3 = 14 + ((num_dis & 0b00001100) >> 3);
+    dispa_4 = 14 + ((num_dis & 0b00000011) >> 1);
+    break;
+  }
 
   if (get_time() > vartime)
   {
