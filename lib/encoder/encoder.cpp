@@ -92,81 +92,6 @@ void pcint_init(void)
     sei();
 }
 
-/*
-void temporizador(){
-    ///*--------------------------------------* /
-    static uint16_t numero_seteado;  // si lo igualo a numero_g se frena en el ultimo numero 
-    
-    
-    ///*--------------------------------------* /
-    static uint8_t cnt = 0;  
-    uint8_t remapeo = (uint16_t)(cnt * slc) / 255;  // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0 
-    ///*--------------------------------------* /
-    // Leer valor actual de forma segura (deshabilitando interrupciones)
-    cli();    
-    uint8_t current_count = encoder_count;
-    sei();
-    /*-----------------------------------------* /
-    /*-----------------------------------------* /
-    /*-----------_SISTEMA-DE-CONTADOR_-----------* /
-    switch (current_count) // mostrar en display valor varaido por el encoder
-    {
-    /*********************************** /
-    case 0: // AUMENTO DE VALORES
-    {
-        cnt++;
-        remapeo == slc ? remapeo = slc : remapeo; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
-        encoder_count = 2;
-    }
-        break;
-    /*********************************** /
-    case 1: // DESAUMENTO DE VALORES
-    {
-        cnt--;
-        remapeo == 1 ? remapeo = 1 : remapeo;  //limites para que no se zarpe del 0 a 99 o del 99 al 0, es goti 
-        encoder_count = 2;
-    }
-        break;
-    /*********************************** /
-    case 2: // PARA MOSTRAR EN DISPLAYS
-        multiplex(remapeo, DECIMAL);
-        break; 
-    /*********************************** /   
-    }
-    /*-----------_SISTEMA-DE-CONTADOR_-----------* /
-    /*-------------------------------------------* /
-
-            numero_seteado = numero_g;
-        // tiempo hasat que el contador llegue a 0 y esto empieza a titilar durante 10 segundos antes de volver al estado de seteo
-        static uint32_t time_0 = 0;
-        if (numero_g == 0)
-        {
-            if (get_time() >= time_0 + 5000)//TIEMPO_FINAL)
-            {
-                //cual_bot = OFF;
-                multiplex(2134,DECIMAL);
-                //umero_g = numero_guardado;
-            }
-            multiplex(8888, DECIMAL);
-        }
-        else
-        {
-            time_0 = get_time();
-            multiplex(numero_g);
-            descontador_auto(); // con esto empieza a bajar a x velocidad, (me habia asustado pq lo empecé un dia y 3 dias depsues volví y estuve re fhashando buscando como bajaba)
-            veinte_men();
-
-            set_valor(PRENDIDO);
-            
-            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //if (accion_d_bo3 == APRETADO && est_ant_bot3 == SUELTO)
-            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //{cual_bot = OFF; numero_g = numero_seteado;}
-            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //est_ant_bot3 = accion_d_bo3;
-        }
-
-}
-
-*/
-
 
 static uint16_t numero_g = 0;
 
@@ -211,33 +136,110 @@ void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
     }
 }
 
+void descontador_auto()
+{ /*tiempo copia del tiempo que crea el desconteo*/
+    static uint32_t time_stamp = 0;
+
+    if (get_time() > time_stamp)
+    {
+        time_stamp = get_time() + SPEED_DES;
+        numero_g--;
+    }
+}
+
 // temporizador con encoder
+// temporizador(): reemplaza tu implementación actual
 void temporizador()
 {
     /*--------------------------------------*/
     // Leer valor actual de forma segura (deshabilitando interrupciones)
-    cli();
+    cli();    
     uint8_t current_count = encoder_count;
     sei();
-    /*--------------------------------------*/
-    /*--------------------------------------*/
-    switch (current_count)
+    /*-----------------------------------------*/
+    // ---- lectura del eje (0 = apretado, !=0 = suelto) ----
+    uint8_t est_bot_enc = read_button();
+    static uint16_t numero_guardado = 0;
+    bool press = (est_bot_enc == 0);   // true si está presionado
+
+    // estado del temporizador:: 0 =SET/STOP; 1 = RUN; 2= PAUSE
+    // static uint8_t estado_timer = 0;
+    static timer_state_t estado_timer = TIMER_SET;
+
+    // flanco y antirrebote
+    static uint8_t est_ant_bot_enc = 0;
+    static uint32_t time_p = 0;
+    /*-----------------------------------------*/
+    /*----DETENCCIÓN FLANCO DEL EJE ENCODER----*/
+    if (press && !est_ant_bot_enc) 
     {
-    case 0: // aumentar
-        sistema_reloj(1);
-        encoder_count = 2;
+        if (get_time() >= time_p) 
+        {
+            if      (estado_timer == TIMER_SET) 
+            {
+                            numero_guardado = numero_g;
+                            estado_timer = TIMER_RUN; // empezar
+            }
+            else if (estado_timer == TIMER_RUN) 
+                            estado_timer = TIMER_PAUSE; // pausar
+            else if (estado_timer == TIMER_PAUSE) 
+                            estado_timer = TIMER_RUN; // reanudar
+
+            time_p = get_time() + DEBNCING;
+        }
+    }est_ant_bot_enc = press;
+    /*----------_FIN DETECCIÓN BOTÓN_----------*/
+    /*-----------------------------------------*/
+    /*-----------------------------------------*/
+    static uint32_t end_stamp = 0;      // tiempo guardado cuando llega a 0
+
+    switch (estado_timer) 
+    {
+    case TIMER_SET: // setep con encoder    
+            switch (current_count) 
+        {
+            case 0: sistema_reloj(1); encoder_count = 2; 
+                break;
+            case 1: sistema_reloj(-1); encoder_count = 2; 
+                break;
+            case 2: multiplex(numero_g, DECIMAL_P); 
+                break;
+        }
+            end_stamp = 0;
         break;
-    case 1: // desaumentar
-        sistema_reloj(-1);
-        encoder_count = 2;
+    /*-----------------------------------------*/
+    /*-----------------------------------------*/
+    case TIMER_RUN:
+    {
+        if (numero_g == 0) 
+        {
+            if (end_stamp == 0) 
+                end_stamp = get_time() + TIEMPO_FINAL;
+
+            multiplex(8888, DECIMAL_P);
+        
+            if (get_time() >= end_stamp) 
+            {
+                estado_timer = TIMER_SET;
+                end_stamp = 0;
+                numero_g = numero_guardado;
+            }
+        }else{
+            end_stamp = 0;   // reseteo para la próxima
+            descontador_auto();
+            veinte_men();
+            multiplex(numero_g, DECIMAL_P);
+        }
+    }
         break;
-    case 2: // mostrar en display
+    /*-----------------------------------------*/
+    /*-----------------------------------------*/    
+    case TIMER_PAUSE:
         multiplex(numero_g, DECIMAL_P);
         break;
     }
 }
-
-
+    
 
 void encoder(uint8_t m)
 {

@@ -17,7 +17,7 @@ uint16_t get_AD(uint8_t channel);
 
 #define MAX_MEMORIA 6
 #define TIEMPO_FINAL 10000
-
+#define SPEED_DES 50  // velocidad del descuento
 
 
 
@@ -37,7 +37,13 @@ uint16_t get_AD(uint8_t channel);
     void sistema_reloj(int8_t a);
     void veinte_mas();
     void veinte_men();
+    void descontador_auto();
 
+typedef enum {
+    TIMER_SET,   // configurar tiempo con encoder
+    TIMER_RUN,   // temporizador
+    TIMER_PAUSE  // pausado
+} timer_state_t;
 
 #endif
 

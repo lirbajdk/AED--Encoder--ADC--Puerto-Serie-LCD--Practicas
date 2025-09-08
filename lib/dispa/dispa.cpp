@@ -35,11 +35,31 @@ void fundis(uint8_t num_dis_final) // función doisplay
   PORTD = (PORTD & 0b00001111) | ((~dispa[num_dis_final] & 0b11110000)); // enmascarar para PORTD: PD4 a PB3
   PORTB = (PORTB & 0b11110000) | ((~dispa[num_dis_final] & 0b00001111)); // enmascarar para PORTB: solo PB0      // por este punto lo que vy a ahcer es desabilitar el apagado de todos los segmentos voy a dejar los de arriba a libertad
 }
+
+uint8_t parpadeo()
+{
+  static uint32_t time_88 = 0;
+  static uint8_t flag_88 = 0;
+
+  if (get_time() >= time_88 + PARPADEO)
+  {
+    time_88 = get_time();
+    flag_88 = !flag_88;
+  }
+  return flag_88;
+}
+
+
 /////////////////////////////////////////////////
 // ACTIVACIÓN DEL DISPLAY Y ENVIADOR DE DATOS PARA EL MUESTREO
 void multiplex(uint16_t num_dis, uint8_t modo)
 {
   static uint32_t vartime = 0; // conjunto con el gater del tiempo para crear un bien muestreo
+  static uint8_t punto = 0; 
+
+  uint8_t flanco = parpadeo();
+
+
 
   uint16_t dispa_1 = 0; // dato a mandar en el multiplexado
   uint16_t dispa_2 = 0; // dato a mandar en el multiplexado
@@ -53,8 +73,7 @@ void multiplex(uint16_t num_dis, uint8_t modo)
     dispa_2 = (num_dis / 100) % 10;
     dispa_3 = (num_dis / 10) % 10;
     dispa_4 = num_dis % 10;
-    set_bit(PORTB, PB3); // punto
-
+        punto = 0; 
     break;
     
   case DECIMAL_P: // Conversor del Decimal
@@ -62,8 +81,7 @@ void multiplex(uint16_t num_dis, uint8_t modo)
     dispa_2 = (num_dis / 100) % 10;
     dispa_3 = (num_dis / 10) % 10;
     dispa_4 = num_dis % 10;
-    clear_bit(PORTB, PB3); // punto
-
+        punto = 1; 
     break;
 
   case BINARIO_1: // Conversor del Binario
@@ -84,48 +102,65 @@ void multiplex(uint16_t num_dis, uint8_t modo)
   if (get_time() > vartime)
   {
     // delay n bloqueante
-
-    static uint8_t cnt_dispa = 0;
-
-    PORTD &= ~((1 << PD2) | (1 << PD3));
-    PORTB &= ~((1 << PB4) | (1 << PB5));
-
-    switch (cnt_dispa)
+    if (num_dis == 8888 && flanco == 0)
     {
-      // ************************************************************* /
-    case 0:
-      PORTD |= (1 << PD2);
-      fundis(dispa_1); // miles
-
-      set_bit(PORTB, PB3);
-      break;
-      //************************************************************* /
-    case 1:
-      PORTD |= (1 << PD3);
-      fundis(dispa_2); // centena
-
-      set_bit(PORTB, PB3);
-      break;
-      //************************************************************* /
-    case 2:
-      PORTB |= (1 << PB4);
-      fundis(dispa_3); // decena
-
-      set_bit(PORTB, PB3);
-      break;
-      //************************************************************* /
-    case 3:
-      PORTB |= (1 << PB5);
-      fundis(dispa_4); // unidad
-
-      set_bit(PORTB, PB3);
-      break;
-      //************************************************************* /
+      PORTD &= ~((1 << PD2) | (1 << PD3));
+      PORTB &= ~((1 << PB4) | (1 << PB5));
+      clear_bit(PORTB, PB1);
+    
+      PORTD &= 0b00001111; // apaga s
+      PORTB &= 0b11110000; // apaga PB0
     }
-    if (cnt_dispa++ >= 3)
-      cnt_dispa = 0; //(cnt_dispa++ >= 3)? cnt_dispa =0 : cnt_dispa;
+    else
+    {
+      static uint8_t cnt_dispa = 0;
 
-    vartime = get_time() + T_MUX;
+      PORTD &= ~((1 << PD2) | (1 << PD3));
+      PORTB &= ~((1 << PB4) | (1 << PB5));
+      //set_bit(PORTB, PB3); // punto
+
+      switch (cnt_dispa)
+      {
+        // ************************************************************* /
+      case 0:
+        PORTD |= (1 << PD2);
+        fundis(dispa_1); // miles
+
+        set_bit(PORTB, PB3);
+        break;
+        //************************************************************* /
+      case 1:
+        PORTD |= (1 << PD3);
+        fundis(dispa_2); // centena
+
+        if (punto == 1)
+          clear_bit(PORTB, PB3);
+        else 
+          set_bit(PORTB, PB3); // punto
+
+
+        break;
+        //************************************************************* /
+      case 2:
+        PORTB |= (1 << PB4);
+        fundis(dispa_3); // decena
+
+        set_bit(PORTB, PB3);
+        break;
+        //************************************************************* /
+      case 3:
+        PORTB |= (1 << PB5);
+        fundis(dispa_4); // unidad
+
+        set_bit(PORTB, PB3);
+        break;
+        //************************************************************* /
+      }
+      if (cnt_dispa++ >= 3)
+        cnt_dispa = 0; //(cnt_dispa++ >= 3)? cnt_dispa =0 : cnt_dispa;
+
+      vartime = get_time() + T_MUX;
+    }
   }
 }
 /////////////////////////////////////////////////
