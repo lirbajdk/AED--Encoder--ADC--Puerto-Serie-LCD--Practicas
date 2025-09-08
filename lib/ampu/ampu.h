@@ -21,20 +21,20 @@
 #define BOTON_1 ((n_button <= RAN_MIN_1) && (n_button >= RAN_MAX_1))
 
 /*---TENSIÓN _2 / BOTÓN _2---*/
-#define RAN_MIN_2 237 + 8
-#define RAN_MAX_2 237 - 8
+#define RAN_MIN_2 247 + 8
+#define RAN_MAX_2 247 - 8
 
 #define BOTON_2 ((n_button <= RAN_MIN_2) && (n_button >= RAN_MAX_2))
 
 /*---TENSIÓN _3 / BOTÓN _3---*/
-#define RAN_MIN_3 152 + 8
-#define RAN_MAX_3 152 - 8
+#define RAN_MIN_3 156 + 8
+#define RAN_MAX_3 156 - 8
 
 #define BOTON_3 ((n_button <= RAN_MIN_3) && (n_button >= RAN_MAX_3))
 
 /*---TENSIÓN _4 / BOTÓN _4---*/
-#define RAN_MIN_4 83 + 8
-#define RAN_MAX_4 83 - 8
+#define RAN_MIN_4 86 + 8
+#define RAN_MAX_4 86 - 8
 
 #define BOTON_4 ((n_button <= RAN_MIN_4) && (n_button >= RAN_MAX_4))
 

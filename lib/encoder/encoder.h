@@ -25,7 +25,10 @@ uint16_t get_AD(uint8_t channel);
     uint8_t read_button();
     void encoder(uint8_t modo);
     uint8_t encoder_giro(uint8_t enco);
-
+    //void set_memoria(uint8_t f, uint8_t c);
+    void reset_memoria(uint8_t f);
+    void set_memoria(uint8_t f, uint8_t c);
+    uint8_t get_memoria(uint8_t f, uint8_t c);
 
 #endif
 
