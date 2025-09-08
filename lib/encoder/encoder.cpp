@@ -46,15 +46,6 @@ ISR(PCINT1_vect)
         }
         encoder_prev_state = current_state;
     }
-       /* if (read_button() == 0) // Botón presionado
-    {
-        static uint32_t time = get_time();
-        if ((time - last_button_time) > DEBNCING) 
-        {
-            enco_bot = 1;  // Toggle del estado del botón
-            last_button_time = time;
-        }else enco_bot = 0;
-    }*/
 
     // --- Detectar flanco del botón ---
     static uint8_t prev_btn = 1;
@@ -62,16 +53,6 @@ ISR(PCINT1_vect)
         boton_evento = 1;   // marcar evento
     }
     prev_btn = boton_presionado;
-
-    /*
-    if (read_button() == 0) 
-    { // Botón presionado (lógica invertida por pull-up)
-        if (get_time() >= tiempo) 
-        {
-            enco_bot = ~enco_bot;
-            tiempo = get_time() + DEBOUNCING;
-        }
-    }*/
 }
 
 // Leer estado actual de los pines del encoder
@@ -111,6 +92,153 @@ void pcint_init(void)
     sei();
 }
 
+/*
+void temporizador(){
+    ///*--------------------------------------* /
+    static uint16_t numero_seteado;  // si lo igualo a numero_g se frena en el ultimo numero 
+    
+    
+    ///*--------------------------------------* /
+    static uint8_t cnt = 0;  
+    uint8_t remapeo = (uint16_t)(cnt * slc) / 255;  // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0 
+    ///*--------------------------------------* /
+    // Leer valor actual de forma segura (deshabilitando interrupciones)
+    cli();    
+    uint8_t current_count = encoder_count;
+    sei();
+    /*-----------------------------------------* /
+    /*-----------------------------------------* /
+    /*-----------_SISTEMA-DE-CONTADOR_-----------* /
+    switch (current_count) // mostrar en display valor varaido por el encoder
+    {
+    /*********************************** /
+    case 0: // AUMENTO DE VALORES
+    {
+        cnt++;
+        remapeo == slc ? remapeo = slc : remapeo; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
+        encoder_count = 2;
+    }
+        break;
+    /*********************************** /
+    case 1: // DESAUMENTO DE VALORES
+    {
+        cnt--;
+        remapeo == 1 ? remapeo = 1 : remapeo;  //limites para que no se zarpe del 0 a 99 o del 99 al 0, es goti 
+        encoder_count = 2;
+    }
+        break;
+    /*********************************** /
+    case 2: // PARA MOSTRAR EN DISPLAYS
+        multiplex(remapeo, DECIMAL);
+        break; 
+    /*********************************** /   
+    }
+    /*-----------_SISTEMA-DE-CONTADOR_-----------* /
+    /*-------------------------------------------* /
+
+            numero_seteado = numero_g;
+        // tiempo hasat que el contador llegue a 0 y esto empieza a titilar durante 10 segundos antes de volver al estado de seteo
+        static uint32_t time_0 = 0;
+        if (numero_g == 0)
+        {
+            if (get_time() >= time_0 + 5000)//TIEMPO_FINAL)
+            {
+                //cual_bot = OFF;
+                multiplex(2134,DECIMAL);
+                //umero_g = numero_guardado;
+            }
+            multiplex(8888, DECIMAL);
+        }
+        else
+        {
+            time_0 = get_time();
+            multiplex(numero_g);
+            descontador_auto(); // con esto empieza a bajar a x velocidad, (me habia asustado pq lo empecé un dia y 3 dias depsues volví y estuve re fhashando buscando como bajaba)
+            veinte_men();
+
+            set_valor(PRENDIDO);
+            
+            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //if (accion_d_bo3 == APRETADO && est_ant_bot3 == SUELTO)
+            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //{cual_bot = OFF; numero_g = numero_seteado;}
+            // esta parte iria un if donde pregunte si se volvío a presionar el eje del encoedr así volver al numero seteado //est_ant_bot3 = accion_d_bo3;
+        }
+
+}
+
+*/
+
+
+static uint16_t numero_g = 0;
+
+// Es para pasar de 1:00 a 0:59 y no 0:99
+void veinte_men()
+{
+    if ((numero_g / 10) % 10 >= 6)
+    {
+        numero_g -= 100;
+        numero_g += 60;
+    }
+}
+
+// Es para pasar de 0:59 a 1:00 y no 0:60
+void veinte_mas()
+{
+    if ((numero_g / 10) % 10 >= 6)
+    {
+        numero_g += 100;
+        numero_g -= 60;
+    }
+}
+
+// actualizo el valor del temporizador según el giro del encoder
+void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
+{
+    if (snt_g > 0) // giro horario
+    {
+        if (numero_g < 5959) // limite max
+        {
+            numero_g++;
+            veinte_mas(); // (0:59 -> 1:00 no 0:60)
+        }
+    }
+    else if (snt_g < 0) // giro antihorario
+    {
+        if (numero_g > 0) // limite min
+        {
+            numero_g--;
+            veinte_men(); // (1:00 -> 0:59 no 0:99)
+        }
+    }
+}
+
+// temporizador con encoder
+void temporizador()
+{
+    /*--------------------------------------*/
+    // Leer valor actual de forma segura (deshabilitando interrupciones)
+    cli();
+    uint8_t current_count = encoder_count;
+    sei();
+    /*--------------------------------------*/
+    /*--------------------------------------*/
+    switch (current_count)
+    {
+    case 0: // aumentar
+        sistema_reloj(1);
+        encoder_count = 2;
+        break;
+    case 1: // desaumentar
+        sistema_reloj(-1);
+        encoder_count = 2;
+        break;
+    case 2: // mostrar en display
+        multiplex(numero_g, DECIMAL_P);
+        break;
+    }
+}
+
+
+
 void encoder(uint8_t m)
 {
     // para indicar el valor del remapeo puede ser 9 o 99
@@ -130,7 +258,7 @@ void encoder(uint8_t m)
         break;
 /************************ */
     case CONFIG_CUENTA:
-
+        
         break;
     }
     /*--------------------------------------*/
@@ -171,14 +299,7 @@ void encoder(uint8_t m)
     }
     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
     /*-----------------------------------------*/
-    /*
-    
-    static uint8_t vec_mem[2][6] = {
-        {0,0,0,0,0,0},
-        {0,0,0,0,0,0}       };
-        -----------------------------------------*/
     /*------------GUARDA DE MEMORIA------------*/
-
     uint8_t enco_bot = read_button();   // 1 = presionado, 0 = suelto
     static uint8_t ea_enco_bot = 0;
     static uint32_t t_ant = 0;
@@ -191,7 +312,6 @@ void encoder(uint8_t m)
             t_ant = get_time() + DEBNCING;
         }
     }ea_enco_bot = enco_bot;
-
     /*------------GUARDA DE MEMORIA------------*/
     /*-----------------------------------------*/
 }
@@ -204,7 +324,7 @@ static uint8_t vec_mem[2][MAX_MEMORIA] = {
 /*-----------------------------------------*/
 // indices de columna para cada fila
 static uint8_t ind_col[2] = {0,0};
-
+/*-----------------------------------------*/
 void set_memoria(uint8_t fila, uint8_t dto)
 {
     if (ind_col[fila] < MAX_MEMORIA) {
@@ -222,6 +342,7 @@ uint8_t get_memoria(uint8_t fila, uint8_t colum)
 {
     return vec_mem[fila][colum];
 }
+/*-----------------------------------------*/
 // Reinicio de fila
 void reset_memoria(uint8_t fila)
 {
@@ -229,4 +350,5 @@ void reset_memoria(uint8_t fila)
     for (uint8_t i = 0; i < MAX_MEMORIA; i++)
         vec_mem[fila][i] = 0;
 }
+/*-----------------------------------------*/
 

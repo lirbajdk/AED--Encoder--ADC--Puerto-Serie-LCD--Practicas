@@ -55,13 +55,10 @@ void modo_manual() // uint16_t numero
     }
         break;
   
-    case BOTO_1:   // BOTÓN 1
+    case BOTO_1: //-BOTÓN 1-/-BOTÓN 1-//-BOTÓN 1-//-BOTÓN 1
     {
     /*-----------------------------------------------*/
-        //if (n_button != 0 && BOTON_3) 
             fun_mem(CONFIG_9, n_button);
-        
-            //encoder(CONFIG_9);
     /*-----------------------------------------------*/
     /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso*/
     if ((n_button != 0 && BOTON_2)) boto = BOTO_SET;
@@ -69,13 +66,10 @@ void modo_manual() // uint16_t numero
     } 
         break;
 
-    case BOTO_2:   // BOTÓN 2
+    case BOTO_2: //-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2
     {  
     /*-----------------------------------------------*/
-        //if (n_button != 0 && BOTON_3) 
             fun_mem(CONFIG_99, n_button);
-        //else if (fin == 0)
-          //  encoder(CONFIG_99);
     /*-----------------------------------------------*/
     /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
     if (n_button != 0 && BOTON_1) boto = BOTO_SET;
@@ -83,19 +77,19 @@ void modo_manual() // uint16_t numero
     }   
         break;
 
-    case BOTO_3:   // BOTÓN 3
+    case BOTO_3: //-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3
     { 
             // XD me quédó libre
     }
         break;
         
-    case BOTO_4:    // BOTÓN 4
+    case BOTO_4: //-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4
     {    
-        encoder(CONFIG_CUENTA);
+        temporizador();
 
 
     /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
-    if (n_button != 0 && ((n_button <= RAN_MIN_4) && (n_button >= RAN_MAX_4))) boto = BOTO_SET;
+    if (n_button != 0 && BOTON_1) boto = BOTO_SET;
     }
         break;
     }
@@ -142,8 +136,6 @@ void fun_mem(uint8_t cngrcn, uint16_t n_button) //configuración, valor del adc 
 
     est_ant_bot3 = n_button;
 }
-
-
 
 //------SECUENCIA-----//
 modo_t modo = MANUAL;

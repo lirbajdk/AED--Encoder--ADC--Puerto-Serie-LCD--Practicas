@@ -14,7 +14,10 @@ uint16_t get_AD(uint8_t channel);
 #define ENCODER_B_MASK (1 << ENCODER_B)
 #define ENCODER_BTN_MASK (1 << ENCODER_BTN)
 #define DEBNCING 50
+
 #define MAX_MEMORIA 6
+#define TIEMPO_FINAL 10000
+
 
 
 
@@ -29,6 +32,12 @@ uint16_t get_AD(uint8_t channel);
     void reset_memoria(uint8_t f);
     void set_memoria(uint8_t f, uint8_t c);
     uint8_t get_memoria(uint8_t f, uint8_t c);
+
+    void temporizador();
+    void sistema_reloj(int8_t a);
+    void veinte_mas();
+    void veinte_men();
+
 
 #endif
 

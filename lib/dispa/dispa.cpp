@@ -53,6 +53,17 @@ void multiplex(uint16_t num_dis, uint8_t modo)
     dispa_2 = (num_dis / 100) % 10;
     dispa_3 = (num_dis / 10) % 10;
     dispa_4 = num_dis % 10;
+    set_bit(PORTB, PB3); // punto
+
+    break;
+    
+  case DECIMAL_P: // Conversor del Decimal
+    dispa_1 = (num_dis / 1000) % 10;
+    dispa_2 = (num_dis / 100) % 10;
+    dispa_3 = (num_dis / 10) % 10;
+    dispa_4 = num_dis % 10;
+    clear_bit(PORTB, PB3); // punto
+
     break;
 
   case BINARIO_1: // Conversor del Binario
@@ -78,7 +89,6 @@ void multiplex(uint16_t num_dis, uint8_t modo)
 
     PORTD &= ~((1 << PD2) | (1 << PD3));
     PORTB &= ~((1 << PB4) | (1 << PB5));
-    set_bit(PORTB, PB3); // punto
 
     switch (cnt_dispa)
     {
