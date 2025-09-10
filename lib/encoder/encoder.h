@@ -17,34 +17,31 @@ uint16_t get_AD(uint8_t channel);
 
 #define MAX_MEMORIA 6
 #define TIEMPO_FINAL 10000
-#define SPEED_DES 50  // velocidad del descuento
-
-
+#define SPEED_DES 50 // velocidad del descuento
 
 // Prototipos de funciones
-    void encoder_init();
-    void pcint_init();
-    uint8_t read_encoder_pins();
-    uint8_t read_button();
-    void encoder(uint8_t modo);
-    uint8_t encoder_giro(uint8_t enco);
-    //void set_memoria(uint8_t f, uint8_t c);
-    void reset_memoria(uint8_t f);
-    void set_memoria(uint8_t f, uint8_t c);
-    uint8_t get_memoria(uint8_t f, uint8_t c);
+void encoder_init();
+void pcint_init();
+uint8_t read_encoder_pins();
+uint8_t read_button();
+void encoder(uint8_t modo);
+uint8_t encoder_giro(uint8_t enco);
+// void set_memoria(uint8_t f, uint8_t c);
+void reset_memoria(uint8_t f);
+void set_memoria(uint8_t f, uint8_t c);
+uint8_t get_memoria(uint8_t f, uint8_t c);
 
-    void temporizador();
-    void sistema_reloj(int8_t a);
-    void veinte_mas();
-    void veinte_men();
-    void descontador_auto();
+void temporizador();
+void sistema_reloj(int8_t a);
+void veinte_mas();
+void veinte_men();
+void descontador_auto();
 
-typedef enum {
-    TIMER_SET,   // configurar tiempo con encoder
-    TIMER_RUN,   // temporizador
-    TIMER_PAUSE  // pausado
+typedef enum
+{
+    TIME_SET,  // configurar tiempo con encoder
+    TIME_RUN,  // temporizador
+    TIME_PAUSE // pausado
 } timer_state_t;
 
 #endif
-
-
