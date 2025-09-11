@@ -5,12 +5,8 @@
 #include "encoder.h"
 #include "debouncing.h"
 
-// Variables globales
 uint8_t encoder_count = 2;
-volatile uint8_t boton_evento = 0; // flag para indicar que hubo clic
-
-// uint8_t enco_cnt_seg = 2;
-
+////////////////////////////////////////////////////////
 // Interrupción por cambio en Puerto C (PCINT8-14)
 ISR(PCINT1_vect)
 {
@@ -21,10 +17,10 @@ ISR(PCINT1_vect)
     static uint8_t encoder_prev_state = 0;
 
     uint8_t state_change = (encoder_prev_state << 2) | current_state;
-    uint8_t boton_presionado = estado_bot_t(); /////////REVISAR
+    uint8_t boton_presionado = estado_botn(); /////////REVISAR
 
     // Detectar transición
-    if (current_state != encoder_prev_state && !boton_presionado)
+    if (current_state != encoder_prev_state && boton_presionado == 1)
     {
         // Máquina de estados para decodificar el encoder
         switch (state_change)
@@ -47,37 +43,27 @@ ISR(PCINT1_vect)
         }
         encoder_prev_state = current_state;
     }
-
-    // --- Detectar flanco del botón ---
-    static uint8_t prev_btn = 1;
-    if (prev_btn == 1 && boton_presionado == 0)
-    {
-        boton_evento = 1; // marcar evento
-    }
-    prev_btn = boton_presionado;
 }
-
-// Leer estado actual de los pines del encoder
+////////////////////////////////////////////////////////
+// Leer estado actual de los pines del encoder---INICIO-
 uint8_t read_encoder_pins()
 {
     return (PINC & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
 }
-
-// Leer estado del botón
-uint8_t read_button()
+// Leer estado actual de los pines del encoder----FIN---
+////////////////////////////////////////////////////////
+/*// Leer estado del botón
+/*uint8_t read_button()
 {
     return (PINC & ENCODER_BTN_MASK); // 0 = presionado, 1 = no presionado
 }
-
+*/
 // Inicializar pines del encoder
 void encoder_init(void)
 {
     // Configurar pines como entrada con pull-up
-    DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK | ENCODER_BTN_MASK);
-    PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK | ENCODER_BTN_MASK);
-
-    // Leer estado inicial
-    // encoder_prev_state = read_encoder_pins();
+    DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
+    PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
 }
 
 // Inicializar interrupciones PCINT para Puerto C
@@ -89,14 +75,15 @@ void pcint_init(void)
     // Configurar máscara para los pines específicos
     PCMSK1 |= (1 << PCINT9);  // PC0 (ENCODER_A)
     PCMSK1 |= (1 << PCINT10); // PC1 (ENCODER_B)
-    PCMSK1 |= (1 << PCINT11); // PC2 (botón - opcional)
+    // PCMSK1 |= (1 << PCINT11); // PC2 (botón - opcional)
 
     // Habilitar interrupciones globales
     sei();
 }
-
+////////////////////////////////////////////////////////
 static uint16_t numero_g = 0;
-
+////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////
 // Es para pasar de 1:00 a 0:59 y no 0:99
 void veinte_men()
 {
@@ -106,7 +93,6 @@ void veinte_men()
         numero_g += 60;
     }
 }
-
 // Es para pasar de 0:59 a 1:00 y no 0:60
 void veinte_mas()
 {
@@ -116,8 +102,8 @@ void veinte_mas()
         numero_g -= 60;
     }
 }
-
-// actualizo el valor del temporizador según el giro del encoder
+////////////////////////////////////////////////////////
+// valor del tempo según el giro del encoder---INICIO---
 void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
 {
     if (snt_g > 0) // giro horario
@@ -137,7 +123,9 @@ void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
         }
     }
 }
-
+// valor del tempo según el giro del encoder----FIN-----
+////////////////////////////////////////////////////////
+// CUENTA REGRESIVA--------------INICIO-----------------
 void descontador_auto()
 { /*tiempo copia del tiempo que crea el desconteo*/
     static uint32_t time_stamp = 0;
@@ -148,9 +136,9 @@ void descontador_auto()
         numero_g--;
     }
 }
-
-// temporizador con encoder
-// temporizador(): reemplaza tu implementación actual
+// CUENTA REGRESIVA---------------FIN-------------------
+////////////////////////////////////////////////////////
+// SISTEMA TEMPORIZADOR----------INICIO-----------------
 void temporizador()
 {
     /*--------------------------------------*/
@@ -160,9 +148,9 @@ void temporizador()
     sei();
     /*-----------------------------------------*/
     // ---- lectura del eje (0 = apretado, !=0 = suelto) ----
-    uint8_t est_bot_enc = read_button();
+    uint8_t est_bot_enc = !estado_botn();
     static uint16_t numero_guardado = 0;
-    uint8_t press = (est_bot_enc == 0); // si está presionado
+    // uint8_t press = APRETADO; // si está presionado
 
     // estado del temporizador:: 0 =SET/STOP; 1 = RUN; 2= PAUSE
     // static uint8_t estado_temp = 0;
@@ -173,7 +161,7 @@ void temporizador()
     static uint32_t time_p = 0;
     /*-----------------------------------------*/
     /*----DETENCCIÓN FLANCO DEL EJE ENCODER----*/
-    if (press && !est_ant_bot_enc)
+    if (est_bot_enc && !est_ant_bot_enc)
     {
         if (get_time() >= time_p)
         {
@@ -190,7 +178,7 @@ void temporizador()
             time_p = get_time() + DEBNCING;
         }
     }
-    est_ant_bot_enc = press;
+    est_ant_bot_enc = est_bot_enc;
     /*----------_FIN DETECCIÓN BOTÓN_----------*/
     /*-----------------------------------------*/
     /*-----------------------------------------*/
@@ -249,7 +237,13 @@ void temporizador()
         break;
     }
 }
-
+// SISTEMA TEMPORIZADOR-----------FIN-------------------
+////////////////////////////////////////////////////////
+/*--------------------------------------*/
+/*--------------------------------------*/
+/*--------------------------------------*/
+////////////////////////////////////////////////////////
+// SISTEMA COMÚN BOTONES---------INICIO-----------------
 void encoder(uint8_t m)
 {
     // para indicar el valor del remapeo puede ser 9 o 99
@@ -310,8 +304,8 @@ void encoder(uint8_t m)
     }
     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
     /*-----------------------------------------*/
-    /*------------GUARDA DE MEMORIA------------*/
-    uint8_t enco_bot = read_button(); // 1 = presionado, 0 = suelto
+    /*------------_GUARDA DE MEMORIA_------------*/
+    uint8_t enco_bot = !estado_botn(); // 1 = presionado, 0 = suelto
     static uint8_t ea_enco_bot = 0;
     static uint32_t t_ant = 0;
 
@@ -324,10 +318,11 @@ void encoder(uint8_t m)
         }
     }
     ea_enco_bot = enco_bot;
-    /*------------GUARDA DE MEMORIA------------*/
+    /*------------_GUARDA DE MEMORIA_------------*/
     /*-----------------------------------------*/
 }
-
+// SISTEMA COMÚN BOTONES----------FIN-------------------
+////////////////////////////////////////////////////////
 /*-----------------------------------------*/
 static uint8_t vec_mem[2][MAX_MEMORIA] = {
     {0, 0, 0, 0, 0, 0},

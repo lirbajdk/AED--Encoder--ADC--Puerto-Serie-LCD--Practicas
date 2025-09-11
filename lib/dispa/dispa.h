@@ -19,7 +19,7 @@
 
 
 #define PARPADEO 500 //tiempo para el parpadeo
-#define T_MUX 1 //Tiempo del multiplexado
+#define T_MUX 5 //Tiempo del multiplexado
 
 uint8_t parpadeo();
 void fundis(uint8_t a);
