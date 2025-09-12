@@ -43,7 +43,7 @@ void modo_manual() // uint16_t numero
     {
     case BOTO_SET: // Etapa de seteo para preguntar cual boto se debe accionar
     { 
-        multiplex(1111, DECIMAL);
+        multiplex(1002, BINARIO_2);
         if (n_button != 0 && est_ant_bot <= 10)
         {
             if      (n_button != 0 && BOTON_1) boto = BOTO_1;
