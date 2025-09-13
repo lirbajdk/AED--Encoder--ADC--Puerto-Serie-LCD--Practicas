@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <dispa.h>
 
-#define ADC_ACTIVE_CHANNELS 1
+#define ADC_ACTIVE_CHANNELS 5
 
 uint16_t valorAdc[ADC_ACTIVE_CHANNELS];
 

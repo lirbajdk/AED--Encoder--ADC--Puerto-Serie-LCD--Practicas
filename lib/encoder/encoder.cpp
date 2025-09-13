@@ -52,12 +52,6 @@ uint8_t read_encoder_pins()
 }
 // Leer estado actual de los pines del encoder----FIN---
 ////////////////////////////////////////////////////////
-/*// Leer estado del botón
-/*uint8_t read_button()
-{
-    return (PINC & ENCODER_BTN_MASK); // 0 = presionado, 1 = no presionado
-}
-*/
 // Inicializar pines del encoder
 void encoder_init(void)
 {
@@ -65,7 +59,6 @@ void encoder_init(void)
     DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
     PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
 }
-
 // Inicializar interrupciones PCINT para Puerto C
 void pcint_init(void)
 {
