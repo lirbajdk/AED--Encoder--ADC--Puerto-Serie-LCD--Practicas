@@ -355,15 +355,13 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     else
     {
       apagado();
-      
-
       switch (cnt_dispa)
       {
         // ************************************************************* /
       case 0:
         PORTD |= (1 << PD2);
         fundis_secuen(dispa_1_1); // miles
-
+        dispa_ant = dispa_1_1;
 
         set_bit(PORTB, PB3);
         fla_ant = fla;
@@ -373,7 +371,8 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       case 1:
         PORTD |= (1 << PD2);
         fundis_secuen(dispa_1); // centena
-        
+        dispa_ant = dispa_1;
+
 
         if (punto == 1) clear_bit(PORTB, PB3);
         else            set_bit(PORTB, PB3); // punto
@@ -382,6 +381,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       case 2:
         PORTD |= (1 << PD3);
         fundis_secuen(dispa_2); // centena
+        dispa_ant = dispa_2;
       
 
         if (punto == 1) clear_bit(PORTB, PB3);
@@ -391,6 +391,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       case 3:
         PORTB |= (1 << PB4);
         fundis_secuen(dispa_3); // decena
+        dispa_ant = dispa_3;
 
 
         set_bit(PORTB, PB3);
@@ -399,6 +400,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       case 4:
         PORTB |= (1 << PB5);
         fundis_secuen(dispa_4); // unidad
+        dispa_ant = dispa_4;
 
         set_bit(PORTB, PB3);
         break;
@@ -406,6 +408,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       case 5:
         PORTB |= (1 << PB5);
         fundis_secuen(dispa_4_1); // unidad
+        dispa_ant = dispa_4_1;
 
         set_bit(PORTB, PB3);
         fla_ant = fla;
@@ -415,21 +418,18 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
       }
 
       if (cnt_dispa <= 5 && fla == 0)
-      {
         cnt_dispa++;
-      }
+      
       if (cnt_dispa >= 0 && fla == 1)
-      {
         cnt_dispa--;
-      }
-
-
+      
       vartime = get_time() + vel; // T_MUX_LAR; // vel;
     }
+
   }
 }
 
-
+/*
 void estela(uint8_t cnt_dispa, uint8_t dispa_ant)
 {
       switch (cnt_dispa)
@@ -497,4 +497,4 @@ void estela(uint8_t cnt_dispa, uint8_t dispa_ant)
       {
         cnt_dispa--;
       }
-}
+}*/
