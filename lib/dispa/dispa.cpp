@@ -256,6 +256,8 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
   static uint32_t vartime = 0; // conjunto con el gater del tiempo para crear un bien muestreo
   static uint8_t punto = 0;
 
+  // static uint32_t tiemulti = 0;
+
   uint8_t flanco = parpadeo();
 
   static uint8_t fla = 0;
@@ -263,7 +265,6 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
   static uint8_t secuencia = 1;
 
   static uint8_t secuencia2 = 1;
-
 
   uint8_t dispa_1 = 0; // dato a mandar en el multiplexado
   uint8_t dispa_1_1 = 0;
@@ -279,19 +280,21 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
   static uint8_t dispa_ant = 0;
   // uint16_t dispa_4_2 = 0;
 
+  uint8_t dispa_ant = 0;
+
   static uint8_t cnt_dispa = 0;
 
   switch (n_sec)
   {
   case SEC_0: // Conversor del Decimal
-  { 
+  {
     dispa_1 = (dato / 1000) % 10;
     dispa_2 = (dato / 100) % 10;
     dispa_3 = (dato / 10) % 10;
     dispa_4 = dato % 10;
     punto = 0;
   }
-    break;
+  break;
 
   case SEC_2: // Conversor del Decimal
   {
@@ -301,10 +304,10 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     dispa_4 = dato % 10;
     punto = 1;
   }
-    break;
+  break;
 
   case SEC_3: // Conversor del Binario
-  {  
+  {
     if (fla == 0 && fla_ant == 1)
     {
       cnt_dispa = 0;
@@ -320,23 +323,23 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     {
 
       dispa_1_1 = 4 + (dato / 100000) % 10;
-      dispa_1   = 4 + (dato / 10000) % 10;
-      dispa_2   = 4 + (dato / 1000) % 10;
-      dispa_3   = 4 + (dato / 100) % 10;
-      dispa_4   = 4 + (dato / 10) % 10;
+      dispa_1 = 4 + (dato / 10000) % 10;
+      dispa_2 = 4 + (dato / 1000) % 10;
+      dispa_3 = 4 + (dato / 100) % 10;
+      dispa_4 = 4 + (dato / 10) % 10;
       dispa_4_1 = 4 + dato % 10;
     }
     else if (secuencia2 == 1)
     {
       dispa_1_1 = 12 + (dato / 100000) % 10;
-      dispa_1   = 12 + (dato / 10000) % 10;
-      dispa_2   = 12 + (dato / 1000) % 10;
-      dispa_3   = 12 + (dato / 100) % 10;
-      dispa_4   = 12 + (dato / 10) % 10;
+      dispa_1 = 12 + (dato / 10000) % 10;
+      dispa_2 = 12 + (dato / 1000) % 10;
+      dispa_3 = 12 + (dato / 100) % 10;
+      dispa_4 = 12 + (dato / 10) % 10;
       dispa_4_1 = 12 + dato % 10;
     }
   }
-    break;
+  break;
 
   case SEC_4: // Conversor del Binario
     if (fla == 0 && fla_ant == 1)
@@ -354,19 +357,19 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     {
 
       dispa_1_1 = (dato / 100000) % 10;
-      dispa_1   = (dato / 10000) % 10;
-      dispa_2   = (dato / 1000) % 10;
-      dispa_3   = (dato / 100) % 10;
-      dispa_4   = (dato / 10) % 10;
+      dispa_1 = (dato / 10000) % 10;
+      dispa_2 = (dato / 1000) % 10;
+      dispa_3 = (dato / 100) % 10;
+      dispa_4 = (dato / 10) % 10;
       dispa_4_1 = dato % 10;
     }
     else if (secuencia == 1)
     {
       dispa_1_1 = 8 + (dato / 100000) % 10;
-      dispa_1   = 8 + (dato / 10000) % 10;
-      dispa_2   = 8 + (dato / 1000) % 10;
-      dispa_3   = 8 + (dato / 100) % 10;
-      dispa_4   = 8 + (dato / 10) % 10;
+      dispa_1 = 8 + (dato / 10000) % 10;
+      dispa_2 = 8 + (dato / 1000) % 10;
+      dispa_3 = 8 + (dato / 100) % 10;
+      dispa_4 = 8 + (dato / 10) % 10;
       dispa_4_1 = 8 + dato % 10;
     }
 
@@ -378,6 +381,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     // delay n bloqueante
     if (dato == 8888 && flanco == 0)
     {
+
       PORTD &= ~((1 << PD2) | (1 << PD3));
       PORTB &= ~((1 << PB4) | (1 << PB5));
       clear_bit(PORTB, PB1);
@@ -387,86 +391,74 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     }
     else
     {
-      
-      apagado();
 
+      apagado();
       switch (cnt_dispa)
       {
         // ************************************************************* /
       case 0:
         PORTD |= (1 << PD2);
         fundis_secuen(dispa_1_1); // miles
-        //-------------------------------
-        // PORTB |= (1 << PB5);
-        // fundis_secuen(dispa_4); // unidad
+        dispa_ant = dispa_1_1;
 
         set_bit(PORTB, PB3);
-              dispa_ant = dispa_1_1;
+
         fla_ant = fla;
         fla = 0;
         break;
         //************************************************************* /
       case 1:
         PORTD |= (1 << PD2);
-        
-        fundis_secuen(dispa_1); // centena
-        //-------------------------------
-        // PORTB |= (1 << PB4);
-        // fundis_secuen(dispa_3); // decena
 
-        if (punto == 1) clear_bit(PORTB, PB3);
-        else set_bit(PORTB, PB3); // punto
-               dispa_ant = dispa_1;
+        fundis_secuen(dispa_1); // centena
+        dispa_ant = dispa_1;
+
+        if (punto == 1)
+          clear_bit(PORTB, PB3);
+        else
+          set_bit(PORTB, PB3); // punto
         break;
         //************************************************************* /
       case 2:
         PORTD |= (1 << PD3);
 
         fundis_secuen(dispa_2); // centena
-        //-------------------------------
-        // PORTB |= (1 << PB4);
-        // fundis_secuen(dispa_3); // decena
+        dispa_ant = dispa_2;
 
-        if (punto == 1) clear_bit(PORTB, PB3);
-        else set_bit(PORTB, PB3); // punto
-              dispa_ant = dispa_2;
+        if (punto == 1)
+          clear_bit(PORTB, PB3);
+        else
+          set_bit(PORTB, PB3); // punto
         break;
         //************************************************************* /
       case 3:
         PORTB |= (1 << PB4);
-        
+
         fundis_secuen(dispa_3); // decena
-        //-------------------------------
-        // PORTD |= (1 << PD3);
-        // fundis_secuen(dispa_2); // centena
+        dispa_ant = dispa_3;
 
         set_bit(PORTB, PB3);
-              dispa_ant = dispa_3;
 
         break;
         //************************************************************* /
       case 4:
         PORTB |= (1 << PB5);
-        
+
         fundis_secuen(dispa_4); // unidad
         //-------------------------------
         // PORTD |= (1 << PD2);
         // fundis_secuen(dispa_1); // unidad de mil
-        
+
         set_bit(PORTB, PB3);
-              dispa_ant = dispa_4;
 
         break;
         //************************************************************* /
       case 5:
         PORTB |= (1 << PB5);
         fundis_secuen(dispa_4_1); // unidad
-        //-------------------------------
-        // PORTD |= (1 << PD2);
-        // fundis_secuen(dispa_1); // unidad de mil
+        dispa_ant = dispa_4_1;
 
         set_bit(PORTB, PB3);
-              dispa_ant = dispa_4_1;
 
         fla_ant = fla;
         fla = 1;
@@ -476,6 +468,7 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
 
       if (cnt_dispa <= 5 && fla == 0)
         cnt_dispa++;
+
       if (cnt_dispa >= 0 && fla == 1)
         cnt_dispa--;
 
@@ -483,3 +476,73 @@ void multiplex_secuen(uint32_t dato, uint8_t n_sec, uint16_t vel)
     }
   }
 }
+
+/*
+void estela(uint8_t cnt_dispa, uint8_t dispa_ant)
+{
+      switch (cnt_dispa)
+      {
+        // ************************************************************* /
+      case 0:
+        PORTD |= (1 << PD2);
+        fundis_secuen(dispa_ant); // miles
+
+
+        set_bit(PORTB, PB3);
+        fla_ant = fla;
+        fla = 0;
+        break;
+        //************************************************************* /
+      case 1:
+        PORTD |= (1 << PD2);
+        fundis_secuen(dispa_1); // centena
+
+
+        if (punto == 1) clear_bit(PORTB, PB3);
+        else            set_bit(PORTB, PB3); // punto
+        break;
+        //************************************************************* /
+      case 2:
+        PORTD |= (1 << PD3);
+        fundis_secuen(dispa_2); // centena
+
+
+        if (punto == 1) clear_bit(PORTB, PB3);
+        else            set_bit(PORTB, PB3); // punto
+        break;
+        //************************************************************* /
+      case 3:
+        PORTB |= (1 << PB4);
+        fundis_secuen(dispa_3); // decena
+
+
+        set_bit(PORTB, PB3);
+        break;
+        //************************************************************* /
+      case 4:
+        PORTB |= (1 << PB5);
+        fundis_secuen(dispa_4); // unidad
+
+        set_bit(PORTB, PB3);
+        break;
+        //************************************************************* /
+      case 5:
+        PORTB |= (1 << PB5);
+        fundis_secuen(dispa_4_1); // unidad
+
+        set_bit(PORTB, PB3);
+        fla_ant = fla;
+        fla = 1;
+        break;
+        //************************************************************* /
+      }
+
+      if (cnt_dispa <= 5 && fla == 0)
+      {
+        cnt_dispa++;
+      }
+      if (cnt_dispa >= 0 && fla == 1)
+      {
+        cnt_dispa--;
+      }
+}*/

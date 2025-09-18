@@ -42,6 +42,7 @@ void multiplex_secuen(uint32_t a, uint8_t b, uint16_t c);
 
 void multiplex_bin(uint16_t a);
 void fundis_bin(uint8_t a);
+void estela(uint8_t a);
 
 uint8_t dec_bin(uint16_t a);
 
