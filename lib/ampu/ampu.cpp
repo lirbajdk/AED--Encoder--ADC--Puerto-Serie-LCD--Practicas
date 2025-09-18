@@ -41,6 +41,8 @@ void modo_manual() // uint16_t numero
     case BOTO_SET: // Etapa de seteo para preguntar cual boto se debe accionar
     {
         multiplex_secuen(122223, SEC_4, pote);
+        //multiplex_secuen(122223, SEC_3, pote);
+        
         if (n_button != 0 && est_ant_bot <= 10)
         {
             if (n_button != 0 && BOTON_1)
