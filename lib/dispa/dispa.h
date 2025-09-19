@@ -25,12 +25,13 @@
 
 // #define BINARIO_2 3
 #define PRESS 2000 //segundos 
+// osciloscopio 
 
 
 
 
 #define PARPADEO 500 //tiempo para el parpadeo
-#define T_MUX 1 //Tiempo del multiplexado
+#define T_MUX 2 //Tiempo del multiplexado
 #define T_MUX_LAR 500 //Tiempo del multiplexado
 
 uint8_t parpadeo();
