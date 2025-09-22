@@ -1,6 +1,10 @@
 #ifndef DEBOUNCING_H
 #define DEBOUNCING_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <Arduino.h>
 #include "timer.h"
 
@@ -43,5 +47,9 @@ typedef enum
 
 } estado_bot_t;
 //-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 2
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

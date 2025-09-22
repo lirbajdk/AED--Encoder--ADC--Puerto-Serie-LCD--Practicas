@@ -1,6 +1,10 @@
 #ifndef ENCODER_H
 #define ENCODER_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <Arduino.h>
 
 uint16_t get_AD(uint8_t channel);
@@ -43,5 +47,9 @@ typedef enum
     TIME_RUN,  // temporizador
     TIME_PAUSE // pausado
 } timer_state_t;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
