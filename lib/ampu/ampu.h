@@ -1,6 +1,10 @@
 #ifndef AMPU_H
 #define AMPU_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <Arduino.h>
 
 //-----DEBOUNCING-----//
@@ -81,6 +85,8 @@ typedef enum
 ////////////////////////
 //--------------------//
 
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #endif

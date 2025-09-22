@@ -1,6 +1,10 @@
 #ifndef DISPA_H
 #define DISPA_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <Arduino.h>
 
 //--------------------//
@@ -46,5 +50,11 @@ void fundis_bin(uint8_t a);
 void estela(uint8_t a);
 
 uint8_t dec_bin(uint16_t a);
+
+
+#ifdef __cplusplus
+}
+#endif
+
 
 #endif

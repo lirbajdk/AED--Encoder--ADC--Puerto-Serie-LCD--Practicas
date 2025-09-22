@@ -1,6 +1,11 @@
 #ifndef DEBOUNCING_H
 #define DEBOUNCING_H
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 #include <Arduino.h>
 #include "timer.h"
 
@@ -23,25 +28,29 @@
 #define BOT_ENCO ((PINC >> PC3) & 0x01)
 #define BOT2 ((PINC >> PC5) & 0x01)
 #define BOT3 ((PINC >> PC4) & 0x01)
-// #define BOT4 ((PINC >> PC2) & 0x01)
-//--------------BOTS--------------//
+    // #define BOT4 ((PINC >> PC2) & 0x01)
+    //--------------BOTS--------------//
 
-// extern volatile uint16_t time;
+    // extern volatile uint16_t time;
 
-int8_t estado_botn();
-int8_t estado_botn2();
-int8_t estado_botn3();
+    int8_t estado_botn();
+    int8_t estado_botn2();
+    int8_t estado_botn3();
 
-//-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 1
-typedef enum
-{
-    SUELTO_BOT,
-    SUELTO_APRETADO_BOT,
-    APRETADO_BOT,
-    APRETADO_SUELTO_BOT,
-    TRES_BOT
+    //-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 1
+    typedef enum
+    {
+        SUELTO_BOT,
+        SUELTO_APRETADO_BOT,
+        APRETADO_BOT,
+        APRETADO_SUELTO_BOT,
+        TRES_BOT
 
-} estado_bot_t;
-//-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 2
+    } estado_bot_t;
+    //-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 2
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
