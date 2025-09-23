@@ -11,8 +11,10 @@ extern "C" {
 #define APRETADO 0
 #define SUELTO 1
 //--------------------//
-#define set_bit(SFR, bit) SFR |= (1 << bit)
-#define clear_bit(SFR, bit) SFR &= ~(1 << bit)
+#define set_bit(SFR, bit) SFR |= (1 << bit)         // bit en 1
+#define clear_bit(SFR, bit) SFR &= ~(1 << bit)      // bit en 0
+#define read_bit(SFR, bit)   ((SFR >> bit) & 0x01)  // leer bit
+#define reverse_bit(SFR, bit) (SFR ^= (1 << bit))    // invertir bit
 //--------------------//
 #define CERO 0
 #define SEGUN_3 3000
