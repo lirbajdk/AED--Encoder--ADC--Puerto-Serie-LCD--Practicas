@@ -22,9 +22,13 @@
 	{
 	    while (*msg != 0)
 	    {
-	        LCD_WriteData(*msg);
-	        LCD_ReadBusy();
-	        msg++;
+	        if(LCD_ReadBusy())
+			{
+				LCD_WriteData(*msg);
+				msg++;
+			}
+			
+	        // LCD_ReadBusy();
 	    }
 	}
 
@@ -81,9 +85,12 @@
 	{
 	    while(cant)
 	    {
-	        LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
-	        LCD_ReadBusy();
-	        cant --;
+			if(LCD_ReadBusy())
+			{
+
+				LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
+	        	cant--;
+			}
 	    }
 	}
 

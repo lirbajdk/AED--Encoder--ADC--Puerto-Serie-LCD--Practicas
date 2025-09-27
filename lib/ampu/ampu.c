@@ -25,11 +25,13 @@ void config_timer0()
         DDRD |= 0b00001100; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
         DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
     }
+    
     void config_IO_lcd()
     {
         DDRD &= ~0b00111100;
         PORTD |= 0b00111100;
     }
+
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_ENCODER-----
 *********************************************************************************************************/
@@ -157,61 +159,139 @@ void config_timer0()
 
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_DISPA_LCD-----
-*********************************************************************************************************/
+*********************************************************************************************************/   
+    
+void uint16_to_string(uint16_t value, char *str) {
+    char temp[6];
+    int i = 0, j = 0;
+
+    // convierte al revés
+    do {
+        temp[i++] = (value % 10) + '0';
+        value /= 10;
+    } while (value > 0);
+
+    // da vuelta la cadena
+    while (i > 0) {
+        str[j++] = temp[--i];
+    }
+    str[j] = '\0';
+}
+
     void lcd_control()
     {
+        static uint32_t tiempo = 0;
+
+    /*
+	    if (!BOT111)
+	    {
+	    	LCD_SetCursor(2, 1);
+	    	LCD_Msg2LCD("on ");
+	    }
+	    else
+	    {
+	    	LCD_SetCursor(2, 1);
+	    	LCD_Msg2LCD("off");
+	    }
+
+	    if (!BOT222)
+	    {
+	    	LCD_SetCursor(2, 5);
+	    	LCD_Msg2LCD("on ");
+	    }
+	    else
+	    {
+	    	LCD_SetCursor(2, 5);
+	    	LCD_Msg2LCD("off");
+	    }
+
+	    if (!BOT333)
+	    {
+	    	LCD_SetCursor(2, 9);
+	    	LCD_Msg2LCD("on ");
+	    }
+	    else
+	    {
+	    	LCD_SetCursor(2, 9);
+	    	LCD_Msg2LCD("off");
+	    }
+
+	    if (!BOT444)
+	    {
+	    	LCD_SetCursor(2, 13);
+	    	LCD_Msg2LCD("on ");
+	    }
+	    else
+	    {
+	    	LCD_SetCursor(2, 13);
+	    	LCD_Msg2LCD("off");
+	    }
+    */
+    /*  static comando_t command = CASA_LCD;
+        static uint8_t ea = 0;
         
-	if (!BOT111)
-	{
-		LCD_SetCursor(2, 1);
-		LCD_Msg2LCD("on ");
-	}
-	else
-	{
-		LCD_SetCursor(2, 1);
-		LCD_Msg2LCD("off");
-	}
+        
+        
+        switch (command)
+        {
+        case CASA_LCD:
+            if(ea == 0)
+            {
+                command = LIMPIAR_LCD;
+            }
+            if (ea == LIMPIAR_LCD && get_time() >= tiempo)
+            {
+                command = ESCRIBIR_LCD;
+            }
+            
+            break;
+        case LIMPIAR_LCD:
+            LCD_Clear();
+            command = CASA_LCD;
 
-	if (!BOT222)
-	{
-		LCD_SetCursor(2, 5);
-		LCD_Msg2LCD("on ");
-	}
-	else
-	{
-		LCD_SetCursor(2, 5);
-		LCD_Msg2LCD("off");
-	}
+            ea = LIMPIAR_LCD;
+            
+            break;
+        case ESCRIBIR_LCD:
+            LCD_SetCursor(2, 1);
+            LCD_Msg2LCD("Hola Mundo "); 
 
-	if (!BOT333)
-	{
-		LCD_SetCursor(2, 9);
-		LCD_Msg2LCD("on ");
-	}
-	else
-	{
-		LCD_SetCursor(2, 9);
-		LCD_Msg2LCD("off");
-	}
+            break;
+        case DESPLAZAR_LCD:
 
-	if (!BOT444)
-	{
-		LCD_SetCursor(2, 13);
-		LCD_Msg2LCD("on ");
-	}
-	else
-	{
-		LCD_SetCursor(2, 13);
-		LCD_Msg2LCD("off");
-	}
+
+            break;
+
+
+        }
+    */  
+        
+        // static uint8_t cnt;
+
+        uint16_t pote = (uint32_t)get_AD(1) * 500 / 1024;
+
+        static char buffer[6];
+
+        uint16_to_string(pote, buffer);
+
+        LCD_SetCursor(1,1);
+        LCD_Msg2LCD("Pote: ");
+
+        // LCD_SetCursor(2,1);
+        // LCD_Char2LCD(pote);
+
+        if (get_time() >= tiempo)
+        {
+            LCD_Desp2Der(1);
+            tiempo = get_time() + 500;   
+        }
     }
-
 
 
 
 //------SECUENCIA-----//
 modo_t modo = MANUAL;
-modo_t mode = MODE_DISPA_LCD;
+odom_t mode = MODE_DISPA_LCD;
 //--------MODO--------//
 
 void mood()

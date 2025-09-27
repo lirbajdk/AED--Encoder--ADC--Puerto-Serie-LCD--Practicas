@@ -107,7 +107,7 @@ extern "C" {
             CONFIG_9,
             CONFIG_99,
             CONFIG_CUENTA
-        }config_t;
+        } config_t;
     //----CONFIGURACÓN----//
     ////////////////////////
     //--------------------//
@@ -120,7 +120,18 @@ extern "C" {
             MODE_DISPA_LCD
         } odom_t;
     //--------ODOM--------//
+    ////////////////////////
+    //--------------------//
+    //------COMANDOS------//
+        typedef enum
+        {
+            LIMPIAR_LCD,
+            ESCRIBIR_LCD,
+            DESPLAZAR_LCD,
+            CASA_LCD
 
+        } comando_t;
+    //------COMANDOS------//
 
 #ifdef __cplusplus
 }

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "driver_lcd.h"
 #include "ampu.h"
+#include "timer.h"
 
 
 /*********************************************************************************************************
@@ -89,6 +90,7 @@
 
     }
 
+
 // Iicioaliza los caracteres creados por el usuario, solo debe llamar a esta funcion en el main y guardar sus caracteres en la tabla
     void LCD_InitCGRAM (void)
     {
@@ -115,37 +117,188 @@
 /*********************************************************************************************************
     Se encarga de leer el bit busy
 *********************************************************************************************************/
-    void LCD_ReadBusy (void)   //! FALTA MODIFICAR
+    /*uint8_t LCD_ReadBusy (void)
     {
-    	#if LCD_SIMULADOR == LCD_SIMULADOR_OFF
+        #if LCD_SIMULADOR == LCD_SIMULADOR_ON
     	//LCD_BUS_DIR |= LCD_ENTRADA;	// Pone el bus como entrada (hay que leer) D7 a D4
+        static read_state_t state_lcd = CLEAR_LCD;
+    	
     	uint8_t aux;
-    	clear_bit(DDRB, LCD_BUSY);       // pinMode(LCD_BUSY, INPUT);       
-    	clear_bit(DDRB, LCD_D4_BUS_DIR); // pinMode(LCD_D4_BUS_DIR,INPUT); 
-        clear_bit(DDRB, LCD_D5_BUS_DIR); // pinMode(LCD_D5_BUS_DIR,INPUT); 
-        clear_bit(DDRB, LCD_D6_BUS_DIR); // pinMode(LCD_D6_BUS_DIR,INPUT); 
-    	LCD_RS(LCD_FALSE);      // Pone las señales para indicar que va a leer
-    	LCD_RW(LCD_TRUE);
-    	do{                     // Hace
-    		LCD_E(LCD_TRUE);       // E=1      if (PINB & (1 << PB3)
-    		aux = read_bit(PINB, LCD_BUSY);     // Lee bit de busy
-    		LCD_E(LCD_FALSE);      // E=0
 
-    		LCD_E(LCD_TRUE);       // E=1
-    		aux = read_bit(PINB, LCD_BUSY);     // Lectura dummy para completar el byte
-    		LCD_E(LCD_FALSE);      // E=0,  completo byte
-    	}while (aux);           // Mientras busy = 1, cuando busy = 0 (LCD terminó), sale de este do-while
-    	LCD_RW(LCD_FALSE);		// Normaliza las señales
-    	//LCD_BUS_DIR  &= LCD_SALIDA;     // Hace el bus salida para seguir escribiendo al LCD
-    	set_bit(DDRB, LCD_BUSY);       // pinMode(LCD_BUSY, OUTPUT);
-    	set_bit(DDRB, LCD_D4_BUS_DIR); // pinMode(LCD_D4_BUS_DIR,OUTPUT);
-        set_bit(DDRB, LCD_D5_BUS_DIR); // pinMode(LCD_D5_BUS_DIR,OUTPUT);
-        set_bit(DDRB, LCD_D6_BUS_DIR); // pinMode(LCD_D6_BUS_DIR,OUTPUT);
-    
-    	#elif LCD_SIMULADOR == LCD_SIMULADOR_ON
+        switch (state_lcd)
+        {
+        case CLEAR_LCD:
+            clear_bit(DDRB, LCD_BUSY);       // pinMode(LCD_BUSY, INPUT);       
+    	    clear_bit(DDRB, LCD_D4_BUS_DIR); // pinMode(LCD_D4_BUS_DIR,INPUT); 
+            clear_bit(DDRB, LCD_D5_BUS_DIR); // pinMode(LCD_D5_BUS_DIR,INPUT); 
+            clear_bit(DDRB, LCD_D6_BUS_DIR); // pinMode(LCD_D6_BUS_DIR,INPUT); 
+    	    LCD_RS(LCD_FALSE);      // Pone las señales para indicar que va a leer
+    	    LCD_RW(LCD_TRUE);
+            
+                    return 1; // LCD ocupado
+            
+                state_lcd = WHILE_LCD;
+            break;
+
+        case WHILE_LCD:
+    	    LCD_E(LCD_TRUE);       // E=1      if (PINB & (1 << PB3)
+    	    aux = read_bit(PINB, LCD_BUSY);     // Lee bit de busy
+    	    LCD_E(LCD_FALSE);      // E=0
+
+    	    LCD_E(LCD_TRUE);       // E=1
+    	    aux = read_bit(PINB, LCD_BUSY);     // Lectura dummy para completar el byte
+    	    LCD_E(LCD_FALSE);      // E=0,  completo byte
+                
+            // Mientras busy = 1, cuando busy = 0 (LCD terminó), sale de este do-while
+            
+                    return 1; // LCD ocupado
+                    
+                // (aux)? (state_lcd = WHILE_LCD) : (state_lcd = SET_LCD);
+                state_lcd = SET_LCD;
+
+            break;
+
+        case SET_LCD:
+            LCD_RW(LCD_FALSE);		// Normaliza las señales
+            LCD_BUS_DIR  &= LCD_SALIDA;     // Hace el bus salida para seguir escribiendo al LCD
+            set_bit(DDRB, LCD_BUSY);       // pinMode(LCD_BUSY, OUTPUT);
+            set_bit(DDRB, LCD_D4_BUS_DIR); // pinMode(LCD_D4_BUS_DIR,OUTPUT);
+            set_bit(DDRB, LCD_D5_BUS_DIR); // pinMode(LCD_D5_BUS_DIR,OUTPUT);
+            set_bit(DDRB, LCD_D6_BUS_DIR); // pinMode(LCD_D6_BUS_DIR,OUTPUT);
+            
+            
+            return aux ? 1 : 0;  // 0 = listo
+            
+                state_lcd = CLEAR_LCD;
+            break;
+
+        }
+
+
+    	#elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
     		for(uint16_t aux=0; aux<1000; aux++);
+                return 0;
+
+    	#endif
+    }*/
+   /*uint8_t LCD_ReadBusy (void)
+    {
+        #if LCD_SIMULADOR == LCD_SIMULADOR_ON
+    	//LCD_BUS_DIR |= LCD_ENTRADA;	// Pone el bus como entrada (hay que leer) D7 a D4
+        
+        static read_state_t state_lcd = CLEAR_LCD;
+    	
+    	uint8_t aux;
+
+        switch (state_lcd)
+        {
+        case CLEAR_LCD:
+    DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+              (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
+    PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+               (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
+
+    LCD_RS(LCD_FALSE);   // RS=0 → instrucción
+    LCD_RW(LCD_TRUE);    // RW=1 → leer
+                    return 1; // LCD ocupado
+
+                        
+                state_lcd = WHILE_LCD;
+            break;
+
+        case WHILE_LCD:
+        // Leer nibble alto (D7..D4)
+        LCD_E(LCD_TRUE);
+        aux = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
+        LCD_E(LCD_FALSE);
+
+        // Leer nibble bajo (dummy)
+        LCD_E(LCD_TRUE);
+        (void)PINB;
+        LCD_E(LCD_FALSE);
+
+                            return 1; // LCD ocupado
+
+                (aux)? (state_lcd = WHILE_LCD) : (state_lcd = SET_LCD);
+                // state_lcd = SET_LCD;
+
+            break;
+
+        case SET_LCD:
+    // Volver a configurar bus como salida
+    DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+            (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
+
+                                return 0; // LCD ocupado
+
+                state_lcd = CLEAR_LCD;
+            break;
+
+        }
+
+
+    	#elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
+    		for(uint16_t aux=0; aux<1000; aux++);
+                return 0;
+
     	#endif
     }
+   */
+// --------------------------------------------------
+uint8_t LCD_ReadBusy(void)
+{
+#if LCD_SIMULADOR == LCD_SIMULADOR_ON
+    // En simulación no hay busy flag real → usamos un delay fijo
+    static uint32_t tiempo = 0;
+    static uint8_t ind = 0;
+
+    if(get_time() >= tiempo)
+    {
+        ind = ~ind;
+        tiempo = get_time() + 1000;
+    }
+    return ind;
+
+#elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
+    // --- Hardware real: leer busy flag (D7) ---
+    uint8_t busy;
+    uint32_t timeout = 0;
+    const uint32_t TIMEOUT_MAX = 30000UL;
+
+    // Configurar D7..D4 como entrada
+    DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+              (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
+    PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+               (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
+
+    LCD_RS(LCD_FALSE);   // RS=0 → instrucción
+    LCD_RW(LCD_TRUE);    // RW=1 → leer
+
+    do {
+        // Leer nibble alto (D7..D4)
+        LCD_E(LCD_TRUE);
+        busy = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
+        LCD_E(LCD_FALSE);
+
+        // Leer nibble bajo (dummy)
+        LCD_E(LCD_TRUE);
+        (void)PINB;
+        LCD_E(LCD_FALSE);
+
+        if (++timeout >= TIMEOUT_MAX) break;
+    } while (busy);
+
+    LCD_RW(LCD_FALSE); // RW=0 → escritura
+
+    // Volver a configurar bus como salida
+    DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+            (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
+
+#endif
+}
+
+
+
 
 /*********************************************************************************************************
     Se encarga de escribir un comando en el LCD
@@ -194,6 +347,10 @@
     {
          if (LCD_Tout) LCD_Tout--;
     }
+
+/*********************************************************************************************************
+    Rutina
+*********************************************************************************************************/
 
 
 /*

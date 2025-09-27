@@ -62,13 +62,13 @@ extern "C" {
     #define FOUR_BITS               2
 
 
-    #define     LCD_E_BUS_DIR       PD6
-    #define     LCD_RW_BUS_DIR      PD7
-    #define     LCD_RS_BUS_DIR      PB0       //!< inicialización del pin
-    #define     LCD_D4_BUS_DIR      PB1 
-    #define     LCD_D5_BUS_DIR      PB2
-    #define     LCD_D6_BUS_DIR      PB3
-    #define     LCD_D7_BUS_DIR      PB4
+    #define LCD_RS_BUS_DIR PB0
+    #define LCD_E_BUS_DIR  PD6
+    #define LCD_RW_BUS_DIR PD7
+    #define LCD_D4_BUS_DIR PB1
+    #define LCD_D5_BUS_DIR PB2
+    #define LCD_D6_BUS_DIR PB3
+    #define LCD_D7_BUS_DIR PB4
     #define     LCD_DISPLAY         PORTB	//!< define el puerto dnde esta conectado el bus
 
     #define      LCD_E(ceroOuno)    ((ceroOuno) ? (set_bit(PORTD, LCD_E_BUS_DIR))  : (clear_bit(PORTD, LCD_E_BUS_DIR)))  // digitalWrite(LCD_E_BUS_DIR,  ceroOuno)	

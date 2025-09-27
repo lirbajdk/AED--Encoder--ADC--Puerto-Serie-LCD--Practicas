@@ -23,10 +23,6 @@ int main()
 	LCD_Init(LCD_2LINE, LCD_CURSOROFF, LCD_5x8DOTS);
 	config_IO_lcd();
 
-	LCD_Msg2LCD(" P1  P2  P3  P4");
-	LCD_SetCursor(2, 0);
-	LCD_Msg2LCD(" off off off off");
-
 	/*Configuración de Puertos*/
 	// config_IO();
 	config_timer0();
