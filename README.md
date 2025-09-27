@@ -13,3 +13,16 @@
 6- Mostrar la cuenta del encoder en el LCD
 7- Crear distintas cadenas que puedan ser invocadas mediante vector + puntero. Cree funciones para el manejo de caracteres y cadenas
 
+
+
+
+
+digitalRead(pin)        -->> (PINx & (1 << bit)) ? HIGH : LOW
+
+digitalWrite(pin, HIGH) -->> PORTx |= (1 << bit)
+
+digitalWrite(pin, LOW)  -->> PORTx &= ~(1 << bit)
+
+pinMode(pin, OUTPUT)    -->> DDRx |= (1 << bit)
+
+pinMode(pin, INPUT)     -->> DDRx &= ~(1 << bit)
