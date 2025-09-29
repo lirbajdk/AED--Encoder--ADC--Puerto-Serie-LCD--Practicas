@@ -34,12 +34,24 @@
         0x0E, 0x0E, 0x0F, 0x1F, 0x04, 0x0A, 0x11, 0x00   //!< caracter 0x07 '      ' muniequito
 
     };
+    static const uint8_t customChar[] = {
+        0b00000,
+        0b00100,
+        0b01010,
+        0b10101,
+        0b00100,
+        0b00100,
+        0b00100,
+        0b00000
+    };
 
 /*********************************************************************************************************
     Inicializa los puertos del entrenador necesarios para usar el display LCD e inicializa el LCD propiamente dicho.
 *********************************************************************************************************/
     void LCD_Init(uint8_t lines, uint8_t cursor, uint8_t dot_format)
     {
+        static uint32_t tiempo = 0;
+
         set_bit(DDRD, LCD_E_BUS_DIR);  // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
         set_bit(DDRD, LCD_RW_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
         set_bit(DDRB, LCD_RS_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
@@ -58,38 +70,42 @@
             clear_bit(PORTD, LCD_D7_BUS_DIR); // LCD_D7(LOW); //  
 
 
-    	//LCD_Tout = 30;          // Espera 30 interrup de timer
-    	//while (LCD_Tout);
-        for(uint16_t aux=0; aux<10000; aux++);
-        LCD_WriteCMD (0X02);                    // la primera instruccipon solo deben ser lo 4 bits altos de la Funion set
-        for(uint16_t aux=0; aux<10000; aux++);
+    	LCD_Tout = 30;          // Espera 30 interrup de timer
+    	//whille (LCD_Tout);
+        if (get_time() >= tiempo)
+        {
+            for(uint16_t aux=0; aux<10000; aux++);
+            LCD_WriteCMD (0X02);                    // la primera instruccipon solo deben ser lo 4 bits altos de la Funion set
+            for(uint16_t aux=0; aux<10000; aux++);
 
+            tiempo = get_time() + 500;   
+        }
     	LCD_WriteCMD (LCD_FUNCTIONSET | LCD_4BITMODE | lines | dot_format);        // trabajar en 4bits 0010****
     	//LCD_WriteCMD (0X28);       
         //LCD_Tout = 1;		// Al menos 50uS 
-    	//while (LCD_Tout);	// Espera aca hasta que LCD_tout se hace 0
+    	//whille (LCD_Tout);	// Espera aca hasta que LCD_tout se hace 0
         for(uint32_t aux=0; aux<10000; aux++);
 
 
     	LCD_WriteCMD (LCD_DISPLAYCONTROL | LCD_DISPLAYON | cursor);        //disp ON Cursor OFF Blink OFF
     	//LCD_WriteCMD (0X0E);
         //LCD_Tout = 1;
-    	//while (LCD_Tout);
+    	//whille (LCD_Tout);
+
         for(uint16_t aux=0; aux<10000; aux++);
 
     	LCD_WriteCMD (LCD_CLEARDISPLAY);        // borra el display
     	//LCD_Tout = 1;
-    	//while (LCD_Tout);
+    	//whille (LCD_Tout);
         for(uint16_t aux=0; aux<10000; aux++);
 
         LCD_WriteCMD (LCD_ENTRYMODESET | LCD_ENTRYINCREMENT);        //Incrementar la pos auto SCROLL OFF
     	//LCD_WriteCMD (0X06); 
         //LCD_Tout = 1;
-    	//while (LCD_Tout);
+    	//whille (LCD_Tout);
         for(uint16_t aux=0; aux<10000; aux++);
 
     }
-
 
 // Iicioaliza los caracteres creados por el usuario, solo debe llamar a esta funcion en el main y guardar sus caracteres en la tabla
     void LCD_InitCGRAM (void)
@@ -100,7 +116,10 @@
 
         for (i = 0; i < 64; i++) //rellena las filas de la cgram con el vector definido arriba
         {
+            // LCD_Char2LCD(customChar[i]);
+
             LCD_Char2LCD(LCD_CharactersCGRAM[i]);
+            
         }
         LCD_WriteCMD(LCD_SETDDRAMADDR);  //vuelve a DDRAM
         LCD_RetHome(); //vuelve a posicion 1ra fila primer caracter
@@ -137,10 +156,10 @@
             
                     return 1; // LCD ocupado
             
-                state_lcd = WHILE_LCD;
+                state_lcd = whille_LCD;
             break;
 
-        case WHILE_LCD:
+        case whille_LCD:
     	    LCD_E(LCD_TRUE);       // E=1      if (PINB & (1 << PB3)
     	    aux = read_bit(PINB, LCD_BUSY);     // Lee bit de busy
     	    LCD_E(LCD_FALSE);      // E=0
@@ -149,11 +168,11 @@
     	    aux = read_bit(PINB, LCD_BUSY);     // Lectura dummy para completar el byte
     	    LCD_E(LCD_FALSE);      // E=0,  completo byte
                 
-            // Mientras busy = 1, cuando busy = 0 (LCD terminó), sale de este do-while
+            // Mientras busy = 1, cuando busy = 0 (LCD terminó), sale de este do-whille
             
                     return 1; // LCD ocupado
                     
-                // (aux)? (state_lcd = WHILE_LCD) : (state_lcd = SET_LCD);
+                // (aux)? (state_lcd = whille_LCD) : (state_lcd = SET_LCD);
                 state_lcd = SET_LCD;
 
             break;
@@ -203,10 +222,10 @@
                     return 1; // LCD ocupado
 
                         
-                state_lcd = WHILE_LCD;
+                state_lcd = whille_LCD;
             break;
 
-        case WHILE_LCD:
+        case whille_LCD:
         // Leer nibble alto (D7..D4)
         LCD_E(LCD_TRUE);
         aux = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
@@ -219,7 +238,7 @@
 
                             return 1; // LCD ocupado
 
-                (aux)? (state_lcd = WHILE_LCD) : (state_lcd = SET_LCD);
+                (aux)? (state_lcd = whille_LCD) : (state_lcd = SET_LCD);
                 // state_lcd = SET_LCD;
 
             break;
@@ -245,59 +264,59 @@
     }
    */
 // --------------------------------------------------
-uint8_t LCD_ReadBusy(void)
-{
-#if LCD_SIMULADOR == LCD_SIMULADOR_ON
-    // En simulación no hay busy flag real → usamos un delay fijo
-    static uint32_t tiempo = 0;
-    static uint8_t ind = 0;
-
-    if(get_time() >= tiempo)
+    uint8_t LCD_ReadBusy(void)
     {
-        ind = ~ind;
-        tiempo = get_time() + 1000;
+    #if LCD_SIMULADOR == LCD_SIMULADOR_ON
+        // En simulación no hay busy flag real → usamos un delay fijo
+        static uint32_t tiempo = 0;
+        static uint8_t ind = 0;
+
+        // crear algo para que en algún momento timepo vuelva a 0, pq sino literalmente ese if está al dopeeee
+
+        if(get_time() >= tiempo)
+        {
+            ind = ~ind;
+            tiempo = get_time() + 100000; // 4294967295;// 1;// 4294967295;
+        }
+        return ind;
+
+    #elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
+        // --- Hardware real: leer busy flag (D7) ---
+        uint8_t busy;
+        uint32_t timeout = 0;
+        const uint32_t TIMEOUT_MAX = 30000UL;
+
+        // Configurar D7..D4 como entrada
+        DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+                  (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
+        PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+                   (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
+
+        LCD_RS(LCD_FALSE);   // RS=0 → instrucción
+        LCD_RW(LCD_TRUE);    // RW=1 → leer
+
+        do {
+            // Leer nibble alto (D7..D4)
+            LCD_E(LCD_TRUE);
+            busy = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
+            LCD_E(LCD_FALSE);
+
+            // Leer nibble bajo (dummy)
+            LCD_E(LCD_TRUE);
+            (void)PINB;
+            LCD_E(LCD_FALSE);
+
+            if (++timeout >= TIMEOUT_MAX) break;
+        } whille (busy);
+
+        LCD_RW(LCD_FALSE); // RW=0 → escritura
+
+        // Volver a configurar bus como salida
+        DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
+                (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
+
+    #endif
     }
-    return ind;
-
-#elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
-    // --- Hardware real: leer busy flag (D7) ---
-    uint8_t busy;
-    uint32_t timeout = 0;
-    const uint32_t TIMEOUT_MAX = 30000UL;
-
-    // Configurar D7..D4 como entrada
-    DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-              (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
-    PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-               (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
-
-    LCD_RS(LCD_FALSE);   // RS=0 → instrucción
-    LCD_RW(LCD_TRUE);    // RW=1 → leer
-
-    do {
-        // Leer nibble alto (D7..D4)
-        LCD_E(LCD_TRUE);
-        busy = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
-        LCD_E(LCD_FALSE);
-
-        // Leer nibble bajo (dummy)
-        LCD_E(LCD_TRUE);
-        (void)PINB;
-        LCD_E(LCD_FALSE);
-
-        if (++timeout >= TIMEOUT_MAX) break;
-    } while (busy);
-
-    LCD_RW(LCD_FALSE); // RW=0 → escritura
-
-    // Volver a configurar bus como salida
-    DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-            (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
-
-#endif
-}
-
-
 
 
 /*********************************************************************************************************

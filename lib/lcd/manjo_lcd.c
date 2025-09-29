@@ -10,8 +10,10 @@
 *********************************************************************************************************/
 	void LCD_Char2LCD (uint8_t caracter)
 	{
-	    LCD_WriteData (caracter);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteData (caracter);
+		}
 	}
 
 /*********************************************************************************************************
@@ -20,15 +22,14 @@
 *********************************************************************************************************/
 	void LCD_Msg2LCD (const char* msg)
 	{
-	    while (*msg != 0)
+	    if(*msg != 0)
 	    {
 	        if(LCD_ReadBusy())
 			{
 				LCD_WriteData(*msg);
 				msg++;
+				LCD_Msg2LCD(msg);
 			}
-			
-	        // LCD_ReadBusy();
 	    }
 	}
 
@@ -37,8 +38,10 @@
 *********************************************************************************************************/
 	void LCD_Clear (void)
 	{
-	    LCD_WriteCMD (LCD_CLEARDISPLAY);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD (LCD_CLEARDISPLAY);
+		}
 	}
 
 /*********************************************************************************************************
@@ -46,8 +49,10 @@
 *********************************************************************************************************/
 	void LCD_RetHome (void)
 	{
-	    LCD_WriteCMD (LCD_RETURNHOME);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD (LCD_RETURNHOME);
+		}
 	}
 
 /*********************************************************************************************************
@@ -57,12 +62,14 @@
 *********************************************************************************************************/
 	void LCD_SetCursor (uint8_t line, uint8_t pos)
 	{	
-	    if (pos > 39)	pos = 0;
-	    if(line == 2)	pos += 0x40;
-	
-	    pos |= LCD_SETDDRAMADDR;
-	    LCD_WriteCMD (pos);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	if (pos > 39)	pos = 0;
+	    	if(line == 2)	pos += 0x40;
+
+	    	pos |= LCD_SETDDRAMADDR;
+	    	LCD_WriteCMD (pos);
+		}
 	}
 
 /*********************************************************************************************************
@@ -70,12 +77,11 @@
 *********************************************************************************************************/
 	void LCD_Desp2Izq (uint8_t cant)
 	{
-	    while(cant)
-	    {
-	        LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVELEFT);
-	        LCD_ReadBusy();
-	        cant --;
-	    }
+		if(LCD_ReadBusy())
+		{
+			LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
+			cant --;
+		}
 	}
 
 /*********************************************************************************************************
@@ -83,24 +89,42 @@
 *********************************************************************************************************/
 	void LCD_Desp2Der (uint8_t cant)
 	{
-	    while(cant)
-	    {
-			if(LCD_ReadBusy())
-			{
-
-				LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
-	        	cant--;
-			}
-	    }
+		if(LCD_ReadBusy())
+		{
+	        LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVELEFT);
+			cant --;
+		}
 	}
+
+/*
+	void LCD_Desp2Der (uint8_t cant)
+	{
+
+		static uint8_t flag_cant = 0;
+
+		if(LCD_ReadBusy() == 1)
+		{
+		
+			if (flag_cant > 0)
+			{
+			
+				LCD_WriteCMD(LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
+				flag_cant--; // Decrementa hasta que llegue a 0
+
+			}else flag_cant = cant;
+
+		}
+	}*/
 
 /*********************************************************************************************************
 	Apaga el display (no borra su contenido en memoria)
 *********************************************************************************************************/
 	void LCD_DisplayOff (void)
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_DISPLAYOFF);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_DISPLAYOFF);
+		}
 	}
 
 /*********************************************************************************************************
@@ -108,8 +132,10 @@
 *********************************************************************************************************/
 	void LCD_DisplayOn (void)
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_DISPLAYON);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_DISPLAYON);
+		}
 	}
 
 /*********************************************************************************************************
@@ -117,8 +143,10 @@
 *********************************************************************************************************/
 	void LCD_CursorOff (void) 
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_CURSOROFF);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{	
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_CURSOROFF);
+		}
 	}
 
 /*********************************************************************************************************
@@ -126,8 +154,10 @@
 *********************************************************************************************************/
 	void LCD_CursorOn (void) 
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_CURSORON);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_CURSORON);
+		}
 	}
 
 /*********************************************************************************************************
@@ -135,8 +165,10 @@
 *********************************************************************************************************/
 	void LCD_BlinkOff (void) 
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_BLINKOFF);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_BLINKOFF);
+		}
 	}
 
 /*********************************************************************************************************
@@ -144,8 +176,10 @@
 *********************************************************************************************************/
 	void LCD_BlinkOfOn (void)   // <-- recomendable renombrar a LCD_BlinkOn
 	{
-	    LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_BLINKON);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_DISPLAYCONTROL | LCD_BLINKON);
+		}
 	}
 
 /*********************************************************************************************************
@@ -154,8 +188,10 @@
 *********************************************************************************************************/
 	void LCD_MoveCursorRight(void)
 	{
-	    LCD_WriteCMD(LCD_CURSORSHIFT | LCD_CURSORMOVE | LCD_MOVERIGHT);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_CURSORSHIFT | LCD_CURSORMOVE | LCD_MOVERIGHT);
+		}
 	}
 
 /*********************************************************************************************************
@@ -164,8 +200,10 @@
 *********************************************************************************************************/
 	void LCD_MoveCursorLeft(void)
 	{
-	    LCD_WriteCMD(LCD_CURSORSHIFT | LCD_CURSORMOVE | LCD_MOVELEFT);
-	    LCD_ReadBusy();
+		if(LCD_ReadBusy())
+		{
+	    	LCD_WriteCMD(LCD_CURSORSHIFT | LCD_CURSORMOVE | LCD_MOVELEFT);
+		}
 	}
 
 /*********************************************************************************************************

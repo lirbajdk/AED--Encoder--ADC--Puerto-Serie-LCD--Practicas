@@ -274,7 +274,10 @@ void uint16_to_string(uint16_t value, char *str) {
 
         uint16_to_string(pote, buffer);
 
+        // LCD_Clear();
+
         LCD_SetCursor(1,1);
+
         LCD_Msg2LCD("Pote: ");
 
         // LCD_SetCursor(2,1);
@@ -282,9 +285,17 @@ void uint16_to_string(uint16_t value, char *str) {
 
         if (get_time() >= tiempo)
         {
-            LCD_Desp2Der(1);
+            // LCD_Desp2Der(1);   // anda desplazamiento
+
+
+
+
+
+
             tiempo = get_time() + 500;   
         }
+
+
     }
 
 
