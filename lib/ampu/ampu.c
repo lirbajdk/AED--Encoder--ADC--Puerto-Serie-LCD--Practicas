@@ -5,6 +5,10 @@
 #include "encoder.h"
 #include "driver_lcd.h"
 #include "manjo_lcd.h"
+#include "stdio.h"
+#include "stdlib.h"
+
+
 
 void config_timer0()
 {
@@ -35,6 +39,7 @@ void config_timer0()
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_ENCODER-----
 *********************************************************************************************************/
+/*
     void modo_manual() // uint16_t numero
     {
         static boto_t boto = BOTO_SET;
@@ -68,10 +73,10 @@ void config_timer0()
 
         case BOTO_1: //-BOTÓN 1-/-BOTÓN 1-//-BOTÓN 1-//-BOTÓN 1
         {
-            /*-----------------------------------------------*/
+            / *-----------------------------------------------* /
             fun_mem(CONFIG_9, n_button);
-            /*-----------------------------------------------*/
-            /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso*/
+            / *-----------------------------------------------* /
+            / *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso* /
             if ((n_button != 0 && BOTON_2))
                 boto = BOTO_SET;
             est_ant_bot = n_button;
@@ -80,10 +85,10 @@ void config_timer0()
 
         case BOTO_2: //-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2
         {
-            /*-----------------------------------------------*/
+            / *-----------------------------------------------* /
             fun_mem(CONFIG_99, n_button);
-            /*-----------------------------------------------*/
-            /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
+            / *-----------------------------------------------* /
+            / *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
             if (n_button != 0 && BOTON_1)
                 boto = BOTO_SET;
             est_ant_bot = n_button;
@@ -102,16 +107,19 @@ void config_timer0()
         {
             temporizador();
 
-            /*SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN*/
+            / *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
             if (n_button != 0 && BOTON_1)
                 boto = BOTO_SET;
         }
         break;
         }
     }
+*/
+
 /*********************************************************************************************************
  ****------SECUENCIA_MEMORIA-----
 *********************************************************************************************************/
+/*  
     void fun_mem(uint8_t cngrcn, uint16_t n_button) // configuración, valor del adc    // multiplex(n_button, DECIMAL);
     {
         // static uint32_t time_p = 0; // para detectar pulsación lsrga
@@ -153,6 +161,8 @@ void config_timer0()
 
         est_ant_bot3 = n_button;
     }
+*/
+
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_ADC-----
 *********************************************************************************************************/
@@ -160,23 +170,6 @@ void config_timer0()
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_DISPA_LCD-----
 *********************************************************************************************************/   
-    
-void uint16_to_string(uint16_t value, char *str) {
-    char temp[6];
-    int i = 0, j = 0;
-
-    // convierte al revés
-    do {
-        temp[i++] = (value % 10) + '0';
-        value /= 10;
-    } while (value > 0);
-
-    // da vuelta la cadena
-    while (i > 0) {
-        str[j++] = temp[--i];
-    }
-    str[j] = '\0';
-}
 
     void lcd_control()
     {
@@ -267,30 +260,27 @@ void uint16_to_string(uint16_t value, char *str) {
     */  
         
         // static uint8_t cnt;
+        uint16_t pote;
+        pote = (uint32_t)get_AD(0) * 500 / 1024;
 
-        uint16_t pote = (uint32_t)get_AD(1) * 500 / 1024;
+        // itoa()
+        // sprintf()
+        // snprintf()
 
-        static char buffer[6];
+        // static uint16_t pote=0;
+        // pote++;
 
-        uint16_to_string(pote, buffer);
+        char str[20];
+        sprintf(&str[0], "Pote: %d ", pote);
 
-        // LCD_Clear();
+        LCD_SetCursor(1,0);
+        LCD_Msg2LCD( &str[0] );
 
-        LCD_SetCursor(1,1);
-
-        LCD_Msg2LCD("Pote: ");
-
-        // LCD_SetCursor(2,1);
-        // LCD_Char2LCD(pote);
 
         if (get_time() >= tiempo)
         {
-            // LCD_Desp2Der(1);   // anda desplazamiento
 
-
-
-
-
+            // LCD_Desp2Izq(2);   // anda desplazamiento
 
             tiempo = get_time() + 500;   
         }

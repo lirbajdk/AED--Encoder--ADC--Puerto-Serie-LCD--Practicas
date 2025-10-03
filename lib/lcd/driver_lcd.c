@@ -34,16 +34,6 @@
         0x0E, 0x0E, 0x0F, 0x1F, 0x04, 0x0A, 0x11, 0x00   //!< caracter 0x07 '      ' muniequito
 
     };
-    static const uint8_t customChar[] = {
-        0b00000,
-        0b00100,
-        0b01010,
-        0b10101,
-        0b00100,
-        0b00100,
-        0b00100,
-        0b00000
-    };
 
 /*********************************************************************************************************
     Inicializa los puertos del entrenador necesarios para usar el display LCD e inicializa el LCD propiamente dicho.
@@ -267,18 +257,9 @@
     uint8_t LCD_ReadBusy(void)
     {
     #if LCD_SIMULADOR == LCD_SIMULADOR_ON
-        // En simulación no hay busy flag real → usamos un delay fijo
-        static uint32_t tiempo = 0;
-        static uint8_t ind = 0;
 
-        // crear algo para que en algún momento timepo vuelva a 0, pq sino literalmente ese if está al dopeeee
-
-        if(get_time() >= tiempo)
-        {
-            ind = ~ind;
-            tiempo = get_time() + 100000; // 4294967295;// 1;// 4294967295;
-        }
-        return ind;
+        for(uint16_t aux=0; aux<1000; aux++);
+        return 1;
 
     #elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
         // --- Hardware real: leer busy flag (D7) ---

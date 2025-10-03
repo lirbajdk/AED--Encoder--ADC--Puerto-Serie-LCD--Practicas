@@ -10,10 +10,10 @@
 *********************************************************************************************************/
 	void LCD_Char2LCD (uint8_t caracter)
 	{
-		if(LCD_ReadBusy())
-		{
-	    	LCD_WriteData (caracter);
-		}
+			if(LCD_ReadBusy())
+			{
+	    		LCD_WriteData (caracter);
+			}
 	}
 
 /*********************************************************************************************************
@@ -22,20 +22,47 @@
 *********************************************************************************************************/
 	void LCD_Msg2LCD (const char* msg)
 	{
-	    if(*msg != 0)
-	    {
-	        if(LCD_ReadBusy())
-			{
-				LCD_WriteData(*msg);
-				msg++;
-				LCD_Msg2LCD(msg);
-			}
-	    }
+
+	/**
+	 *    	H		
+	 * 		O		
+	 * 		L		
+	 * 		A		
+	 * 		 		
+	 * 		M		
+	 * 		U		
+	 * 		N		
+	 * 		D		
+	 * 		O		
+	 * 		0		<--
+	 * 
+	 * 
+	 */
+	while(*msg != 0)
+	{
+		if(LCD_ReadBusy())
+		{
+			LCD_WriteData(*msg);
+			msg++;
+
+		}
+	}
+
+	    // if(*msg != 0)
+	    // {
+	    //     if(LCD_ReadBusy())
+		// 	{
+		// 		LCD_WriteData(*msg);
+		// 		msg++;
+		// 		LCD_Msg2LCD(msg);
+		// 	}
+	    // }
 	}
 
 /*********************************************************************************************************
 	Borra todo el contenido del LCD y retorna el cursor al inicio (0,0)
 *********************************************************************************************************/
+
 	void LCD_Clear (void)
 	{
 		if(LCD_ReadBusy())
@@ -77,10 +104,13 @@
 *********************************************************************************************************/
 	void LCD_Desp2Izq (uint8_t cant)
 	{
-		if(LCD_ReadBusy())
+		while(cant!=0)
 		{
-			LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
-			cant --;
+			if(LCD_ReadBusy())
+			{
+	    	    LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVELEFT);
+				cant --;
+			}
 		}
 	}
 
@@ -89,10 +119,13 @@
 *********************************************************************************************************/
 	void LCD_Desp2Der (uint8_t cant)
 	{
-		if(LCD_ReadBusy())
+		while(cant!=0)
 		{
-	        LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVELEFT);
-			cant --;
+			if(LCD_ReadBusy())
+			{
+				LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVERIGHT);
+				cant --;
+			}
 		}
 	}
 
