@@ -12,8 +12,8 @@
 int main()
 {
 	/*Inicialización para manejo de ADC*/
-	// initADC0();
-	// ADCSRA |= (1 << ADSC);
+		initADC0();
+		ADCSRA |= (1 << ADSC);
 
 	/*Inicialización para manejo de ENCODERs*/
 	// encoder_init();

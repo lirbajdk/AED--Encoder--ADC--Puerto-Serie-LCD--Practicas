@@ -271,7 +271,7 @@ void config_timer0()
         // pote++;
 
         char str[20];
-        sprintf(&str[0], "Pote: %d ", pote);
+        sprintf(&str[0], "Pote: %d   ", pote  );
 
         LCD_SetCursor(1,0);
         LCD_Msg2LCD( &str[0] );
