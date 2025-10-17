@@ -7,6 +7,7 @@
 #include "manjo_lcd.h"
 #include "stdio.h"
 #include "stdlib.h"
+#include <util/delay.h>
 
 
 
@@ -20,7 +21,7 @@ void config_timer0()
 /*********************************************************************************************************
  ****------CONFIGURACIONES-----
 *********************************************************************************************************/
-    void config_IO()
+    void config_IO() // display 7 seg
     {
         DDRD |= 0b11110000; // Configurar LEDs como salida //este y el de abajo son de los displays
         DDRB |= 0b00001111; // Configurar LEDs como salida //este y el de arriba son de los displays
@@ -30,10 +31,10 @@ void config_timer0()
         DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
     }
     
-    void config_IO_lcd()
+    void config_IO_lcd() // lcd xd
     {
-        DDRD &= ~0b00111100;
-        PORTD |= 0b00111100;
+        // DDRD &= ~0b00111100;
+        // PORTD |= 0b00111100;
     }
 
 /*********************************************************************************************************
@@ -170,10 +171,12 @@ void config_timer0()
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_DISPA_LCD-----
 *********************************************************************************************************/   
+    volatile uint16_t numero_g = 0;
 
     void lcd_control()
     {
         static uint32_t tiempo = 0;
+        static uint32_t tiempo2 = 0;
 
     /*
 	    if (!BOT111)
@@ -261,7 +264,7 @@ void config_timer0()
         
         // static uint8_t cnt;
         uint16_t pote;
-        pote = (uint32_t)get_AD(0) * 500 / 1024;
+        pote = (uint32_t)get_AD(1) * 500 / 1024;   
 
         // itoa()
         // sprintf()
@@ -270,19 +273,20 @@ void config_timer0()
         // static uint16_t pote=0;
         // pote++;
 
-        char str[20];
-        sprintf(&str[0], "Pote: %d   ", pote  );
-
-        LCD_SetCursor(1,0);
-        LCD_Msg2LCD( &str[0] );
-
 
         if (get_time() >= tiempo)
         {
+            char str[20];
+            memset(str,0,sizeof(str));
+            sprintf(&str[0], " Pote: %d             ", pote );
+
+                LCD_SetCursor(1,0);
+                _delay_ms(2);
+                LCD_Msg2LCD( &str[0] );
 
             // LCD_Desp2Izq(2);   // anda desplazamiento
 
-            tiempo = get_time() + 500;   
+            tiempo = get_time() + 10;   
         }
 
 

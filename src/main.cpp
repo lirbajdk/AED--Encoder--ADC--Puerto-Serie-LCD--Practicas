@@ -3,11 +3,12 @@
 #include "adc.h"
 #include "encoder.h"
 
+#include "manjo_lcd.h"
+#include "driver_lcd.h"
+
 //-------------AED (Encoder, ADC, Puerto Serie,LCD) Practicas en clase-------------//
 // git config --global user.name pablo
 // git config --global user.email pablo@mail.com
-#include "driver_lcd.h"
-#include "manjo_lcd.h"
 
 int main()
 {
@@ -20,13 +21,13 @@ int main()
 	// pcint_init();
 
 	/*Inicialización para manejo de LCD*/
-	LCD_Init(LCD_2LINE, LCD_CURSOROFF, LCD_5x8DOTS);
-	config_IO_lcd();
+		LCD_Init(LCD_2LINE, LCD_CURSOROFF, LCD_5x8DOTS);
+		config_IO_lcd();
 
 	/*Configuración de Puertos*/
-	// config_IO();
-	config_timer0();
-	sei();
+		// config_IO();
+		config_timer0();
+		sei();
 
 	while (1)
 	{

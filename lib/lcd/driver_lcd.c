@@ -2,6 +2,8 @@
 #include "driver_lcd.h"
 #include "ampu.h"
 #include "timer.h"
+#include <util/delay.h>
+
 
 
 /*********************************************************************************************************
@@ -262,43 +264,36 @@
         return 1;
 
     #elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
-        // --- Hardware real: leer busy flag (D7) ---
-        uint8_t busy;
-        uint32_t timeout = 0;
-        const uint32_t TIMEOUT_MAX = 30000UL;
-
+        _delay_ms(2);
+        return 1;
+/*
+        //LCD_BUS_DIR |= LCD_ENTRADA;	// Pone el bus como entrada (hay que leer) D7 a D4
+        uint8_t aux;
         // Configurar D7..D4 como entrada
-        DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-                  (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
-        PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-                   (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
+        DDRB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) | (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR));
+        //PORTB &= ~((1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) | (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR)); // pull-ups off
 
-        LCD_RS(LCD_FALSE);   // RS=0 → instrucción
-        LCD_RW(LCD_TRUE);    // RW=1 → leer
-
-        do {
-            // Leer nibble alto (D7..D4)
+        LCD_RS(LCD_FALSE);      // Pone las se�ales para indicar que va a leer
+        LCD_RW(LCD_TRUE);
+        do{                     // Hace
             LCD_E(LCD_TRUE);
-            busy = (PINB & (1 << LCD_D7_BUS_DIR)) ? 1 : 0;
+            aux =  (PINB & (1 << LCD_D7_BUS_DIR));
             LCD_E(LCD_FALSE);
 
             // Leer nibble bajo (dummy)
             LCD_E(LCD_TRUE);
-            (void)PINB;
+            aux = (PINB & (1 << LCD_D7_BUS_DIR));
             LCD_E(LCD_FALSE);
 
-            if (++timeout >= TIMEOUT_MAX) break;
-        } whille (busy);
+        }while (aux);           // Mientras busy = 1, cuando busy = 0 (LCD termin�), sale de este do-while
+        LCD_RW(LCD_FALSE);		// Normaliza las se�ales
+        //LCD_BUS_DIR  &= LCD_SALIDA;     // Hace el bus salida para seguir escribiendo al LCD
 
-        LCD_RW(LCD_FALSE); // RW=0 → escritura
+        DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) | (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
 
-        // Volver a configurar bus como salida
-        DDRB |= (1 << LCD_D4_BUS_DIR) | (1 << LCD_D5_BUS_DIR) |
-                (1 << LCD_D6_BUS_DIR) | (1 << LCD_D7_BUS_DIR);
-
+*/
     #endif
     }
-
 
 /*********************************************************************************************************
     Se encarga de escribir un comando en el LCD

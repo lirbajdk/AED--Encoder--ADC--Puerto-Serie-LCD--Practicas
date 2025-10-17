@@ -53,7 +53,16 @@ extern "C" {
         // #define DECIMAL 10
         // #define BINARIO 2
 
+    //-----VELOCIDADES-----//
+        /*---volocidad despues de manteenr aprendado el botón de subir digito---*/
+            #define SPEED_UP 50   
 
+        /*---velocidad despues de manteener apreatdo el bhotón de bajar digito---*/
+            #define SPEED_DOWN 50 
+
+        /*---velocidad del descuento---*/
+            #define SPEED_DES 50  
+    /////////////////////////
 #define BOT111 ((PIND >> PD2) & 0x01)
 #define BOT222 ((PIND >> PD3) & 0x01)
 #define BOT333 ((PIND >> PD4) & 0x01)
@@ -68,8 +77,16 @@ extern "C" {
     void fun_mem(uint8_t b, uint16_t a);
 
     void modo_manual(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
+    void modo_automatico(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
 
     void mood(void);
+
+    void veinte_men(void);      // uint16_t a
+    void veinte_mas(void);      // uint16_t a
+
+    void descontador__auto(void); // funcion del desconteo automatico (botón 3)
+    void subidor(void);           // ascendente por si se mantiene  por mas de 3 seg
+    void bajador(void);           // descendente si se matiene por mas de 3 segundfo
 
 
 
@@ -132,6 +149,20 @@ extern "C" {
 
         } comando_t;
     //------COMANDOS------//
+    ////////////////////////
+    //------COMANDOS------//
+    typedef enum
+    {
+        BOT_ARRIBA, // parte del seteo para arriba
+        BOT_ABAJO,  // parte del seteo pa abajo
+        ON,         // etapa donde empeiza a contar :C
+        OFF         // etapa de seteo mas bien
+    } state_bot_t;
+    typedef enum
+    {
+        BOT_1,
+        BOT_2
+    } state_type_bot;
 
 #ifdef __cplusplus
 }

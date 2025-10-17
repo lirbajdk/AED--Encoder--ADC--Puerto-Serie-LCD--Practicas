@@ -1,7 +1,19 @@
 #include <Arduino.h>
 #include "dispa.h"
 
-#define ADC_ACTIVE_CHANNELS 1
+
+
+/*********************************************************************************************************
+ ****------Distribución-----    (solo por orden, claramente no es necesario siempre y cuando sehaga bien)
+      - Chanel 1 (nro 0): BOTONES, placa de montaje
+      - Chanel 2 (nro 1): Encoder pin 1
+      - Chanel 3 (nro 2): Encoder pin 2
+      - Chanel 4 (nro 3): Encoder Eje
+      - Chanel 5 (nro 4): Potenciometro 
+      - Chanel 6 (nro 5): 
+      - Chanel 7 (nro 6): 
+*********************************************************************************************************/   
+#define ADC_ACTIVE_CHANNELS 2
 
 uint16_t valorAdc[ADC_ACTIVE_CHANNELS];
 

@@ -22,31 +22,15 @@
 *********************************************************************************************************/
 	void LCD_Msg2LCD (const char* msg)
 	{
-
-	/**
-	 *    	H		
-	 * 		O		
-	 * 		L		
-	 * 		A		
-	 * 		 		
-	 * 		M		
-	 * 		U		
-	 * 		N		
-	 * 		D		
-	 * 		O		
-	 * 		0		<--
-	 * 
-	 * 
-	 */
-	while(*msg != 0)
-	{
-		if(LCD_ReadBusy())
+		while(*msg != 0)
 		{
-			LCD_WriteData(*msg);
-			msg++;
-
+			if(LCD_ReadBusy())
+			{
+				LCD_WriteData(*msg);
+				msg++;
+	
+			}
 		}
-	}
 
 	    // if(*msg != 0)
 	    // {

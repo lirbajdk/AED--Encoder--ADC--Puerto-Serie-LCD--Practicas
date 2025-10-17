@@ -84,7 +84,7 @@ extern "C" {
     #define     LCD_SIMULADOR_ON     1
     #define     LCD_SIMULADOR_OFF    0
 
-    #define     LCD_SIMULADOR       LCD_SIMULADOR_ON
+    #define     LCD_SIMULADOR       LCD_SIMULADOR_OFF
     
 /*********************************************************************************************************
  *** PROTOTIPOS DE FUNCIONES GLOBALES
