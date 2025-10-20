@@ -280,11 +280,16 @@ void config_timer0()
             memset(str,0,sizeof(str));
             sprintf(&str[0], " Pote: %d             ", pote );
 
-                LCD_SetCursor(1,0);
+                LCD_SetCursor(2,0);
                 _delay_ms(2);
                 LCD_Msg2LCD( &str[0] );
 
             // LCD_Desp2Izq(2);   // anda desplazamiento
+
+            LCD_SetCursor(1,0);
+            _delay_ms(2);
+            LCD_Char2LCD(0x05);
+        
 
             tiempo = get_time() + 10;   
         }
