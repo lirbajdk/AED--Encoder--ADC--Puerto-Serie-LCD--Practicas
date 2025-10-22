@@ -81,15 +81,6 @@ extern "C" {
 
     void mood(void);
 
-    void veinte_men(void);      // uint16_t a
-    void veinte_mas(void);      // uint16_t a
-
-    void descontador__auto(void); // funcion del desconteo automatico (botón 3)
-    void subidor(void);           // ascendente por si se mantiene  por mas de 3 seg
-    void bajador(void);           // descendente si se matiene por mas de 3 segundfo
-
-
-
     void lcd_control();
     void config_IO_lcd();
 

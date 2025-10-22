@@ -8,6 +8,7 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include <util/delay.h>
+#include "atum.h"
 
 
 
@@ -171,161 +172,170 @@ void config_timer0()
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_DISPA_LCD-----
 *********************************************************************************************************/   
-    volatile uint16_t numero_g = 0;
 
     void lcd_control()
     {
+            
+        static int16_t numero_g = 0;
+
+        static boto_t boto = BOTO_SET;
+        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+
+        static uint16_t est_ant_bot = 0;
+        // static uint8_t flag_ = 0;
+        // static uint8_t flag_ant = 0;
+        static uint8_t flag_b3 = 0;
+
         static uint32_t tiempo = 0;
         static uint32_t tiempo2 = 0;
-
-    /*
-	    if (!BOT111)
-	    {
-	    	LCD_SetCursor(2, 1);
-	    	LCD_Msg2LCD("on ");
-	    }
-	    else
-	    {
-	    	LCD_SetCursor(2, 1);
-	    	LCD_Msg2LCD("off");
-	    }
-
-	    if (!BOT222)
-	    {
-	    	LCD_SetCursor(2, 5);
-	    	LCD_Msg2LCD("on ");
-	    }
-	    else
-	    {
-	    	LCD_SetCursor(2, 5);
-	    	LCD_Msg2LCD("off");
-	    }
-
-	    if (!BOT333)
-	    {
-	    	LCD_SetCursor(2, 9);
-	    	LCD_Msg2LCD("on ");
-	    }
-	    else
-	    {
-	    	LCD_SetCursor(2, 9);
-	    	LCD_Msg2LCD("off");
-	    }
-
-	    if (!BOT444)
-	    {
-	    	LCD_SetCursor(2, 13);
-	    	LCD_Msg2LCD("on ");
-	    }
-	    else
-	    {
-	    	LCD_SetCursor(2, 13);
-	    	LCD_Msg2LCD("off");
-	    }
-    */
-    /*  static comando_t command = CASA_LCD;
-        static uint8_t ea = 0;
         
-        
-        
-        switch (command)
-        {
-        case CASA_LCD:
-            if(ea == 0)
-            {
-                command = LIMPIAR_LCD;
-            }
-            if (ea == LIMPIAR_LCD && get_time() >= tiempo)
-            {
-                command = ESCRIBIR_LCD;
-            }
-            
-            break;
-        case LIMPIAR_LCD:
-            LCD_Clear();
-            command = CASA_LCD;
-
-            ea = LIMPIAR_LCD;
-            
-            break;
-        case ESCRIBIR_LCD:
-            LCD_SetCursor(2, 1);
-            LCD_Msg2LCD("Hola Mundo "); 
-
-            break;
-        case DESPLAZAR_LCD:
-
-
-            break;
-
-
-        }
-    */  
-        
+   
         // static uint8_t cnt;
         uint16_t pote;
         pote = (uint32_t)get_AD(1) * 500 / 1024;   
 
-        // itoa()
-        // sprintf()
-        // snprintf()
+        switch (boto) // sistema para los botones
+        {
+            case BOTO_SET: // Etapa de seteo para preguntar cual boto se debe accionar
+            {
+                //mostrar alguna secuencia como para seteo bro
 
-        // static uint16_t pote=0;
-        // pote++;
+                if (n_button != 0 && est_ant_bot <= 10)
+                {
+                    if      (n_button != 0 && BOTON_1) boto = BOTO_1;
+                    else if (n_button != 0 && BOTON_2) boto = BOTO_2;
+                    else if (n_button != 0 && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
+                    else if (n_button != 0 && BOTON_4) boto = BOTO_4;
+                    flag_b3 = 0;
+                }
+                est_ant_bot = n_button;
+
+            }
+            break;
+
+            case BOTO_1: //-BOTÓN 1-//-SUBIRRR-//-BOTÓN 1
+            {
+                // *-----------------------------------------------* /
+                numero_g++;
+                if(numero_g >= 9999)
+                    numero_g = 9999;
+                // *-----------------------------------------------* /
+                    boto = BOTO_SET;
+            }
+            break;
+
+            case BOTO_2: //-BOTÓN 2-//-BAJARRR-//-BOTÓN 2
+            {
+                // *-----------------------------------------------* /
+                numero_g --;
+                if(numero_g <= 0)
+                    numero_g = 0;
+                // *-----------------------------------------------* /
+                    boto = BOTO_SET;
+                
+            }
+            break;
+
+            case BOTO_3: //-BOTÓN 3-//-EMPEZAR_PAUSAR-//-BOTÓN 3
+            {
+                flag_b3 ++;
+                if (get_time() >= tiempo2 && numero_g != 0)
+                {
+                    numero_g --;
+                    tiempo2 = get_time() + 100;   
+                }
+                if (n_button != 0 && BOTON_3 && flag_b3 >= 2) boto = BOTO_SET;
+            }
+            break;
+
+            case BOTO_4: //-BOTÓN 4-//-RESETEAR-//-BOTÓN 4
+            {
+                 // temporizador();
+
+                // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
+                if (n_button != 0 && BOTON_1)
+                    boto = BOTO_SET;
+            }
+            break;
+        }
 
 
+
+/*
+        if (get_time() >= tiempo2 && numero_g != 0)
+        {
+            numero_g --;
+            tiempo2 = get_time() + 1;   
+        }
+
+            if(numero_g <= 0)
+            {
+                LCD_Clear();
+                LCD_SetCursor(1,0);
+                _delay_ms(2);
+                LCD_Msg2LCD( "omg");
+            }*/
+        
+        //_-***MUESTREO_INICIO***-_//
         if (get_time() >= tiempo)
         {
+            /*LECTOR POTE*/
             char str[20];
             memset(str,0,sizeof(str));
             sprintf(&str[0], " Pote: %d             ", pote );
 
-                LCD_SetCursor(2,0);
+                LCD_SetCursor(1,0);
                 _delay_ms(2);
                 LCD_Msg2LCD( &str[0] );
 
             // LCD_Desp2Izq(2);   // anda desplazamiento
+            /*CONTADOR*/
+            char str_cnt[20];
+            memset(str_cnt,0,sizeof(str_cnt));
+            sprintf(&str_cnt[0], " Timer: %d      ", numero_g );
 
-            LCD_SetCursor(1,0);
+            LCD_SetCursor(2,0);
             _delay_ms(2);
-            LCD_Char2LCD(0x05);
+            LCD_Msg2LCD( &str_cnt[0] );
         
 
             tiempo = get_time() + 10;   
         }
-
-
     }
 
 
+
+/*********************************************************************************************************
+ ****------MODO_PRINCIPAL-----
+*********************************************************************************************************/   
 
 //------SECUENCIA-----//
-modo_t modo = MANUAL;
-odom_t mode = MODE_DISPA_LCD;
+    modo_t modo = MANUAL;
+    odom_t mode = MODE_DISPA_LCD;
+
 //--------MODO--------//
-
-void mood()
-{
-    switch (mode)
+    void mood()
     {
-    case MODE_DISPA_7SEG:
-        modo_manual();
-        break;    
+        switch (mode)
+        {
+        case MODE_DISPA_7SEG:
+            modo_manual();
+            break;    
 
-    case MODE_ADC:
-        modo_manual();
-        break;    
+        case MODE_ADC:
+            modo_manual();
+            break;    
 
-    case MODE_ENCODER:
-        modo_manual();        
-        break;
+        case MODE_ENCODER:
+            modo_manual();        
+            break;
 
-    case MODE_DISPA_LCD:
-        lcd_control();
-        
-        break;
+        case MODE_DISPA_LCD:
+            lcd_control();
+
+            break;
+        }
+        // modo_manual();
+
+        select_ADC_ch(0);
     }
-    // modo_manual();
-
-    select_ADC_ch(0);
-}
