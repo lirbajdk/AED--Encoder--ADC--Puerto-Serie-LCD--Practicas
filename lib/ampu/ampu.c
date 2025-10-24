@@ -177,6 +177,7 @@ void config_timer0()
     {
             
         static int16_t numero_g = 0;
+        static int16_t numero_g_ant = 0;
 
         static boto_t boto = BOTO_SET;
         uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
@@ -185,14 +186,21 @@ void config_timer0()
         // static uint8_t flag_ = 0;
         // static uint8_t flag_ant = 0;
         static uint8_t flag_b3 = 0;
+        static uint8_t flag_algo = 0;
+        static uint8_t corriendo = 0;
+        static boolean flg_parpadeo = 0;
 
         static uint32_t tiempo = 0;
         static uint32_t tiempo2 = 0;
+        static uint32_t tiempo3 = 0;
+        static uint32_t tiempo4 = 0;
+        static uint32_t tiempo_timer = 0;
+        static uint32_t tiempo_press = 0;
         
    
         // static uint8_t cnt;
-        uint16_t pote;
-        pote = (uint32_t)get_AD(1) * 500 / 1024;   
+        // uint16_t pote;
+        // pote = (uint32_t)get_AD(1) * 500 / 1024;   
 
         switch (boto) // sistema para los botones
         {
@@ -202,13 +210,45 @@ void config_timer0()
 
                 if (n_button != 0 && est_ant_bot <= 10)
                 {
-                    if      (n_button != 0 && BOTON_1) boto = BOTO_1;
-                    else if (n_button != 0 && BOTON_2) boto = BOTO_2;
-                    else if (n_button != 0 && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
-                    else if (n_button != 0 && BOTON_4) boto = BOTO_4;
+                    if (corriendo != CORRIENDO)
+                    {   
+                        if (n_button != 0 && BOTON_1) boto = BOTO_1;
+                        if (n_button != 0 && BOTON_2) boto = BOTO_2;
+                    }
+
+                    if (n_button != 0 && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
+                    if (n_button != 0 && BOTON_4) boto = BOTO_4;
                     flag_b3 = 0;
                 }
                 est_ant_bot = n_button;
+
+                tiempo_timer = get_time() + TIME_WAIT_BOT;
+                flag_algo = SET;
+
+                if (get_time() >= tiempo && corriendo == 5)
+                {                    
+                        if (get_time() >= tiempo3)
+                        {
+                            flg_parpadeo = !flg_parpadeo;
+                            tiempo3 = get_time() + REFRES_PAUSA;                   
+                        }
+                        //LCD_Clear();
+                        if (flg_parpadeo)
+                        {
+                            LCD_SetCursor(2,0);
+                            _delay_ms(2);
+                            LCD_Msg2LCD( "    PAUSADO     " );
+                            
+                            tiempo3 = get_time() + REFRES_PAUSA;                   
+                        }else{
+                            LCD_SetCursor(2,0);
+                            _delay_ms(2);
+                            LCD_Msg2LCD( "####PAUSADO#### " );
+                            
+                        }
+                    tiempo = get_time() + MUXomg;   
+                }
+
 
             }
             break;
@@ -216,45 +256,127 @@ void config_timer0()
             case BOTO_1: //-BOTÓN 1-//-SUBIRRR-//-BOTÓN 1
             {
                 // *-----------------------------------------------* /
-                numero_g++;
-                if(numero_g >= 9999)
-                    numero_g = 9999;
+                if(get_time() >= tiempo_press && flag_algo == SET)
+                {
+                    numero_g++;
+                    tiempo_press = get_time() + UP_PRESS_BOT; // velocidad al subir
+                    flag_algo = RESET;
+                }                
+                
+                if(numero_g >= LIM_SUPERIOR)
+                    numero_g = LIM_SUPERIOR;
                 // *-----------------------------------------------* /
-                    boto = BOTO_SET;
+                // *-----------------------------------------------* /
+                if (get_time() >= tiempo_timer && BOTON_1) // si se mantiene por mas del tiempo definido, de esta forma aumentar mas rapido el valor
+                        flag_algo = SET;
+
+                if (n_button <= 10)
+                        boto = BOTO_SET;
+                // *-----------------------------------------------* /
+                numero_g_ant = numero_g;
+                
             }
             break;
 
             case BOTO_2: //-BOTÓN 2-//-BAJARRR-//-BOTÓN 2
             {
                 // *-----------------------------------------------* /
-                numero_g --;
-                if(numero_g <= 0)
-                    numero_g = 0;
-                // *-----------------------------------------------* /
-                    boto = BOTO_SET;
+                if(get_time() >= tiempo_press && flag_algo == SET)
+                {
+                    numero_g --;
+                    tiempo_press = get_time() + UP_PRESS_BOT; // velocidad al subir
+                    flag_algo = RESET;
+                }                
                 
+                if(numero_g <= LIM_INFERIOR)
+                    numero_g = LIM_INFERIOR;
+                // *-----------------------------------------------* /
+                // *-----------------------------------------------* /
+                if (get_time() >= tiempo_timer && BOTON_2) // si se mantiene por mas del tiempo definido, de esta forma aumentar mas rapido el valor
+                        flag_algo = SET;
+
+                if (n_button <= 10)
+                        boto = BOTO_SET;
+                // *-----------------------------------------------* /   
+                numero_g_ant = numero_g;
             }
             break;
 
             case BOTO_3: //-BOTÓN 3-//-EMPEZAR_PAUSAR-//-BOTÓN 3
             {
+                //////////////////////////////////////////////////
+                //-------INICIO-------BAJADA-------INICIO-------//
                 flag_b3 ++;
-                if (get_time() >= tiempo2 && numero_g != 0)
+                corriendo = CORRIENDO;
+
+                if (get_time() >= tiempo2 && numero_g != FIN_CONTEO)
                 {
                     numero_g --;
-                    tiempo2 = get_time() + 100;   
+                    tiempo2 = get_time() + DESCUENTO; // velocidad al contar   
+                    tiempo4 = get_time() + TIEMPO_FIN;   
                 }
-                if (n_button != 0 && BOTON_3 && flag_b3 >= 2) boto = BOTO_SET;
+                //---------FIN--------BAJADA--------FIN---------//
+                //////////////////////////////////////////////////
+                //------INICIO------CONTEO = 0------INICIO------//
+                if (numero_g == FIN_CONTEO)
+                {
+                    corriendo = FIN;
+                    //LCD_Clear();
+                    if (get_time() >= tiempo3)
+                    {
+                        LCD_SetCursor(1,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( "###FINALIZADO### " );
+                        
+                        LCD_SetCursor(2,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( "#TERMINADO 0000# " );
+
+                        tiempo3 = get_time() + REFRES_FIN_CONTEO_SUP;                   
+                    }
+                    //LCD_Clear();
+                    if (get_time() >= tiempo3)
+                    {
+                        LCD_SetCursor(1,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( "   FINALIZADO    " );
+                        
+                        LCD_SetCursor(2,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( " TERMINADO 0000  " );
+
+                        tiempo3 = get_time() + REFRES_FIN_CONTEO_INF;                   
+                    }
+
+                    if(get_time() >= tiempo4)
+                    {
+                        boto = BOTO_SET;
+                        numero_g = RESET;
+                        corriendo = RESET;
+                    }
+                }
+                
+                //-------FIN--------CONTEO = 0--------FIN-------//
+                //////////////////////////////////////////////////
+                //---------------------PAUSA--------------------//
+                if (n_button != 0 && est_ant_bot <= 10)
+                    {   if (n_button != 0 && BOTON_3 && flag_b3 >= 2) boto = BOTO_SET;  }
+                est_ant_bot = n_button;
             }
             break;
 
             case BOTO_4: //-BOTÓN 4-//-RESETEAR-//-BOTÓN 4
             {
-                 // temporizador();
-
-                // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
-                if (n_button != 0 && BOTON_1)
+                numero_g = RESET; // o mostrar el anterior poniendo, numero_g_ant
+                corriendo = RESET;
+                if (get_time() >= tiempo2)
+                {
                     boto = BOTO_SET;
+                    tiempo2 = get_time() + MUXomg;
+                }
+                
+
+
             }
             break;
         }
@@ -277,29 +399,53 @@ void config_timer0()
             }*/
         
         //_-***MUESTREO_INICIO***-_//
-        if (get_time() >= tiempo)
+        if (get_time() >= tiempo && corriendo != FIN)//&& (numero_g == 0 && corriendo == 1))
         {
             /*LECTOR POTE*/
-            char str[20];
-            memset(str,0,sizeof(str));
-            sprintf(&str[0], " Pote: %d             ", pote );
+            // char str[20];
+            // memset(str,0,sizeof(str));
+            // sprintf(&str[0], " Pote: %d             ", pote );
 
-                LCD_SetCursor(1,0);
+                LCD_SetCursor(2,0);
                 _delay_ms(2);
-                LCD_Msg2LCD( &str[0] );
+                // LCD_Msg2LCD( &str[0] );
+                if (corriendo != 5 && corriendo != 1)
+                {
+                    LCD_Msg2LCD("----DETENIDO----  ");
+                }
+                if(corriendo == 1)
+                {
+                    // tiempo = get_time() + MUXomg;
+                    if (get_time() >= tiempo3)
+                    {
+                        flg_parpadeo = !flg_parpadeo;
+                        tiempo3 = get_time() + REFRES_CORRIENDO_SUP;                   
+                    }
+                    //LCD_Clear();
+                    if (flg_parpadeo)
+                    {
+                        LCD_Msg2LCD( "   CORRIENDO    " );
+                        
+                        // tiempo3 = get_time() + REFRES_PAUSA;                   
+                    }else{
+                        LCD_Msg2LCD( "###CORRIENDO### " );
+                        
+                    }
+                }
+                
 
             // LCD_Desp2Izq(2);   // anda desplazamiento
             /*CONTADOR*/
             char str_cnt[20];
             memset(str_cnt,0,sizeof(str_cnt));
-            sprintf(&str_cnt[0], " Timer: %d      ", numero_g );
+            sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
 
-            LCD_SetCursor(2,0);
+            LCD_SetCursor(1,0);
             _delay_ms(2);
             LCD_Msg2LCD( &str_cnt[0] );
         
 
-            tiempo = get_time() + 10;   
+            tiempo = get_time() + MUXomg;   
         }
     }
 

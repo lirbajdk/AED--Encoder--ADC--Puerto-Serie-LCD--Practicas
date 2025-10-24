@@ -20,10 +20,38 @@ extern "C" {
         #define set_bit(SFR, bit) SFR |= (1 << bit)         // bit en 1
         #define clear_bit(SFR, bit) SFR &= ~(1 << bit)      // bit en 0
         #define read_bit(SFR, bit)   ((SFR >> bit) & 0x01)  // leer bit
-        #define reverse_bit(SFR, bit) (SFR ^= (1 << bit))    // invertir bit
+        #define reverse_bit(SFR, bit) (SFR ^= (1 << bit))   // invertir bit
     //--------------------//
-        #define CERO 0
-        #define SEGUN_3 3000
+        #define CERO 0                      // cero :v xD
+        #define RESET 0                     // resetear valor a 0
+        #define SET 1                       // resetear valor a 0
+        #define SEGUN_3 3000                // 3 segundos :v
+        #define FIN 4                       // estado de finalizado de la cuenta
+        #define TIEMPO_FIN 5000             // tiempo de titileo al finalizar la cuenta (el aviso)
+        #define TIME_WAIT_BOT 2000          // tiempo de espera del botón para ver si seguir aumentando
+
+        #define UP_PRESS_BOT 100            // velocidad al subir
+        #define DOWN_PRESS_BOT 100          // velocidad al bajar
+        #define DESCUENTO 50                // velocidad al contar
+        #define FIN_CONTEO 0                // el otro estado de la cuenta finalizada (es para otra variable qe anda con otro rango, supongo...)
+
+        #define CORRIENDO 1
+        #define LIM_SUPERIOR 9999
+        #define LIM_INFERIOR 0
+
+
+        #define REFRES_PAUSA 10            // tiempo / velocidad de muestreo de las palabras en pausa
+        #define REFRES_ 2
+        #define REFRES_CORRIENDO_SUP 100    // 
+        #define REFRES_CORRIENDO_INF 50     // 
+
+        #define REFRES_FIN_CONTEO_SUP 100
+        #define REFRES_FIN_CONTEO_INF 100
+
+        #define MUXomg 1
+
+        #define DISTINTO_A !=
+
 
     //-----RANGO DE LAS DE TENSIONES-----//
         /*---TENSIÓN _1 / BOTÓN _1---*/
@@ -62,6 +90,7 @@ extern "C" {
 
         /*---velocidad del descuento---*/
             #define SPEED_DES 50  
+        
     /////////////////////////
 #define BOT111 ((PIND >> PD2) & 0x01)
 #define BOT222 ((PIND >> PD3) & 0x01)
