@@ -175,7 +175,6 @@ void config_timer0()
 
     void lcd_control()
     {
-            
         static int16_t numero_g = 0;
         static int16_t numero_g_ant = 0;
 
@@ -197,7 +196,6 @@ void config_timer0()
         static uint32_t tiempo_timer = 0;
         static uint32_t tiempo_press = 0;
         
-   
         // static uint8_t cnt;
         // uint16_t pote;
         // pote = (uint32_t)get_AD(1) * 500 / 1024;   
@@ -212,8 +210,11 @@ void config_timer0()
                 {
                     if (corriendo != CORRIENDO)
                     {   
-                        if (n_button != 0 && BOTON_1) boto = BOTO_1;
-                        if (n_button != 0 && BOTON_2) boto = BOTO_2;
+                        if (corriendo != 5)
+                        {  
+                            if (n_button != 0 && BOTON_1) boto = BOTO_1;
+                            if (n_button != 0 && BOTON_2) boto = BOTO_2;
+                        }
                     }
 
                     if (n_button != 0 && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
@@ -227,29 +228,27 @@ void config_timer0()
 
                 if (get_time() >= tiempo && corriendo == 5)
                 {                    
-                        if (get_time() >= tiempo3)
-                        {
-                            flg_parpadeo = !flg_parpadeo;
-                            tiempo3 = get_time() + REFRES_PAUSA;                   
-                        }
-                        //LCD_Clear();
+                    if (get_time() >= tiempo3)
+                    {
+                        ///////-----------------------{
+                        flg_parpadeo = !flg_parpadeo;
+                        ///////-----------------------}
                         if (flg_parpadeo)
-                        {
-                            LCD_SetCursor(2,0);
-                            _delay_ms(2);
-                            LCD_Msg2LCD( "    PAUSADO     " );
-                            
-                            tiempo3 = get_time() + REFRES_PAUSA;                   
-                        }else{
-                            LCD_SetCursor(2,0);
-                            _delay_ms(2);
-                            LCD_Msg2LCD( "####PAUSADO#### " );
-                            
-                        }
-                    tiempo = get_time() + MUXomg;   
+                            tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
+                        else 
+                            tiempo3 = get_time() + REFRES_PAUSA_INF;     
+                    }
+                    //LCD_Clear();
+                    ///////------PARPADEO------{
+                    LCD_SetCursor(2,0);
+                    _delay_ms(2);
+                    
+                    if (flg_parpadeo)
+                        LCD_Msg2LCD( "    PAUSADO     " );
+                    else
+                        LCD_Msg2LCD( "####PAUSADO#### " );
+                    ///////------PARPADEO------}
                 }
-
-
             }
             break;
 
@@ -284,7 +283,7 @@ void config_timer0()
                 if(get_time() >= tiempo_press && flag_algo == SET)
                 {
                     numero_g --;
-                    tiempo_press = get_time() + UP_PRESS_BOT; // velocidad al subir
+                    tiempo_press = get_time() + DOWN_PRESS_BOT; // velocidad al subir
                     flag_algo = RESET;
                 }                
                 
@@ -321,8 +320,29 @@ void config_timer0()
                 if (numero_g == FIN_CONTEO)
                 {
                     corriendo = FIN;
-                    //LCD_Clear();
+
                     if (get_time() >= tiempo3)
+                    {
+                        ///////-----------------------{
+                        flg_parpadeo = !flg_parpadeo;
+                        ///////-----------------------}
+                        if (flg_parpadeo)
+                            tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
+                        else 
+                            tiempo3 = get_time() + REFRES_PAUSA_INF;
+                    }
+                    ///////------PARPADEO------{
+                    if (flg_parpadeo)
+                    {   
+                        LCD_SetCursor(1,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( "   FINALIZADO    " );
+                        
+                        LCD_SetCursor(2,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( " TERMINADO 0000  " );
+                    }
+                    else
                     {
                         LCD_SetCursor(1,0);
                         _delay_ms(2);
@@ -331,27 +351,12 @@ void config_timer0()
                         LCD_SetCursor(2,0);
                         _delay_ms(2);
                         LCD_Msg2LCD( "#TERMINADO 0000# " );
-
-                        tiempo3 = get_time() + REFRES_FIN_CONTEO_SUP;                   
                     }
-                    //LCD_Clear();
-                    if (get_time() >= tiempo3)
-                    {
-                        LCD_SetCursor(1,0);
-                        _delay_ms(2);
-                        LCD_Msg2LCD( "   FINALIZADO    " );
-                        
-                        LCD_SetCursor(2,0);
-                        _delay_ms(2);
-                        LCD_Msg2LCD( " TERMINADO 0000  " );
-
-                        tiempo3 = get_time() + REFRES_FIN_CONTEO_INF;                   
-                    }
-
+                    ///////------PARPADEO------}
                     if(get_time() >= tiempo4)
                     {
                         boto = BOTO_SET;
-                        numero_g = RESET;
+                        numero_g = numero_g_ant; // o RESET
                         corriendo = RESET;
                     }
                 }
@@ -360,7 +365,12 @@ void config_timer0()
                 //////////////////////////////////////////////////
                 //---------------------PAUSA--------------------//
                 if (n_button != 0 && est_ant_bot <= 10)
-                    {   if (n_button != 0 && BOTON_3 && flag_b3 >= 2) boto = BOTO_SET;  }
+                {   if (n_button != 0 && BOTON_3 && flag_b3 >= 2)   
+                    {
+                        boto = BOTO_SET;                                                
+                        corriendo = 5; 
+                    }
+                }
                 est_ant_bot = n_button;
             }
             break;
@@ -381,8 +391,9 @@ void config_timer0()
             break;
         }
 
-
-
+///////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////
 /*
         if (get_time() >= tiempo2 && numero_g != 0)
         {
@@ -397,40 +408,45 @@ void config_timer0()
                 _delay_ms(2);
                 LCD_Msg2LCD( "omg");
             }*/
-        
-        //_-***MUESTREO_INICIO***-_//
+        uint16_t pote = (uint32_t)get_AD(1) * 500 / 1024;
+
+        //----*********---------MUESTREO_INICIO---------*********----//
         if (get_time() >= tiempo && corriendo != FIN)//&& (numero_g == 0 && corriendo == 1))
         {
+            #if PUNTO_ESTADO == DMM
+
             /*LECTOR POTE*/
-            // char str[20];
-            // memset(str,0,sizeof(str));
-            // sprintf(&str[0], " Pote: %d             ", pote );
+            char str[20];
+            memset(str,0,sizeof(str));
+            sprintf(&str[0], " Pote: %d             ", pote );
+
+            #elif PUNTO_ESTADO == CONTADOR_SEGUNDOS
 
                 LCD_SetCursor(2,0);
                 _delay_ms(2);
                 // LCD_Msg2LCD( &str[0] );
                 if (corriendo != 5 && corriendo != 1)
-                {
                     LCD_Msg2LCD("----DETENIDO----  ");
-                }
+                
                 if(corriendo == 1)
                 {
-                    // tiempo = get_time() + MUXomg;
                     if (get_time() >= tiempo3)
                     {
+                        ///////-----------------------{
                         flg_parpadeo = !flg_parpadeo;
-                        tiempo3 = get_time() + REFRES_CORRIENDO_SUP;                   
+                        ///////-----------------------}
+                        if (flg_parpadeo)
+                            tiempo3 = get_time() + REFRES_CORRIENDO_SUP;                   
+                        else 
+                            tiempo3 = get_time() + REFRES_CORRIENDO_INF;     
                     }
                     //LCD_Clear();
+                    ///////------PARPADEO------{
                     if (flg_parpadeo)
-                    {
                         LCD_Msg2LCD( "   CORRIENDO    " );
-                        
-                        // tiempo3 = get_time() + REFRES_PAUSA;                   
-                    }else{
+                    else
                         LCD_Msg2LCD( "###CORRIENDO### " );
-                        
-                    }
+                    ///////------PARPADEO------}
                 }
                 
 
@@ -444,10 +460,14 @@ void config_timer0()
             _delay_ms(2);
             LCD_Msg2LCD( &str_cnt[0] );
         
+            #endif
 
             tiempo = get_time() + MUXomg;   
         }
     }
+
+    
+
 
 
 
@@ -457,7 +477,7 @@ void config_timer0()
 
 //------SECUENCIA-----//
     modo_t modo = MANUAL;
-    odom_t mode = MODE_DISPA_LCD;
+    odom_t mode = MODE_PA_LCD;
 
 //--------MODO--------//
     void mood()

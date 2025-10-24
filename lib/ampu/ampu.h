@@ -40,18 +40,26 @@ extern "C" {
         #define LIM_INFERIOR 0
 
 
-        #define REFRES_PAUSA 10            // tiempo / velocidad de muestreo de las palabras en pausa
+        #define REFRES_PAUSA_INF 500            // tiempo / velocidad de muestreo de las palabras en pausa
+        #define REFRES_PAUSA_SUP 500            // tiempo / velocidad de muestreo de las palabras en pausa
         #define REFRES_ 2
-        #define REFRES_CORRIENDO_SUP 100    // 
-        #define REFRES_CORRIENDO_INF 50     // 
+        #define REFRES_CORRIENDO_SUP 100   // 
+        #define REFRES_CORRIENDO_INF 500   // 
 
-        #define REFRES_FIN_CONTEO_SUP 100
+        #define REFRES_FIN_CONTEO_SUP 100   
         #define REFRES_FIN_CONTEO_INF 100
 
         #define MUXomg 1
 
         #define DISTINTO_A !=
 
+    //-----PUNTO-----//
+        #define DMM 0
+        #define CONTADOR_SEGUNDOS 1
+
+        #define PUNTO_ESTADO DMM
+
+    //-----PUNTO-----//
 
     //-----RANGO DE LAS DE TENSIONES-----//
         /*---TENSIÓN _1 / BOTÓN _1---*/

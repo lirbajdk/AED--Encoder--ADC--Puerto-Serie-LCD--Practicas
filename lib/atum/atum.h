@@ -19,11 +19,12 @@ extern "C" {
     PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
 
-    uint16_t descontador__auto_c(uint16_t n); // funcion del desconteo automatico (botón 3)
-    uint16_t subidor_c(uint16_t n);           // ascendente por si se mantiene  por mas de 3 seg
+    uint16_t descontador__auto_c(uint16_t h); // funcion del desconteo automatico (botón 3)
+    uint16_t subidor_c(uint16_t s);           // ascendente por si se mantiene  por mas de 3 seg
     uint16_t bajador_c(uint16_t n);           // descendente si se matiene por mas de 3 segundfo
 
-
+    void reductor();
+    void aumentador();
 
 
 /*********************************************************************************************************
