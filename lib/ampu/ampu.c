@@ -173,32 +173,82 @@ void config_timer0()
  ****------SECUENCIA_PRINCIPAL_DISPA_LCD-----
 *********************************************************************************************************/   
 
+    /*La funcion bargraph debe recibir un entero en numeo de barras
+   *  se calcula con el valor del AD (entre 0 y 1023) dividido por 21
+   */
+    void bargraph(uint16_t percent) 
+    {
+        static uint32_t time = 0;
+        //' ** Declaro Variables **    
+        int Bars; // Number of full ||| bars to draw.
+        int Balance; //   Balance left after all |||s are drawn.
+        int i; // counting variable
+   
+        Bars = percent / 3;    // cuantas barras completas (de |||) escribo?)
+        Balance = percent % 3; // se necesitan barras parciales?
+        LCD_SetCursor(2,0);
+
+        for (i = 0; i < Bars; i++)
+        {
+            // LCD_Msg2LCD("3");
+            LCD_Char2LCD(0x02);
+        }
+        switch (Balance) {
+            case 0: 
+            LCD_Msg2LCD("                "); //     caso 0: manda un espacio que sirve para borrar el arrastre
+
+                break;
+            case 1: 
+            // LCD_Msg2LCD("1  ");//     caso 1: escribe el caracter de una barra
+            LCD_Char2LCD(0x00);
+     
+                break;
+            case 2: 
+            // LCD_Msg2LCD("2  ");//    caso 2: escribe el caracter de 2 barras
+            LCD_Char2LCD(0x01);
+    
+                break;
+
+        }
+        _delay_ms(2);
+        // LCD_SetCursor(2,percent + 1);
+        // _delay_ms(2);
+        // LCD_Msg2LCD("        ");
+
+        if(get_time() >= time)
+        {
+            LCD_Clear();
+            time = get_time() + 1000;
+        }
+    }
+
     void lcd_control()
     {
+        static uint8_t corriendo = 0;
+        static uint32_t tiempo = 0;
+        
+        
+        #if PUNTO_ESTADO == CONTADOR_SEGUNDOS
         static int16_t numero_g = 0;
         static int16_t numero_g_ant = 0;
-
+        
         static boto_t boto = BOTO_SET;
         uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+
 
         static uint16_t est_ant_bot = 0;
         // static uint8_t flag_ = 0;
         // static uint8_t flag_ant = 0;
         static uint8_t flag_b3 = 0;
         static uint8_t flag_algo = 0;
-        static uint8_t corriendo = 0;
         static boolean flg_parpadeo = 0;
 
-        static uint32_t tiempo = 0;
-        static uint32_t tiempo2 = 0;
+        // static uint32_t tiempo2 = 0;
         static uint32_t tiempo3 = 0;
         static uint32_t tiempo4 = 0;
         static uint32_t tiempo_timer = 0;
         static uint32_t tiempo_press = 0;
-        
-        // static uint8_t cnt;
-        // uint16_t pote;
-        // pote = (uint32_t)get_AD(1) * 500 / 1024;   
+
 
         switch (boto) // sistema para los botones
         {
@@ -308,10 +358,10 @@ void config_timer0()
                 flag_b3 ++;
                 corriendo = CORRIENDO;
 
-                if (get_time() >= tiempo2 && numero_g != FIN_CONTEO)
+                if (get_time() >= tiempo_press && numero_g != FIN_CONTEO)
                 {
                     numero_g --;
-                    tiempo2 = get_time() + DESCUENTO; // velocidad al contar   
+                    tiempo_press = get_time() + DESCUENTO; // velocidad al contar   
                     tiempo4 = get_time() + TIEMPO_FIN;   
                 }
                 //---------FIN--------BAJADA--------FIN---------//
@@ -364,7 +414,7 @@ void config_timer0()
                 //-------FIN--------CONTEO = 0--------FIN-------//
                 //////////////////////////////////////////////////
                 //---------------------PAUSA--------------------//
-                if (n_button != 0 && est_ant_bot <= 10)
+                if (n_button != 0 && est_ant_bot <= 10 && corriendo != FIN)
                 {   if (n_button != 0 && BOTON_3 && flag_b3 >= 2)   
                     {
                         boto = BOTO_SET;                                                
@@ -379,10 +429,10 @@ void config_timer0()
             {
                 numero_g = RESET; // o mostrar el anterior poniendo, numero_g_ant
                 corriendo = RESET;
-                if (get_time() >= tiempo2)
+                if (get_time() >= tiempo_press)
                 {
                     boto = BOTO_SET;
-                    tiempo2 = get_time() + MUXomg;
+                    tiempo_press = get_time() + MUXomg;
                 }
                 
 
@@ -391,34 +441,49 @@ void config_timer0()
             break;
         }
 
-///////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
-/*
-        if (get_time() >= tiempo2 && numero_g != 0)
-        {
-            numero_g --;
-            tiempo2 = get_time() + 1;   
-        }
+        
+        #else PUNTO_ESTADO == DMM
 
-            if(numero_g <= 0)
-            {
-                LCD_Clear();
-                LCD_SetCursor(1,0);
-                _delay_ms(2);
-                LCD_Msg2LCD( "omg");
-            }*/
-        uint16_t pote = (uint32_t)get_AD(1) * 500 / 1024;
+        // xD
+
+        #endif
+
+///////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////
 
         //----*********---------MUESTREO_INICIO---------*********----//
         if (get_time() >= tiempo && corriendo != FIN)//&& (numero_g == 0 && corriendo == 1))
         {
             #if PUNTO_ESTADO == DMM
+                //-------LECTURA TESTER DIGITAL-------
+                    uint16_t pote = (uint32_t)get_AD(1) * 5005 / 1023; // mV
+                    //-------Separar la parte entera y la decimal-------
+                        uint16_t entero = pote / 1000;      // parte entera
+                        uint16_t decimal = pote % 1000;     // parte decimal
+                    //-------
 
-            /*LECTOR POTE*/
-            char str[20];
-            memset(str,0,sizeof(str));
-            sprintf(&str[0], " Pote: %d             ", pote );
+                    //-------Crear string tipo "0.000"-------
+                        char str[20];
+                        memset(str, 0, sizeof(str)); 
+                        /* // llena un bloque de memoria con un valor determinado.
+                        //      void *memset(void *ptr, int value, size_t num);
+                        //      ptr → dirección del bloque de memoria a llenar (por ejemplo, un arreglo).
+                        //      value → valor que se quiere escribir (se interpreta como unsigned char, o sea de 0 a 255).
+                        //      num → cantidad de bytes que se van a llenar.
+                        */ 
+                        sprintf(str, " DMM: %d.%03d V    ", entero, decimal);
+                    //-------
+
+                    //-------Mostrarlo en LCD-------
+                        LCD_SetCursor(1,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD( &str[0] );
+                    //-------
+
+                //-------BARRA PORCENTUAL-------
+                    uint16_t percent = (uint32_t)(get_AD(1) * 50) / 1023;  // 0 a 100
+                    bargraph(percent);
 
             #elif PUNTO_ESTADO == CONTADOR_SEGUNDOS
 
@@ -466,7 +531,7 @@ void config_timer0()
         }
     }
 
-    
+
 
 
 
@@ -477,7 +542,7 @@ void config_timer0()
 
 //------SECUENCIA-----//
     modo_t modo = MANUAL;
-    odom_t mode = MODE_PA_LCD;
+    odom_t mode = MODE_DISPA_LCD;
 
 //--------MODO--------//
     void mood()

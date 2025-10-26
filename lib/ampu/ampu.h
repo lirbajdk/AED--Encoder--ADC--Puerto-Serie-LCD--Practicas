@@ -112,6 +112,7 @@ extern "C" {
     void config_IO();
 
     void fun_mem(uint8_t b, uint16_t a);
+    void bargraph(uint16_t percent); 
 
     void modo_manual(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
     void modo_automatico(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO

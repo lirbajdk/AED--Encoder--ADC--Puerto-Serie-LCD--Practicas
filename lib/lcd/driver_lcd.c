@@ -25,7 +25,8 @@
 /*********************************************************************************************************
     Tabla que contine los caracteres de los usuarios
 *********************************************************************************************************/
-    static const uint8_t LCD_CharactersCGRAM[ ] = {
+    static const uint8_t LCD_CharactersCGRAM[ ] = 
+    {
         0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x00,  //!< caracter 0x00 '|     ' una barra
         0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x00,  //!< caracter 0x01 '||    ' dos barras
         0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x00,  //!< caracter 0x02 '|||   ' tes barras
@@ -34,7 +35,12 @@
         0x00, 0x04, 0x02, 0x1F, 0x02, 0x04, 0x00, 0x00,  //!< caracter 0x05 '->    ' flechita  
         0x00, 0x04, 0x08, 0x1F, 0x18, 0x14, 0x10, 0x00,  //!< caracter 0x06 '<-    ' flechita 
         0x0E, 0x0E, 0x0F, 0x1F, 0x04, 0x0A, 0x11, 0x00   //!< caracter 0x07 '      ' muniequito
-
+            // {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, // 0/5 vacío
+            // {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10}, // 1/5
+            // {0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18}, // 2/5
+            // {0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x1C}, // 3/5
+            // {0x1E, 0x1E, 0x1E, 0x1E, 0x1E, 0x1E, 0x1E, 0x1E}, // 4/5
+            // {0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F}  // 5/5 lleno
     };
 
 /*********************************************************************************************************
@@ -106,7 +112,7 @@
 
         LCD_WriteCMD(LCD_SETCGRAMADDR); //envio a la CGRAM posicion 0 pero deberia ser 0 
 
-        for (i = 0; i < 64; i++) //rellena las filas de la cgram con el vector definido arriba
+        for (i = 0; i < 0x40; i++) //rellena las filas de la cgram con el vector definido arriba
         {
             // LCD_Char2LCD(customChar[i]);
 
@@ -114,6 +120,7 @@
             
         }
         LCD_WriteCMD(LCD_SETDDRAMADDR);  //vuelve a DDRAM
+        _delay_us(30);   // agregar
         LCD_RetHome(); //vuelve a posicion 1ra fila primer caracter
     }
 
