@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include "ampu.h"
+#include "promm.h"
 
 
 uint16_t bufferADC[N_];
@@ -16,5 +18,7 @@ uint16_t media_movil(uint16_t nuevo_valor) {
     if (indice >= N_) indice = 0;
 
     // Devolver el promedio
-    return (uint16_t)(suma / N_);
+    return (suma / N_);
 }
+
+

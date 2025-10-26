@@ -9,6 +9,8 @@
 #include "stdlib.h"
 #include <util/delay.h>
 #include "atum.h"
+#include "promm.h"
+
 
 
 
@@ -457,7 +459,8 @@ void config_timer0()
         {
             #if PUNTO_ESTADO == DMM
                 //-------LECTURA TESTER DIGITAL-------
-                    uint16_t pote = (uint32_t)get_AD(1) * 5005 / 1023; // mV
+                    uint16_t poto_sf = (uint32_t)get_AD(1) * 5005 / 1023; // mV
+                    uint16_t pote = media_movil(poto_sf);
                     //-------Separar la parte entera y la decimal-------
                         uint16_t entero = pote / 1000;      // parte entera
                         uint16_t decimal = pote % 1000;     // parte decimal
