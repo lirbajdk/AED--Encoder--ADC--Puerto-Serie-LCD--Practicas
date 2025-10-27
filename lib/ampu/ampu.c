@@ -213,10 +213,7 @@ void config_timer0()
 
         }
         _delay_ms(2);
-        // LCD_SetCursor(2,percent + 1);
-        // _delay_ms(2);
-        // LCD_Msg2LCD("        ");
-
+        
         if(get_time() >= time)
         {
             LCD_Clear();
