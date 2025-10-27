@@ -192,7 +192,7 @@ void config_timer0()
 
         for (i = 0; i < Bars; i++)
         {
-            // LCD_Msg2LCD("3");
+            // LCD_Msg2LCD("|");
             LCD_Char2LCD(0x02);
         }
         switch (Balance) {
@@ -201,12 +201,12 @@ void config_timer0()
 
                 break;
             case 1: 
-            // LCD_Msg2LCD("1  ");//     caso 1: escribe el caracter de una barra
+            // LCD_Msg2LCD(". ");//     caso 1: escribe el caracter de una barra
             LCD_Char2LCD(0x00);
      
                 break;
             case 2: 
-            // LCD_Msg2LCD("2  ");//    caso 2: escribe el caracter de 2 barras
+            // LCD_Msg2LCD(": ");//    caso 2: escribe el caracter de 2 barras
             LCD_Char2LCD(0x01);
     
                 break;

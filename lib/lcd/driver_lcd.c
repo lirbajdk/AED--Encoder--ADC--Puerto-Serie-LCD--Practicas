@@ -139,8 +139,11 @@
     {
     #if LCD_SIMULADOR == LCD_SIMULADOR_ON
 
-        for(uint16_t aux=0; aux<1000; aux++);
-        return 1;
+        for(uint16_t aux=0; aux<1000; aux++)
+        {
+            return 1;
+        }
+        return 0;
 
     #elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
         _delay_ms(2);
@@ -197,16 +200,3 @@
     {
          if (LCD_Tout) LCD_Tout--;
     }
-
-/*********************************************************************************************************
-    Rutina
-*********************************************************************************************************/
-
-
-/*
-void LCD_reader()
-{   
-    PORTD = (1<<PD7); // en todo caso cambiarlo xd
-
-    uint8_t xd; 
-} */
