@@ -186,8 +186,8 @@ void config_timer0()
         int Balance; //   Balance left after all |||s are drawn.
         int i; // counting variable
    
-        Bars = percent / 3;    // cuantas barras completas (de |||) escribo?)
-        Balance = percent % 3; // se necesitan barras parciales?
+        Bars = percent / INX;    // cuantas barras completas (de |||) escribo?)
+        Balance = percent % INX; // se necesitan barras parciales?
         LCD_SetCursor(2,0);
 
         for (i = 0; i < Bars; i++)
@@ -210,7 +210,6 @@ void config_timer0()
             LCD_Char2LCD(0x01);
     
                 break;
-
         }
         _delay_ms(2);
         

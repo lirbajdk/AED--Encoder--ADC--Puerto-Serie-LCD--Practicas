@@ -60,6 +60,7 @@ extern "C" {
         #define PUNTO_ESTADO DMM
 
     //-----PUNTO-----//
+        #define INX 3
 
     //-----RANGO DE LAS DE TENSIONES-----//
         /*---TENSIÓN _1 / BOTÓN _1---*/

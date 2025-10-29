@@ -27,6 +27,7 @@ int main()
 	/*Configuración de Puertos*/
 		// config_IO();
 		config_timer0();
+		LCD_InitCGRAM();
 		sei();
 
 	while (1)
