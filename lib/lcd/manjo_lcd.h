@@ -92,6 +92,10 @@ extern "C" {
 
     void LCD_Char2LCD (uint8_t caracter);
     void LCD_Msg2LCD (const char* msg);    
+
+    void LCD_Character (uint8_t caracter);
+    void LCD_message (const char* msg);
+
     void LCD_Clear (void);	
     void LCD_RetHome (void);	
     void LCD_SetCursor (uint8_t line, uint8_t pos);                     
