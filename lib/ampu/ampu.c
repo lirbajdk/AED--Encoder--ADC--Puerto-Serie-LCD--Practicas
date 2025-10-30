@@ -181,7 +181,7 @@ void config_timer0()
     void bargraph(uint16_t percent) 
     {
         static uint32_t time = 0;
-        //' ** Declaro Variables **    
+
         int Bars; // Number of full ||| bars to draw.
         int Balance; //   Balance left after all |||s are drawn.
         int i; // counting variable
@@ -193,31 +193,39 @@ void config_timer0()
         for (i = 0; i < Bars; i++)
         {
             // LCD_Msg2LCD("|");
+            // LCD_Char2LCD(0x04);
             LCD_Char2LCD(0x02);
+
         }
         switch (Balance) {
             case 0: 
             LCD_Msg2LCD("                "); //     caso 0: manda un espacio que sirve para borrar el arrastre
 
+
                 break;
             case 1: 
             // LCD_Msg2LCD(". ");//     caso 1: escribe el caracter de una barra
             LCD_Char2LCD(0x00);
-     
+
                 break;
             case 2: 
             // LCD_Msg2LCD(": ");//    caso 2: escribe el caracter de 2 barras
             LCD_Char2LCD(0x01);
-    
+
                 break;
-        }
-        _delay_ms(2);
+
+            //case 3: 
+            //// LCD_Msg2LCD(": ");//    caso 2: escribe el caracter de 2 barras
+            //LCD_Char2LCD(0x02);
         
-        if(get_time() >= time)
-        {
-            LCD_Clear();
-            time = get_time() + 1000;
+            //    break;
+            //case 4: 
+            //// LCD_Msg2LCD(": ");//    caso 2: escribe el caracter de 2 barras
+            //LCD_Char2LCD(0x03);
+        
+            //    break;
         }
+        LCD_Msg2LCD("    ");
     }
 
     void lcd_control()
@@ -471,13 +479,21 @@ void config_timer0()
                         //      value → valor que se quiere escribir (se interpreta como unsigned char, o sea de 0 a 255).
                         //      num → cantidad de bytes que se van a llenar.
                         */ 
-                        sprintf(str, " DMM: %d.%03d V    ", entero, decimal);
+                        sprintf(str, "DMM: %d.%03d V", entero, decimal);
                     //-------
 
                     //-------Mostrarlo en LCD-------
-                        LCD_SetCursor(1,0);
+                        LCD_SetCursor(1,2);
                         _delay_ms(2);
                         LCD_Msg2LCD( &str[0] );
+                    //-------
+                        LCD_SetCursor(1,0);
+                        _delay_ms(2);
+                        LCD_Msg2LCD("0");
+                    //-------
+                        LCD_SetCursor(1,15);
+                        _delay_ms(2);
+                        LCD_Msg2LCD("5");
                     //-------
 
                 //-------BARRA PORCENTUAL-------
