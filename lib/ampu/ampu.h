@@ -36,6 +36,9 @@ extern "C" {
         #define FIN_CONTEO 0                // el otro estado de la cuenta finalizada (es para otra variable qe anda con otro rango, supongo...)
 
         #define CORRIENDO 1
+        #define STOP_AFTER_T_RUN 5          // al presionar el botón 3 por segunda vez, es decir que estaba corirendo y lo pausé con el 2do pulso
+        #define PASO_FLAG 2                 // esta es la flag que justamente sigue la cantidad de pulsos del botón 3 para indicar si se presionó una vez (hacerlo andar) o dos veces (pausar) 
+
         #define LIM_SUPERIOR 9999
         #define LIM_INFERIOR 0
 
@@ -57,7 +60,7 @@ extern "C" {
         #define DMM 0
         #define CONTADOR_SEGUNDOS 1
 
-        #define PUNTO_ESTADO DMM
+        #define PUNTO_ESTADO CONTADOR_SEGUNDOS
 
     //-----PUNTO-----//
         #define INX 3
@@ -89,6 +92,12 @@ extern "C" {
 
         // #define DECIMAL 10
         // #define BINARIO 2
+            #define SUELTO_RAN 10   // indica que el botón con la lectura del ADC está suelto 
+
+            #define AUMENTAR ++;
+            #define DISMINUIR --;
+            #define TEMPORIZADOR --;
+
 
     //-----VELOCIDADES-----//
         /*---volocidad despues de manteenr aprendado el botón de subir digito---*/

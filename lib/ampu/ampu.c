@@ -180,8 +180,6 @@ void config_timer0()
    */
     void bargraph(uint16_t percent) 
     {
-        static uint32_t time = 0;
-
         int Bars; // Number of full ||| bars to draw.
         int Balance; //   Balance left after all |||s are drawn.
         int i; // counting variable
@@ -235,6 +233,7 @@ void config_timer0()
         
         
         #if PUNTO_ESTADO == CONTADOR_SEGUNDOS
+
         static int16_t numero_g = 0;
         static int16_t numero_g_ant = 0;
         
@@ -247,6 +246,7 @@ void config_timer0()
         // static uint8_t flag_ant = 0;
         static uint8_t flag_b3 = 0;
         static uint8_t flag_algo = 0;
+        static uint8_t flag_espe_timer = 1;
         static boolean flg_parpadeo = 0;
 
         // static uint32_t tiempo2 = 0;
@@ -258,62 +258,75 @@ void config_timer0()
 
         switch (boto) // sistema para los botones
         {
+     /***********************************************************
+    ---Etapa de seteo para preguntar cual boto se debe accionar---
+     ***********************************************************/
             case BOTO_SET: // Etapa de seteo para preguntar cual boto se debe accionar
             {
                 //mostrar alguna secuencia como para seteo bro
-
-                if (n_button != 0 && est_ant_bot <= 10)
-                {
-                    if (corriendo != CORRIENDO)
-                    {   
-                        if (corriendo != 5)
-                        {  
-                            if (n_button != 0 && BOTON_1) boto = BOTO_1;
-                            if (n_button != 0 && BOTON_2) boto = BOTO_2;
-                        }
-                    }
-
-                    if (n_button != 0 && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
-                    if (n_button != 0 && BOTON_4) boto = BOTO_4;
-                    flag_b3 = 0;
-                }
-                est_ant_bot = n_button;
-
-                tiempo_timer = get_time() + TIME_WAIT_BOT;
-                flag_algo = SET;
-
-                if (get_time() >= tiempo && corriendo == 5)
-                {                    
-                    if (get_time() >= tiempo3)
+                ///////------------------------------------------------
+                    ///////------------
+                ///////------------------------------------------------
+                    if (n_button != APRETADO && est_ant_bot <= SUELTO_RAN)
                     {
-                        ///////-----------------------{
-                        flg_parpadeo = !flg_parpadeo;
-                        ///////-----------------------}
+                        if (corriendo != CORRIENDO)
+                        {   
+                            if (corriendo != STOP_AFTER_T_RUN)
+                            {  
+                                if (n_button != APRETADO && BOTON_1) boto = BOTO_1;
+                                if (n_button != APRETADO && BOTON_2) boto = BOTO_2;
+                            }
+                        }
+
+                        if (n_button != APRETADO && BOTON_3) boto = BOTO_3; //boto = BOTO_3;
+                        if (n_button != APRETADO && BOTON_4) boto = BOTO_4;
+
+                        flag_b3 = RESET;
+                    }est_ant_bot = n_button;
+
+                    tiempo_timer = get_time() + TIME_WAIT_BOT;
+                    flag_algo = SET;
+                ///////------------------------------------------------
+                    ///////------------
+                ///////------------------------------------------------
+                    if (get_time() >= tiempo && corriendo == STOP_AFTER_T_RUN)
+                    {                    
+                        if (get_time() >= tiempo3)
+                        {
+                            ///////-----------------------{
+                            flg_parpadeo = !flg_parpadeo;
+                            ///////-----------------------}
+                            if (flg_parpadeo)
+                                tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
+                            else 
+                                tiempo3 = get_time() + REFRES_PAUSA_INF;     
+                        }
+                        //LCD_Clear();
+                        ///////------PARPADEO------{
+                        LCD_SetCursor(2,0);
+                        _delay_ms(2);
+
                         if (flg_parpadeo)
-                            tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
-                        else 
-                            tiempo3 = get_time() + REFRES_PAUSA_INF;     
+                            LCD_Msg2LCD( "    PAUSADO     " );
+                        else
+                            LCD_Msg2LCD( "####PAUSADO#### " );
+                        ///////------PARPADEO------}
                     }
-                    //LCD_Clear();
-                    ///////------PARPADEO------{
-                    LCD_SetCursor(2,0);
-                    _delay_ms(2);
-                    
-                    if (flg_parpadeo)
-                        LCD_Msg2LCD( "    PAUSADO     " );
-                    else
-                        LCD_Msg2LCD( "####PAUSADO#### " );
-                    ///////------PARPADEO------}
-                }
+                ///////------------------------------------------------
+                    ///////------------
+                ///////------------------------------------------------
             }
             break;
 
+     /***********************************************************
+    ---BOTÓN_1---BOTÓN_1---BOTÓN_1---BOTÓN_1---BOTÓN_1---BOTÓN_1---
+     ***********************************************************/
             case BOTO_1: //-BOTÓN 1-//-SUBIRRR-//-BOTÓN 1
             {
                 // *-----------------------------------------------* /
                 if(get_time() >= tiempo_press && flag_algo == SET)
                 {
-                    numero_g++;
+                    numero_g AUMENTAR
                     tiempo_press = get_time() + UP_PRESS_BOT; // velocidad al subir
                     flag_algo = RESET;
                 }                
@@ -325,7 +338,7 @@ void config_timer0()
                 if (get_time() >= tiempo_timer && BOTON_1) // si se mantiene por mas del tiempo definido, de esta forma aumentar mas rapido el valor
                         flag_algo = SET;
 
-                if (n_button <= 10)
+                if (n_button <= SUELTO_RAN)
                         boto = BOTO_SET;
                 // *-----------------------------------------------* /
                 numero_g_ant = numero_g;
@@ -333,12 +346,15 @@ void config_timer0()
             }
             break;
 
+     /***********************************************************
+    ---BOTÓN_2---BOTÓN_2---BOTÓN_2---BOTÓN_2---BOTÓN_2---BOTÓN_2---
+     ***********************************************************/
             case BOTO_2: //-BOTÓN 2-//-BAJARRR-//-BOTÓN 2
             {
                 // *-----------------------------------------------* /
                 if(get_time() >= tiempo_press && flag_algo == SET)
                 {
-                    numero_g --;
+                    numero_g DISMINUIR;
                     tiempo_press = get_time() + DOWN_PRESS_BOT; // velocidad al subir
                     flag_algo = RESET;
                 }                
@@ -350,13 +366,16 @@ void config_timer0()
                 if (get_time() >= tiempo_timer && BOTON_2) // si se mantiene por mas del tiempo definido, de esta forma aumentar mas rapido el valor
                         flag_algo = SET;
 
-                if (n_button <= 10)
+                if (n_button <= SUELTO_RAN)
                         boto = BOTO_SET;
                 // *-----------------------------------------------* /   
                 numero_g_ant = numero_g;
             }
             break;
 
+     /***********************************************************
+    ---BOTÓN_3---BOTÓN_3---BOTÓN_3---BOTÓN_3---BOTÓN_3---BOTÓN_3---
+     ***********************************************************/
             case BOTO_3: //-BOTÓN 3-//-EMPEZAR_PAUSAR-//-BOTÓN 3
             {
                 //////////////////////////////////////////////////
@@ -366,7 +385,7 @@ void config_timer0()
 
                 if (get_time() >= tiempo_press && numero_g != FIN_CONTEO)
                 {
-                    numero_g --;
+                    numero_g TEMPORIZADOR
                     tiempo_press = get_time() + DESCUENTO; // velocidad al contar   
                     tiempo4 = get_time() + TIEMPO_FIN;   
                 }
@@ -388,8 +407,9 @@ void config_timer0()
                             tiempo3 = get_time() + REFRES_PAUSA_INF;
                     }
                     ///////------PARPADEO------{
-                    if (flg_parpadeo)
-                    {   
+                    switch (flg_parpadeo)
+                    {
+                    case 1: // SECUENCIA DE PARPADEO TERMINADO
                         LCD_SetCursor(1,0);
                         _delay_ms(2);
                         LCD_Msg2LCD( "   FINALIZADO    " );
@@ -397,9 +417,10 @@ void config_timer0()
                         LCD_SetCursor(2,0);
                         _delay_ms(2);
                         LCD_Msg2LCD( " TERMINADO 0000  " );
-                    }
-                    else
-                    {
+                    
+                        break;
+                    
+                    case 0: // SECUENCIA DE PARPADEO TERMINADO
                         LCD_SetCursor(1,0);
                         _delay_ms(2);
                         LCD_Msg2LCD( "###FINALIZADO### " );
@@ -407,6 +428,8 @@ void config_timer0()
                         LCD_SetCursor(2,0);
                         _delay_ms(2);
                         LCD_Msg2LCD( "#TERMINADO 0000# " );
+                    
+                        break;
                     }
                     ///////------PARPADEO------}
                     if(get_time() >= tiempo4)
@@ -420,35 +443,108 @@ void config_timer0()
                 //-------FIN--------CONTEO = 0--------FIN-------//
                 //////////////////////////////////////////////////
                 //---------------------PAUSA--------------------//
-                if (n_button != 0 && est_ant_bot <= 10 && corriendo != FIN)
-                {   if (n_button != 0 && BOTON_3 && flag_b3 >= 2)   
+                if (n_button != APRETADO && est_ant_bot <= SUELTO_RAN && corriendo != FIN)
+                {   if (n_button != APRETADO && BOTON_3 && flag_b3 >= PASO_FLAG)   
                     {
                         boto = BOTO_SET;                                                
-                        corriendo = 5; 
+                        corriendo = STOP_AFTER_T_RUN; 
                     }
                 }
                 est_ant_bot = n_button;
             }
             break;
 
+     /***********************************************************
+    ---BOTÓN_4---BOTÓN_4---BOTÓN_4---BOTÓN_4---BOTÓN_4---BOTÓN_4---
+     ***********************************************************/
             case BOTO_4: //-BOTÓN 4-//-RESETEAR-//-BOTÓN 4
             {
-                numero_g = RESET; // o mostrar el anterior poniendo, numero_g_ant
+                static uint8_t cnt_pcman1 = 0; 
+                static uint8_t cnt_pcman2 = 0;
+
+                static uint8_t cnt_fntm1 = 0; 
+                static uint8_t cnt_fntm2 = 0; 
+
+                    flag_espe_timer = 0;
+                
+                if (get_time() >= tiempo3)
+                {
+                    cnt_pcman1 ++;
+                    if(cnt_pcman1 >= 5) cnt_fntm1++;
+
+                    tiempo3 = get_time() + 500;
+
+
+                        ///////-----------------------{
+                        flg_parpadeo = !flg_parpadeo;
+                        ///////-----------------------}
+                        if (flg_parpadeo)
+                            tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
+                        else 
+                            tiempo3 = get_time() + REFRES_PAUSA_INF;
+                }
+
+                    ///////------PARPADEO------{
+                    switch (flg_parpadeo)
+                    {
+                    case 1: // SECUENCIA DE PARPADEO TERMINADO
+                        LCD_SetCursor(1,cnt_pcman1);
+                        _delay_ms(2);
+                        LCD_Char2LCD(0x04);
+
+                        break;
+                    
+                    case 0: // SECUENCIA DE PARPADEO TERMINADO
+                        LCD_SetCursor(1,cnt_pcman1);
+                        _delay_ms(2);
+                        LCD_Char2LCD(0x03);
+                        
+                        break;
+                    }
+                    ///----
+                    cnt_pcman2 = cnt_pcman1-1; 
+                        LCD_SetCursor(1,cnt_pcman2);
+                        _delay_ms(2);
+                        LCD_Msg2LCD(" ");
+                    ///////------PARPADEO------{
+                    if(cnt_pcman1 >= 5)
+                    {
+                            LCD_SetCursor(1,cnt_fntm1);
+                            _delay_ms(2);
+                            LCD_Char2LCD(0x07);
+
+
+                        cnt_fntm2 = cnt_fntm1-1;
+                            LCD_SetCursor(1,cnt_fntm2);
+                            _delay_ms(2);
+                            LCD_Msg2LCD(" ");
+                            LCD_SetCursor(1,cnt_fntm2-1);
+                            if(cnt_fntm2 == 1) LCD_Msg2LCD(" ");
+                            if(cnt_fntm2 == 2) LCD_Msg2LCD("T ");
+                            if(cnt_fntm2 == 3) LCD_Msg2LCD("I ");
+                            if(cnt_fntm2 == 4) LCD_Msg2LCD("M ");
+                            if(cnt_fntm2 == 5) LCD_Msg2LCD("E ");
+                            if(cnt_fntm2 == 6) LCD_Msg2LCD("R ");
+                            if(cnt_fntm2 == 7) LCD_Msg2LCD(": ");
+
+                    }
+
+                        
+                numero_g = numero_g_ant; // o mostrar el anterior poniendo, numero_g_ant
                 corriendo = RESET;
-                if (get_time() >= tiempo_press)
+                if (get_time() >= tiempo_press && cnt_pcman1 >= 15)
                 {
                     boto = BOTO_SET;
+                    cnt_pcman1 = 0;
+                    flag_espe_timer = 1;
                     tiempo_press = get_time() + MUXomg;
                 }
-                
-
-
             }
             break;
         }
 
         
-        #else PUNTO_ESTADO == DMM
+        //#else PUNTO_ESTADO == DMM
 
         // xD
 
@@ -489,11 +585,13 @@ void config_timer0()
                     //-------
                         LCD_SetCursor(1,0);
                         _delay_ms(2);
-                        LCD_Msg2LCD("0");
+                        LCD_Char2LCD(0x06);
+                        // LCD_Msg2LCD("0");
                     //-------
                         LCD_SetCursor(1,15);
                         _delay_ms(2);
-                        LCD_Msg2LCD("5");
+                        LCD_Char2LCD(0x05);
+                        // LCD_Msg2LCD("5");
                     //-------
 
                 //-------BARRA PORCENTUAL-------
@@ -504,11 +602,11 @@ void config_timer0()
 
                 LCD_SetCursor(2,0);
                 _delay_ms(2);
-                // LCD_Msg2LCD( &str[0] );
-                if (corriendo != 5 && corriendo != 1)
+
+                if (corriendo != 5 && corriendo != CORRIENDO)
                     LCD_Msg2LCD("----DETENIDO----  ");
                 
-                if(corriendo == 1)
+                if(corriendo == CORRIENDO)
                 {
                     if (get_time() >= tiempo3)
                     {
@@ -520,7 +618,6 @@ void config_timer0()
                         else 
                             tiempo3 = get_time() + REFRES_CORRIENDO_INF;     
                     }
-                    //LCD_Clear();
                     ///////------PARPADEO------{
                     if (flg_parpadeo)
                         LCD_Msg2LCD( "   CORRIENDO    " );
@@ -532,14 +629,16 @@ void config_timer0()
 
             // LCD_Desp2Izq(2);   // anda desplazamiento
             /*CONTADOR*/
-            char str_cnt[20];
-            memset(str_cnt,0,sizeof(str_cnt));
-            sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
+            if(flag_espe_timer == 1)
+            {   
+                char str_cnt[20];
+                memset(str_cnt,0,sizeof(str_cnt));
+                sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
 
-            LCD_SetCursor(1,0);
-            _delay_ms(2);
-            LCD_Msg2LCD( &str_cnt[0] );
-        
+                LCD_SetCursor(1,0);
+                _delay_ms(2);
+                LCD_Msg2LCD( &str_cnt[0] );
+            }
             #endif
 
             tiempo = get_time() + MUXomg;   
