@@ -25,6 +25,7 @@ int main()
 		config_IO_lcd();
 
 	/*Configuración de Puertos*/
+		LCD_Clear();
 		// config_IO();
 		config_timer0();
 		LCD_InitCGRAM();
@@ -36,3 +37,7 @@ int main()
 		mood();
 	}
 }
+
+
+
+

@@ -54,13 +54,13 @@
     {
         static uint32_t tiempo = 0;
 
-        set_bit(DDRD, LCD_E_BUS_DIR);  // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRD, LCD_RW_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRB, LCD_RS_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRB, LCD_D4_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRB, LCD_D5_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRB, LCD_D6_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
-        set_bit(DDRB, LCD_D7_BUS_DIR); // VERIFICAR Q ESTËN EN SISS RESPECTIVOS PUERTOS
+        set_bit(DDRD, LCD_E_BUS_DIR);  
+        set_bit(DDRD, LCD_RW_BUS_DIR); 
+        set_bit(DDRB, LCD_RS_BUS_DIR); 
+        set_bit(DDRB, LCD_D4_BUS_DIR); 
+        set_bit(DDRB, LCD_D5_BUS_DIR); 
+        set_bit(DDRB, LCD_D6_BUS_DIR); 
+        set_bit(DDRB, LCD_D7_BUS_DIR); 
 
 
             clear_bit(PORTD, LCD_E_BUS_DIR);  // LCD_E(LOW);  //  
@@ -72,8 +72,9 @@
             clear_bit(PORTD, LCD_D7_BUS_DIR); // LCD_D7(LOW); //  
 
 
+
     	LCD_Tout = 30;          // Espera 30 interrup de timer
-    	//whille (LCD_Tout);
+
         if (get_time() >= tiempo)
         {
             for(uint16_t aux=0; aux<10000; aux++);
@@ -83,29 +84,17 @@
             tiempo = get_time() + 500;   
         }
     	LCD_WriteCMD (LCD_FUNCTIONSET | LCD_4BITMODE | lines | dot_format);        // trabajar en 4bits 0010****
-    	//LCD_WriteCMD (0X28);       
-        //LCD_Tout = 1;		// Al menos 50uS 
-    	//whille (LCD_Tout);	// Espera aca hasta que LCD_tout se hace 0
-        for(uint32_t aux=0; aux<10000; aux++);
 
+        _delay_ms(2);
 
     	LCD_WriteCMD (LCD_DISPLAYCONTROL | LCD_DISPLAYON | cursor);        //disp ON Cursor OFF Blink OFF
-    	//LCD_WriteCMD (0X0E);
-        //LCD_Tout = 1;
-    	//whille (LCD_Tout);
-
-        for(uint16_t aux=0; aux<10000; aux++);
-
-    	LCD_WriteCMD (LCD_CLEARDISPLAY);        // borra el display
-    	//LCD_Tout = 1;
-    	//whille (LCD_Tout);
-        for(uint16_t aux=0; aux<10000; aux++);
+        _delay_us(40);
+    	
+        LCD_WriteCMD (LCD_CLEARDISPLAY);        // borra el display
+        _delay_us(40);
 
         LCD_WriteCMD (LCD_ENTRYMODESET | LCD_ENTRYINCREMENT);        //Incrementar la pos auto SCROLL OFF
-    	//LCD_WriteCMD (0X06); 
-        //LCD_Tout = 1;
-    	//whille (LCD_Tout);
-        for(uint16_t aux=0; aux<10000; aux++);
+        _delay_us(40);
 
     }
 
@@ -117,14 +106,10 @@
         LCD_WriteCMD(LCD_SETCGRAMADDR); //envio a la CGRAM posicion 0 pero deberia ser 0 
 
         for (i = 0; i < 0x40; i++) //rellena las filas de la cgram con el vector definido arriba
-        {
-            // LCD_Char2LCD(customChar[i]);
-
             LCD_Char2LCD(LCD_CharactersCGRAM[i]);
             
-        }
         LCD_WriteCMD(LCD_SETDDRAMADDR);  //vuelve a DDRAM
-        _delay_us(30);   // agregar
+        _delay_us(40);   // agregar
         LCD_RetHome(); //vuelve a posicion 1ra fila primer caracter
     }
 

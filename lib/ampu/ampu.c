@@ -530,12 +530,13 @@ void config_timer0()
                     }
 
                         
-                numero_g = numero_g_ant; // o mostrar el anterior poniendo, numero_g_ant
                 corriendo = RESET;
                 if (get_time() >= tiempo_press && cnt_pcman1 >= 15)
                 {
+                    numero_g = RESET; // o mostrar el anterior poniendo, numero_g_ant
                     boto = BOTO_SET;
-                    cnt_pcman1 = 0;
+                    cnt_pcman1 = RESET;
+                    cnt_fntm1 = RESET;
                     flag_espe_timer = 1;
                     tiempo_press = get_time() + MUXomg;
                 }
