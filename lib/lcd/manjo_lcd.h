@@ -62,22 +62,37 @@ extern "C" {
     #define FOUR_BITS               2
 
 
-    #define LCD_RS_BUS_DIR PB0
-    #define LCD_E_BUS_DIR  PD6
-    #define LCD_RW_BUS_DIR PD7
-    #define LCD_D4_BUS_DIR PB1
-    #define LCD_D5_BUS_DIR PB2
-    #define LCD_D6_BUS_DIR PB3
-    #define LCD_D7_BUS_DIR PB4
+    #define LCD_RS_BUS_DIR PB4      // PB0
+    #define LCD_RS_BUS_PORT PORTB      // PB0
+
+    #define LCD_E_BUS_DIR  PB3      // PD6
+    #define LCD_E_BUS_PORT  PORTB      // PD6
+    
+    #define LCD_RW_BUS_DIR PD7      // PD7
+    #define LCD_RW_BUS_PORT PORTD      // PD7
+    
+    #define LCD_D4_BUS_DIR PD5      // PB1
+    #define LCD_D4_BUS_PORT PORTD      // PB1
+    
+    #define LCD_D5_BUS_DIR PD4      // PB2
+    #define LCD_D5_BUS_PORT PORTD      // PB2
+    
+    #define LCD_D6_BUS_DIR PD3      // PB3
+    #define LCD_D6_BUS_PORT PORTD      // PB3
+    
+    #define LCD_D7_BUS_DIR PD2      // PB4
+    #define LCD_D7_BUS_PORT PORTD      // PB4
+    
+    
     #define     LCD_DISPLAY         PORTB	//!< define el puerto dnde esta conectado el bus
 
-    #define      LCD_E(ceroOuno)    ((ceroOuno) ? (set_bit(PORTD, LCD_E_BUS_DIR))  : (clear_bit(PORTD, LCD_E_BUS_DIR)))  // digitalWrite(LCD_E_BUS_DIR,  ceroOuno)	
-    #define     LCD_RW(ceroOuno)    ((ceroOuno) ? (set_bit(PORTD, LCD_RW_BUS_DIR)) : (clear_bit(PORTD, LCD_RW_BUS_DIR))) // digitalWrite(LCD_RW_BUS_DIR, ceroOuno)
-    #define     LCD_RS(ceroOuno)    ((ceroOuno) ? (set_bit(PORTB, LCD_RS_BUS_DIR)) : (clear_bit(PORTB, LCD_RS_BUS_DIR)))
-    #define     LCD_D4(ceroOuno)    ((ceroOuno) ? (set_bit(PORTB, LCD_D4_BUS_DIR)) : (clear_bit(PORTB, LCD_D4_BUS_DIR))) // digitalWrite(LCD_D4_BUS_DIR, ceroOuno)
-    #define     LCD_D5(ceroOuno)    ((ceroOuno) ? (set_bit(PORTB, LCD_D5_BUS_DIR)) : (clear_bit(PORTB, LCD_D5_BUS_DIR))) // digitalWrite(LCD_D5_BUS_DIR, ceroOuno)
-    #define     LCD_D6(ceroOuno)    ((ceroOuno) ? (set_bit(PORTB, LCD_D6_BUS_DIR)) : (clear_bit(PORTB, LCD_D6_BUS_DIR))) // digitalWrite(LCD_D6_BUS_DIR, ceroOuno)
-    #define     LCD_D7(ceroOuno)    ((ceroOuno) ? (set_bit(PORTB, LCD_D7_BUS_DIR)) : (clear_bit(PORTB, LCD_D7_BUS_DIR))) // digitalWrite(LCD_D7_BUS_DIR, ceroOuno)
+    #define      LCD_E(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_E_BUS_PORT, LCD_E_BUS_DIR))  :  (clear_bit(LCD_E_BUS_PORT, LCD_E_BUS_DIR)))  // digitalWrite(LCD_E_BUS_DIR,  ceroOuno)	
+    #define     LCD_RW(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_RW_BUS_PORT, LCD_RW_BUS_DIR)) : (clear_bit(LCD_RW_BUS_PORT, LCD_RW_BUS_DIR))) // digitalWrite(LCD_RW_BUS_DIR, ceroOuno)
+    #define     LCD_RS(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_RS_BUS_PORT, LCD_RS_BUS_DIR)) : (clear_bit(LCD_RS_BUS_PORT, LCD_RS_BUS_DIR)))
+    #define     LCD_D4(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D4_BUS_PORT, LCD_D4_BUS_DIR)) : (clear_bit(LCD_D4_BUS_PORT, LCD_D4_BUS_DIR))) // digitalWrite(LCD_D4_BUS_DIR, ceroOuno)
+    #define     LCD_D5(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D5_BUS_PORT, LCD_D5_BUS_DIR)) : (clear_bit(LCD_D5_BUS_PORT, LCD_D5_BUS_DIR))) // digitalWrite(LCD_D5_BUS_DIR, ceroOuno)
+    #define     LCD_D6(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D6_BUS_PORT, LCD_D6_BUS_DIR)) : (clear_bit(LCD_D6_BUS_PORT, LCD_D6_BUS_DIR))) // digitalWrite(LCD_D6_BUS_DIR, ceroOuno)
+    #define     LCD_D7(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D7_BUS_PORT, LCD_D7_BUS_DIR)) : (clear_bit(LCD_D7_BUS_PORT, LCD_D7_BUS_DIR))) // digitalWrite(LCD_D7_BUS_DIR, ceroOuno)
 
 
 

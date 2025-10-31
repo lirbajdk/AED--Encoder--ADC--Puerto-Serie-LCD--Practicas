@@ -472,16 +472,16 @@ void config_timer0()
                     cnt_pcman1 ++;
                     if(cnt_pcman1 >= 5) cnt_fntm1++;
 
-                    tiempo3 = get_time() + 500;
+                    tiempo3 = get_time() + 100;
 
 
                         ///////-----------------------{
                         flg_parpadeo = !flg_parpadeo;
                         ///////-----------------------}
                         if (flg_parpadeo)
-                            tiempo3 = get_time() + REFRES_PAUSA_SUP;                   
+                            tiempo3 = get_time() + 400;                   
                         else 
-                            tiempo3 = get_time() + REFRES_PAUSA_INF;
+                            tiempo3 = get_time() + 400;
                 }
 
                     ///////------PARPADEO------{
@@ -534,6 +534,8 @@ void config_timer0()
                 if (get_time() >= tiempo_press && cnt_pcman1 >= 15)
                 {
                     numero_g = RESET; // o mostrar el anterior poniendo, numero_g_ant
+                    numero_g_ant = RESET;
+                    
                     boto = BOTO_SET;
                     cnt_pcman1 = RESET;
                     cnt_fntm1 = RESET;
