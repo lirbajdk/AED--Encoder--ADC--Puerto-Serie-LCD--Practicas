@@ -48,9 +48,13 @@ extern "C" {
         #define REFRES_ 2
         #define REFRES_CORRIENDO_SUP 100   // 
         #define REFRES_CORRIENDO_INF 500   // 
-
+        
         #define REFRES_FIN_CONTEO_SUP 100   
         #define REFRES_FIN_CONTEO_INF 100
+
+        #define RESET_PCMN_SUP 450   
+        #define RESET_PCMN_INF 450
+
 
         #define MUXomg 1
 
@@ -61,6 +65,12 @@ extern "C" {
         #define CONTADOR_SEGUNDOS 1
 
         #define PUNTO_ESTADO CONTADOR_SEGUNDOS
+            // si cambio al modo de DMM debo igualar BARRA a BARRA ACTIVADA
+    //-----PUNTO-----//
+        #define BARRA_DESACTIVADA 0
+        #define BARRA_ACTIVADA 1
+        
+        #define BARRA BARRA_ACTIVADA
 
     //-----PUNTO-----//
         #define INX 3
@@ -122,16 +132,18 @@ extern "C" {
     void config_IO();
 
     void fun_mem(uint8_t b, uint16_t a);
-    void bargraph(uint16_t percent); 
+    void percent_bar(uint16_t percent); 
 
     void modo_manual(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
     void modo_automatico(void);     // uint16_t numero //MODO NURMALINUSS DE SESTOOO
 
     void mood(void);
 
-    void lcd_control();
+    void lcd_control();    
     void config_IO_lcd();
 
+    void sampling_V_gra(uint32_t tiempo, uint8_t corriendo);
+    void sampling_counter(int16_t n, uint32_t t, uint32_t t3, uint8_t crrnd, boolean flg_prpd, uint8_t fl);
 
 
 /*********************************************************************************************************

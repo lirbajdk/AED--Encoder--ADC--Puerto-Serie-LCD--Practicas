@@ -8,98 +8,135 @@ extern "C" {
 /*********************************************************************************************************
  *** INCLUDES GLOBALES
 *********************************************************************************************************/
-
+    
     #include <Arduino.h>
 
-// LCD Commands
-// ---------------------------------------------------------------------------
-    #define LCD_CLEARDISPLAY        0x01    
-    #define LCD_RETURNHOME          0x02
-    #define LCD_ENTRYMODESET        0x04 
-    #define LCD_DISPLAYCONTROL      0x08 
-    #define LCD_CURSORSHIFT         0x10
-    #define LCD_FUNCTIONSET         0x20
-    #define LCD_SETCGRAMADDR        0x40
-    #define LCD_SETDDRAMADDR        0x80
 
-// flags for display entry mode
-// ---------------------------------------------------------------------------
-    #define LCD_ENTRYDECREMENT      0x00
-    #define LCD_ENTRYINCREMENT      0x02
-    #define LCD_ENTRYSHIFTINCREMENT 0x01
-    #define LCD_ENTRYSHIFTDECREMENT 0x00
-
-// flags for display on/off and cursor control
-// ---------------------------------------------------------------------------
-    #define LCD_DISPLAYON           0x04
-    #define LCD_DISPLAYOFF          0x00
-    #define LCD_CURSORON            0x02
-    #define LCD_CURSOROFF           0x00
-    #define LCD_BLINKON             0x01
-    #define LCD_BLINKOFF            0x00
-
-// flags for display/cursor shift
-// ---------------------------------------------------------------------------
-    #define LCD_DISPLAYMOVE         0x08
-    #define LCD_CURSORMOVE          0x00
-    #define LCD_MOVERIGHT           0x04
-    #define LCD_MOVELEFT            0x00
-
-// flags for function set
-// ---------------------------------------------------------------------------
-    #define LCD_8BITMODE            0x10
-    #define LCD_4BITMODE            0x00
-    #define LCD_2LINE               0x08
-    #define LCD_1LINE               0x00
-    #define LCD_5x10DOTS            0x04
-    #define LCD_5x8DOTS             0x00
-
-
-// Define COMMAND and DATA LCD Rs (used by send method).
-// ---------------------------------------------------------------------------
-    #define COMMAND                 0
-    #define DATA                    1
-    #define FOUR_BITS               2
-
-
-    #define LCD_RS_BUS_DIR PB4      // PB0
-    #define LCD_RS_BUS_PORT PORTB      // PB0
-
-    #define LCD_E_BUS_DIR  PB3      // PD6
-    #define LCD_E_BUS_PORT  PORTB      // PD6
+/*********************************************************************************************************
+ *** DEFINES GLOBALES
+*********************************************************************************************************/
     
-    #define LCD_RW_BUS_DIR PD7      // PD7
-    #define LCD_RW_BUS_PORT PORTD      // PD7
+    #define     LCD_ENTRADA      0xF0      //!< Nibble alto como entrada
+    #define     LCD_SALIDA       0x0F      //!< Nibble alto como salida
     
-    #define LCD_D4_BUS_DIR PD5      // PB1
-    #define LCD_D4_BUS_PORT PORTD      // PB1
-    
-    #define LCD_D5_BUS_DIR PD4      // PB2
-    #define LCD_D5_BUS_PORT PORTD      // PB2
-    
-    #define LCD_D6_BUS_DIR PD3      // PB3
-    #define LCD_D6_BUS_PORT PORTD      // PB3
-    
-    #define LCD_D7_BUS_DIR PD2      // PB4
-    #define LCD_D7_BUS_PORT PORTD      // PB4
-    
-    
-    #define     LCD_DISPLAY         PORTB	//!< define el puerto dnde esta conectado el bus
+    #define     LCD_TRUE         0x1
+    #define     LCD_FALSE        0x0
 
-    #define      LCD_E(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_E_BUS_PORT, LCD_E_BUS_DIR))  :  (clear_bit(LCD_E_BUS_PORT, LCD_E_BUS_DIR)))  // digitalWrite(LCD_E_BUS_DIR,  ceroOuno)	
-    #define     LCD_RW(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_RW_BUS_PORT, LCD_RW_BUS_DIR)) : (clear_bit(LCD_RW_BUS_PORT, LCD_RW_BUS_DIR))) // digitalWrite(LCD_RW_BUS_DIR, ceroOuno)
-    #define     LCD_RS(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_RS_BUS_PORT, LCD_RS_BUS_DIR)) : (clear_bit(LCD_RS_BUS_PORT, LCD_RS_BUS_DIR)))
-    #define     LCD_D4(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D4_BUS_PORT, LCD_D4_BUS_DIR)) : (clear_bit(LCD_D4_BUS_PORT, LCD_D4_BUS_DIR))) // digitalWrite(LCD_D4_BUS_DIR, ceroOuno)
-    #define     LCD_D5(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D5_BUS_PORT, LCD_D5_BUS_DIR)) : (clear_bit(LCD_D5_BUS_PORT, LCD_D5_BUS_DIR))) // digitalWrite(LCD_D5_BUS_DIR, ceroOuno)
-    #define     LCD_D6(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D6_BUS_PORT, LCD_D6_BUS_DIR)) : (clear_bit(LCD_D6_BUS_PORT, LCD_D6_BUS_DIR))) // digitalWrite(LCD_D6_BUS_DIR, ceroOuno)
-    #define     LCD_D7(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_D7_BUS_PORT, LCD_D7_BUS_DIR)) : (clear_bit(LCD_D7_BUS_PORT, LCD_D7_BUS_DIR))) // digitalWrite(LCD_D7_BUS_DIR, ceroOuno)
+    /*****************************************************
+     *** Mapeo físico de pines
+    *****************************************************/
+        // LCD_RS -> D2  (PD2)
+        // LCD_RW -> GND (no usado)
+        // LCD_EN -> D3  (PD3)
+        // LCD_D4 -> D4  (PD4)
+        // LCD_D5 -> D5  (PD5)
+        // LCD_D6 -> D6  (PD6)
+        // LCD_D7 -> D7  (PD7)
+        /***************************************
+         *** PINES
+        ***************************************/
+            #define     LCD_RS_BUS_DIR      PB4
+            #define     LCD_RS_PORT     PORTB
+            #define     LCD_RS_DDR      DDRB
 
+            // #define     LCD_RW_BUS_DIR       PB3
+            // #define     LCD_RW_PORT      PORTB
+            // #define     LCD_RW_DDR       DDRB
 
+            #define     LCD_E_BUS_DIR       PB3
+            #define     LCD_E_PORT      PORTB
+            #define     LCD_E_DDR       DDRB
 
-    #define     LCD_SIMULADOR_ON     1
-    #define     LCD_SIMULADOR_OFF    0
+            #define     LCD_D4_BUS_DIR      PD5
+            #define     LCD_D4_PORT     PORTD
+            #define     LCD_D4_DDR      DDRD
 
-    #define     LCD_SIMULADOR       LCD_SIMULADOR_OFF
+            #define     LCD_D5_BUS_DIR      PD4
+            #define     LCD_D5_PORT     PORTD
+            #define     LCD_D5_DDR      DDRD
+
+            #define     LCD_D6_BUS_DIR      PD3
+            #define     LCD_D6_PORT     PORTD
+            #define     LCD_D6_DDR      DDRD
+
+            #define     LCD_D7_BUS_DIR      PD2
+            #define     LCD_D7_PORT     PORTD
+            #define     LCD_D7_DDR      DDRD
+
+            // #define     LCD_DISPLAY         PORTD	//!< define el puerto dnde esta conectado el bus
+        /***************************************
+         *** ALTO Y BAJO
+        ***************************************/
+    
+            // #define     LCD_RW(ceroOuno)    ((ceroOuno) ? (set_bit(LCD_RW_PORT, LCD_RW_BUS_DIR)) : (clear_bit(LCD_RW_PORT, LCD_RW_BUS_DIR))) // digitalWrite(LCD_RW_BUS_DIR, ceroOuno)
+            #define     LCD_E(ceroOuno)   ((ceroOuno) ? (set_bit(LCD_E_PORT, LCD_E_BUS_DIR)) : (clear_bit(LCD_E_PORT, LCD_E_BUS_DIR)))
+            #define     LCD_RS(ceroOuno)  ((ceroOuno) ? (set_bit(LCD_RS_PORT, LCD_RS_BUS_DIR)) : (clear_bit(LCD_RS_PORT, LCD_RS_BUS_DIR)))
+
+            #define     LCD_D4(ceroOuno)  ((ceroOuno) ? (set_bit(LCD_D4_PORT, LCD_D4_BUS_DIR)) : (clear_bit(LCD_D4_PORT, LCD_D4_BUS_DIR)))
+            #define     LCD_D5(ceroOuno)  ((ceroOuno) ? (set_bit(LCD_D5_PORT, LCD_D5_BUS_DIR)) : (clear_bit(LCD_D5_PORT, LCD_D5_BUS_DIR)))
+            #define     LCD_D6(ceroOuno)  ((ceroOuno) ? (set_bit(LCD_D6_PORT, LCD_D6_BUS_DIR)) : (clear_bit(LCD_D6_PORT, LCD_D6_BUS_DIR)))
+            #define     LCD_D7(ceroOuno)  ((ceroOuno) ? (set_bit(LCD_D7_PORT, LCD_D7_BUS_DIR)) : (clear_bit(LCD_D7_PORT, LCD_D7_BUS_DIR)))
+
+            #define     LCD_SIMULADOR_ON     1
+            #define     LCD_SIMULADOR_OFF    0
+
+            #define     LCD_SIMULADOR       LCD_SIMULADOR_OFF
+
+    /*****************************************************
+     *** COMANDOS LCD
+    *****************************************************/
+        #define LCD_CLEARDISPLAY        0x01    
+        #define LCD_RETURNHOME          0x02
+        #define LCD_ENTRYMODESET        0x04 
+        #define LCD_DISPLAYCONTROL      0x08 
+        #define LCD_CURSORSHIFT         0x10
+        #define LCD_FUNCTIONSET         0x20
+        #define LCD_SETCGRAMADDR        0x40
+        #define LCD_SETDDRAMADDR        0x80
+
+    /*****************************************************
+     *** BANDERAS POR MODOS DE ENTRADA DISPLAY
+    *****************************************************/
+        #define LCD_ENTRYDECREMENT      0x00
+        #define LCD_ENTRYINCREMENT      0x02
+        #define LCD_ENTRYSHIFTINCREMENT 0x01
+        #define LCD_ENTRYSHIFTDECREMENT 0x00
+    
+    /*****************************************************
+     *** BANDERAS POR ON/OFF Y CONTROL DE DISPLAY
+    *****************************************************/
+        #define LCD_DISPLAYON           0x04
+        #define LCD_DISPLAYOFF          0x00
+        #define LCD_CURSORON            0x02
+        #define LCD_CURSOROFF           0x00
+        #define LCD_BLINKON             0x01
+        #define LCD_BLINKOFF            0x00
+
+    /*****************************************************
+     *** BANDERAS POR SHIFTEO CURSOR/DISPLAY
+    *****************************************************/
+        #define LCD_DISPLAYMOVE         0x08
+        #define LCD_CURSORMOVE          0x00
+        #define LCD_MOVERIGHT           0x04
+        #define LCD_MOVELEFT            0x00
+
+    /*****************************************************
+     *** BANDERAS DE SETO DE FUNCION
+    *****************************************************/
+        #define LCD_8BITMODE            0x10
+        #define LCD_4BITMODE            0x00
+        #define LCD_2LINE               0x08
+        #define LCD_1LINE               0x00
+        #define LCD_5x10DOTS            0x04
+        #define LCD_5x8DOTS             0x00
+
+    /*****************************************************
+     *** COMANDO Y DATA LCD RS (si es por 4 u 8 bits)
+    *****************************************************/
+        #define COMMAND                 0
+        #define DATA                    1
+        #define FOUR_BITS               2
+
     
 /*********************************************************************************************************
  *** PROTOTIPOS DE FUNCIONES GLOBALES

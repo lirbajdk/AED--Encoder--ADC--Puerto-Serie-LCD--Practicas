@@ -5,26 +5,11 @@
 #include <util/delay.h>
 
 
-
-/*********************************************************************************************************
- *** DEFINES PRIVADOS AL MODULO
-*********************************************************************************************************/
-//#define     LCD_BUSY        PORTDbits.RD7	//!< Con estos defines me abstraigo del hardware
-//#define     LCD_BUS_DIR     TRISD
-
-    #define     LCD_ENTRADA     0xF0            //!< Esto es para invertir el bus de datos y poder
-    #define     LCD_SALIDA      0x0F            //!<leer cuando necesito ver si est� busy..
-    #define     LCD_BUSY        LCD_D7_BUS_DIR  //!< Con estos defines me abstraigo del hardware
-    #define     LCD_BUS_DIR     DDRB
-
-    #define     LCD_TRUE        0x1
-    #define     LCD_FALSE       0x0
-
-
     uint8_t LCD_Tout = 0;
 /*********************************************************************************************************
     Tabla que contine los caracteres de los usuarios
 *********************************************************************************************************/
+    
     static const uint8_t LCD_CharactersCGRAM[ ] = 
     {
         0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x00,  //!< caracter 0x00 '|     ' una barra
@@ -50,52 +35,37 @@
 /*********************************************************************************************************
     Inicializa los puertos del entrenador necesarios para usar el display LCD e inicializa el LCD propiamente dicho.
 *********************************************************************************************************/
+    void LCD_InitPins(void)
+    {
+        // Configurar como salidas todos los pines usados por el LCD
+        set_bit(LCD_RS_DDR, LCD_RS_BUS_DIR);
+        set_bit(LCD_E_DDR,  LCD_E_BUS_DIR );
+        set_bit(LCD_D4_DDR, LCD_D4_BUS_DIR);
+        set_bit(LCD_D5_DDR, LCD_D5_BUS_DIR);
+        set_bit(LCD_D6_DDR, LCD_D6_BUS_DIR);
+        set_bit(LCD_D7_DDR, LCD_D7_BUS_DIR);
+
+        // Inicializar en bajo
+        clear_bit(LCD_RS_PORT, LCD_RS_BUS_DIR);
+        clear_bit(LCD_E_PORT,  LCD_E_BUS_DIR );
+        clear_bit(LCD_D4_PORT, LCD_D4_BUS_DIR);
+        clear_bit(LCD_D5_PORT, LCD_D5_BUS_DIR);
+        clear_bit(LCD_D6_PORT, LCD_D6_BUS_DIR);
+        clear_bit(LCD_D7_PORT, LCD_D7_BUS_DIR);
+    }
+
     void LCD_Init(uint8_t lines, uint8_t cursor, uint8_t dot_format)
     {
-        static uint32_t tiempo = 0;
+        LCD_InitPins();
+        _delay_ms(40);  // Esperar que el LCD arranque
 
-        set_bit(DDRD, LCD_E_BUS_DIR);  
-        set_bit(DDRD, LCD_RW_BUS_DIR); 
-        set_bit(DDRB, LCD_RS_BUS_DIR); 
-        set_bit(DDRB, LCD_D4_BUS_DIR); 
-        set_bit(DDRB, LCD_D5_BUS_DIR); 
-        set_bit(DDRB, LCD_D6_BUS_DIR); 
-        set_bit(DDRB, LCD_D7_BUS_DIR); 
-
-
-            clear_bit(PORTD, LCD_E_BUS_DIR);  // LCD_E(LOW);  //  
-            clear_bit(PORTD, LCD_RW_BUS_DIR); // LCD_RW(LOW); //  
-            clear_bit(PORTD, LCD_RS_BUS_DIR); // LCD_RS(LOW); //  
-            clear_bit(PORTD, LCD_D4_BUS_DIR); // LCD_D4(LOW); //  
-            clear_bit(PORTD, LCD_D5_BUS_DIR); // LCD_D5(LOW); //  
-            clear_bit(PORTD, LCD_D6_BUS_DIR); // LCD_D6(LOW); //  
-            clear_bit(PORTD, LCD_D7_BUS_DIR); // LCD_D7(LOW); //  
-
-
-
-    	LCD_Tout = 30;          // Espera 30 interrup de timer
-
-        if (get_time() >= tiempo)
-        {
-            for(uint16_t aux=0; aux<10000; aux++);
-            LCD_WriteCMD (0X02);                    // la primera instruccipon solo deben ser lo 4 bits altos de la Funion set
-            for(uint16_t aux=0; aux<10000; aux++);
-
-            tiempo = get_time() + 500;   
-        }
-    	LCD_WriteCMD (LCD_FUNCTIONSET | LCD_4BITMODE | lines | dot_format);        // trabajar en 4bits 0010****
-
+        LCD_WriteCMD(0x33); // inicialización
+        LCD_WriteCMD(0x32); // modo 4 bits
+        LCD_WriteCMD(0x28 | lines | dot_format); // 2 líneas, 5x8 font
+        LCD_WriteCMD(0x0C | cursor); // display ON, cursor según parámetro
+        LCD_WriteCMD(0x06); // Incrementar cursor
+        LCD_WriteCMD(0x01); // limpiar display
         _delay_ms(2);
-
-    	LCD_WriteCMD (LCD_DISPLAYCONTROL | LCD_DISPLAYON | cursor);        //disp ON Cursor OFF Blink OFF
-        _delay_us(40);
-    	
-        LCD_WriteCMD (LCD_CLEARDISPLAY);        // borra el display
-        _delay_us(40);
-
-        LCD_WriteCMD (LCD_ENTRYMODESET | LCD_ENTRYINCREMENT);        //Incrementar la pos auto SCROLL OFF
-        _delay_us(40);
-
     }
 
 // Iicioaliza los caracteres creados por el usuario, solo debe llamar a esta funcion en el main y guardar sus caracteres en la tabla
@@ -147,39 +117,39 @@
     void LCD_WriteCMD (uint8_t comando)
     {
         LCD_RS(LCD_FALSE);
-    	LCD_RW(LCD_FALSE);
+    	// LCD_RW(LCD_FALSE);
     	LCD_Write (comando);	// Env�a efectivamente el comando
+        _delay_ms(2);
     }
     
 /*********************************************************************************************************
     Se encarga de escribir un dato en bus de a un nibble por vez
 *********************************************************************************************************/
-    void LCD_Write (uint8_t dato)
+    void LCD_Write(uint8_t dato)
     {
         LCD_E(LCD_TRUE);
-    	LCD_D4((dato >> 4) & 0x01);
-    	LCD_D5((dato >> 5) & 0x01);
-    	LCD_D6((dato >> 6) & 0x01);
-    	LCD_D7((dato >> 7) & 0x01);
+        LCD_D4((dato >> 4) & 0x01);
+        LCD_D5((dato >> 5) & 0x01);
+        LCD_D6((dato >> 6) & 0x01);
+        LCD_D7((dato >> 7) & 0x01);
         LCD_E(LCD_FALSE);
 
         LCD_E(LCD_TRUE);
-        LCD_D4((dato) & 0x01);
-    	LCD_D5((dato >> 1) & 0x01);
-    	LCD_D6((dato >> 2) & 0x01);
-    	LCD_D7((dato >> 3) & 0x01);
+        LCD_D4(dato & 0x01);
+        LCD_D5((dato >> 1) & 0x01);
+        LCD_D6((dato >> 2) & 0x01);
+        LCD_D7((dato >> 3) & 0x01);
         LCD_E(LCD_FALSE);
-
     }
 
 /*********************************************************************************************************
     Esta rutina se debe llama desde la interrupción de timer cada 1mS
 *********************************************************************************************************/
-    void LCD_WriteData (uint8_t dato)
+    void LCD_WriteData(uint8_t dato)
     {
         LCD_RS(LCD_TRUE);
-    	LCD_RW(LCD_FALSE);
-    	LCD_Write (dato);	// Envía efectivamente el dato
+        LCD_Write(dato);
+        _delay_ms(2);
     }
 
 /*********************************************************************************************************

@@ -14,7 +14,8 @@ extern "C" {
 /*********************************************************************************************************
  *** PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
-
+    
+    void LCD_InitPins(void);
     void LCD_Init (uint8_t lines, uint8_t cursor, uint8_t dot_format);
     void LCD_InitCGRAM (void);
     
