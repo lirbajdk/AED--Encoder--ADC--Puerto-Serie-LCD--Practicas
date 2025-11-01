@@ -64,7 +64,7 @@ extern "C" {
         #define DMM 0
         #define CONTADOR_SEGUNDOS 1
 
-        #define PUNTO_ESTADO CONTADOR_SEGUNDOS
+        #define PUNTO_ESTADO DMM
             // si cambio al modo de DMM debo igualar BARRA a BARRA ACTIVADA
     //-----PUNTO-----//
         #define BARRA_DESACTIVADA 0
