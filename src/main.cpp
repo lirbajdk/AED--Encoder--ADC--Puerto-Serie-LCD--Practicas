@@ -35,6 +35,7 @@ int main()
 	while (1)
 	{
 		asm("NOP"); // ILUVIT
+		// mood();
 		mood_atum();
 	}
 }

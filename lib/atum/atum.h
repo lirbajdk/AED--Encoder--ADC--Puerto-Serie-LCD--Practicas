@@ -14,10 +14,10 @@ extern "C" {
 /*********************************************************************************************************
     DEFINES
 **********************************************************************************************************/
-    
-    #define T_DESEADA       set_temp
+    #define T_DESEADA       30
     #define UPPER_LEVEL     set_temp + 3.1415926
     #define LOWER_LEVEL     set_temp - 3.1415926
+    #define casa 10
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -37,6 +37,26 @@ extern "C" {
 /*********************************************************************************************************
     PROTOTIPOS DE ESTRUCTURAS/ENUM
 **********************************************************************************************************/
+
+    typedef enum
+    {
+        BOTOT_1,
+        BOTOT_2,
+        BOTOT_3,
+        BOTOT_4,
+        BOTOT_SET
+    }botot_t;
+
+    typedef enum
+    {
+        T_DESEADA_ACTIVATION, 
+        UPPER_LEVEL_ACTIVATION,  
+        LOWER_LEVEL_ACTIVATION                  
+    } sensor_rtd_t;
+
+
+
+
 #ifdef __cplusplus
 }
 #endif

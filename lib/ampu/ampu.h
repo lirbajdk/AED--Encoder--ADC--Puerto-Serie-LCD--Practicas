@@ -204,6 +204,7 @@ extern "C" {
         ON,         // etapa donde empeiza a contar :C
         OFF         // etapa de seteo mas bien
     } state_bot_t;
+    ////////////////////////
     typedef enum
     {
         BOT_1,

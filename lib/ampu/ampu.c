@@ -126,52 +126,52 @@
     }
 */
 
-/*********************************************************************************************************
- ****------SECUENCIA_MEMORIA-----
-*********************************************************************************************************/
-/*
-    void fun_mem(uint8_t cngrcn, uint16_t n_button) // configuración, valor del adc    // multiplex(n_button, DECIMAL);
-    {
-        // static uint32_t time_p = 0; // para detectar pulsación lsrga
-        // static uint8_t psron_3 = 0;     // parte de la detección es mejor dicho el activador
-        static uint8_t fin = 1; // flag para seguir usando el encoder sino sigo cambiando valores
-        static uint16_t est_ant_bot3 = 0;
-        // si presiono botón 3, avanzo por columnas
-        static uint8_t col = 0;
-        uint8_t num_guar = get_memoria(cngrcn, col);
-
-        if (fin == 0)
-            multiplex(num_guar, DECIMAL);
-
-        if ((n_button != 0 && BOTON_3) && est_ant_bot3 <= 10) // && est_ant_bot3 <= 10)
+    /*****************************************************
+     ****------SECUENCIA_MEMORIA-----
+    *****************************************************/
+    /*
+        void fun_mem(uint8_t cngrcn, uint16_t n_button) // configuración, valor del adc    // multiplex(n_button, DECIMAL);
         {
-            fin = 0;
-            // multiplex(num_guar, DECIMAL);  // mostrar valor en display
-            col++;
-            if (col >= MAX_MEMORIA)
-            {
-                col = 0;
-                fin = 1;
-            }
-            multiplex(num_guar, DECIMAL);
-            // if (get_time() >= time_p)
-            //{
-            //     psron_3 = 1;
-            //     time_p = get_time() + SEGUN_3;
-            // }else psron_3 = 0;
-        }
-        else if (!(n_button != 0 && BOTON_3) && fin == 1)
-            encoder(cngrcn);
-        // else if((n_button != 0 && BOTON_3) && (psron_3))
-        //{
-        //     reset_memoria(cngrcn);
-        //     time_p = get_time() + SEGUN_3;
-        //     multiplex(2222, DECIMAL);
-        // }
+            // static uint32_t time_p = 0; // para detectar pulsación lsrga
+            // static uint8_t psron_3 = 0;     // parte de la detección es mejor dicho el activador
+            static uint8_t fin = 1; // flag para seguir usando el encoder sino sigo cambiando valores
+            static uint16_t est_ant_bot3 = 0;
+            // si presiono botón 3, avanzo por columnas
+            static uint8_t col = 0;
+            uint8_t num_guar = get_memoria(cngrcn, col);
 
-        est_ant_bot3 = n_button;
-    }
-*/
+            if (fin == 0)
+                multiplex(num_guar, DECIMAL);
+
+            if ((n_button != 0 && BOTON_3) && est_ant_bot3 <= 10) // && est_ant_bot3 <= 10)
+            {
+                fin = 0;
+                // multiplex(num_guar, DECIMAL);  // mostrar valor en display
+                col++;
+                if (col >= MAX_MEMORIA)
+                {
+                    col = 0;
+                    fin = 1;
+                }
+                multiplex(num_guar, DECIMAL);
+                // if (get_time() >= time_p)
+                //{
+                //     psron_3 = 1;
+                //     time_p = get_time() + SEGUN_3;
+                // }else psron_3 = 0;
+            }
+            else if (!(n_button != 0 && BOTON_3) && fin == 1)
+                encoder(cngrcn);
+            // else if((n_button != 0 && BOTON_3) && (psron_3))
+            //{
+            //     reset_memoria(cngrcn);
+            //     time_p = get_time() + SEGUN_3;
+            //     multiplex(2222, DECIMAL);
+            // }
+
+            est_ant_bot3 = n_button;
+        }
+    */
 
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_ADC-----
@@ -704,7 +704,7 @@
             break;
 
         case MODE_ADQUISIDOR:
-            adquisidor_temp();
+            // adquisidor_temp();
 
             break;
         }

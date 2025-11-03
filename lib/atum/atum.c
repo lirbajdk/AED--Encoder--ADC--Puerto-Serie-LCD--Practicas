@@ -14,13 +14,84 @@
 /*********************************************************************************************************
  ****------MENÚ_ADQUISIDOR-----
 *********************************************************************************************************/
-    int8_t temperature(int8_t requested)
+    // int8_t temperature(int8_t requested){}   
+    /*void seteo_temp()
+    {
+        static botot_t botot = BOTOT_SET;
+        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+        static uint16_t est_ant_bot = 0;
+        // static uint16_t est_ant_bot1 = 0;
+        uint16_t pote = (uint32_t)get_AD(4) * 500 / 1024;
+
+                        if (n_button != APRETADO)
+                        {
+    
+                                //if (corriendo != STOP_AFTER_T_RUN)
+                                //{  
+                                    if (n_button != APRETADO && BOTON_1) botot = BOTOT_1;
+                                    if (n_button != APRETADO && BOTON_2) botot = BOTOT_2;
+                                //}
+
+                            if (n_button != APRETADO && BOTON_3) botot = BOTOT_3; //boto = BOTO_3;
+                            if (n_button != APRETADO && BOTON_4) botot = BOTOT_4;
+
+                        }est_ant_bot = n_button;
+
+
+        switch (botot) // sistema para los botones
+        {
+        case BOTOT_SET: // Etapa de seteo para preguntar cual boto se debe accionar
+        {
+            //multiplex_secuen(122223, SEC_3, pote);
+
+        }
+        break;
+
+        case BOTOT_1: //-BOTÓN 1-/-BOTÓN 1-//-BOTÓN 1-//-BOTÓN 1
+        {
+            // *-----------------------------------------------* /
+
+            // *-----------------------------------------------* /
+            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso* /
+            if ((n_button != 0 && BOTON_2)) botot = BOTOT_SET;
+            est_ant_bot = n_button;
+        }
+        break;
+
+        case BOTOT_2: //-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2
+        {
+            // *-----------------------------------------------* /
+
+            // *-----------------------------------------------* /
+            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
+            if (n_button != 0 && BOTON_2) botot = BOTOT_SET;
+            est_ant_bot = n_button;
+        }
+        break;
+
+        case BOTOT_3: //-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3
+        {
+            if (n_button != 0 && BOTON_3) botot = BOTOT_SET;
+            est_ant_bot = n_button;
+        }
+        break;
+
+        case BOTOT_4: //-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4
+        {
+
+            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
+            if (n_button != 0 && BOTON_4) botot = BOTOT_SET;
+        }
+        break;
+        }
+
+    }*/
+
+    void adquisidor_temp()
     {
 
-    }   
+        static sensor_rtd_t pt100 = T_DESEADA;
 
-    void adquisidor()
-    {
         static int8_t set_temp = 0;
             // static uint8_t corriendo = 0;
             static uint32_t tiempo = 0;
@@ -28,7 +99,7 @@
             // static boolean flg_parpadeo = 0;
 
             //------//------BOTONES------//------//
-            uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+            // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
             //------//-------------------//------//
             //------//------SENSOR_RTD------//------//
             uint16_t sensor_pt100 = (uint32_t)get_AD(1) * 5000 / 1023; // mV
@@ -53,16 +124,29 @@
                     LCD_Msg2LCD( "###CORRIENDO### " );
                         ///////------PARPADEO------}
                 }*/
-               
-            switch (sensor_pt100)
+            
+                if (sensor_pt100 > UPPER_LEVEL) pt100 = UPPER_LEVEL_ACTIVATION;
+                // elseif (sensor_pt100 = T_DESEADA)   pt100 = T_DESEADA_ACTIVATION;
+                if (sensor_pt100 < LOWER_LEVEL) pt100 = LOWER_LEVEL_ACTIVATION;
+                // elseif (sensor_pt100 = T_DESEADA)   pt100 = T_DESEADA_ACTIVATION;
+            
+            
+            switch (pt100)
             {
-            case UPPER_LEVEL:
+            case UPPER_LEVEL_ACTIVATION:
+    
                 /* code */
                 break;
-            
-            default:
+            case T_DESEADA_ACTIVATION:
+                /* code */
+                
+                break;
+            case LOWER_LEVEL_ACTIVATION:
+                /* code */
+
                 break;
             }
+
             if (sensor_pt100 >= UPPER_LEVEL)
             {
                 
@@ -93,84 +177,10 @@
 
 
 
-/*tiempo copia del tiempo que crea el desconteo*/
-/*
-uint16_t descontador_auto_c(uint16_t numero_g)
-{ 
-    static uint32_t time_stamp = 0;
-
-    if (get_time() > time_stamp)
-    {
-        time_stamp = get_time() + SPEED_DES;
-        numero_g--;
-    }
-    return numero_g;
-}
-*/
-
-/*tiempo copia del tiempo para el botón que sube*/
-/*
-
-uint16_t subidor_c(uint16_t numero_g)
-{ 
-    static uint32_t time_stamp = 0;
-
-    // veinte_mas(numero_g);
-    if (get_time() > time_stamp)
-    {
-        time_stamp = get_time() + SPEED_UP;
-        numero_g++;
-    }
-    return numero_g;
-}
-
-*/
-
-/*tiempo copia del tiempo para el botón que baja*/
-/*
-uint16_t bajador_c(uint16_t numero_g)
-{ 
-    static uint32_t time_stamp = 0;
-
-    // veinte_men(numero_g);
-    if (get_time() > time_stamp)
-    {
-        time_stamp = get_time() + SPEED_DOWN;
-        numero_g--;
-    }    
-    return numero_g;
-}
-*/
-
-/////////////////////////
-/*Es para pasar de 1:00 a 0:59 y no 0:99*/
-/*
-uint16_t veinte_men_c(uint16_t numero_g)
-{
-    if ((numero_g / 10) % 10 >= 6)
-    {
-        numero_g -= 100;
-        numero_g += 60;
-    }
-    return numero_g;
-}
-*/
-
-/*Es para pasar de 0:59 a 1:00 y no 0:60*/
-/*
-uint16_t veinte_mas_c(uint16_t numero_g)
-{
-    if ((numero_g / 10) % 10 >= 6)
-    {
-        numero_g += 100;
-        numero_g -= 60;
-    }
-    return numero_g;
-}*/
-
-
-
-mood_atum()
+void mood_atum()
 {
     adquisidor_temp();
+
+        select_ADC_ch(0);
+
 }
