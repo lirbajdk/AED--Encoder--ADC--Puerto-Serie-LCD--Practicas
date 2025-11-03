@@ -35,35 +35,35 @@ extern "C" {
         /***************************************
          *** PINES
         ***************************************/
-            #define     LCD_RS_BUS_DIR      PB4
-            #define     LCD_RS_PORT     PORTB
-            #define     LCD_RS_DDR      DDRB
+            #define     LCD_RS_BUS_DIR      PD7
+            #define     LCD_RS_PORT     PORTD
+            #define     LCD_RS_DDR      DDRD
 
             // #define     LCD_RW_BUS_DIR       PB3
             // #define     LCD_RW_PORT      PORTB
             // #define     LCD_RW_DDR       DDRB
 
-            #define     LCD_E_BUS_DIR       PB3
+            #define     LCD_E_BUS_DIR       PB0
             #define     LCD_E_PORT      PORTB
             #define     LCD_E_DDR       DDRB
 
-            #define     LCD_D4_BUS_DIR      PD5
-            #define     LCD_D4_PORT     PORTD
-            #define     LCD_D4_DDR      DDRD
+            #define     LCD_D4_BUS_DIR      PB1
+            #define     LCD_D4_PORT     PORTB
+            #define     LCD_D4_DDR      DDRB
 
-            #define     LCD_D5_BUS_DIR      PD4
-            #define     LCD_D5_PORT     PORTD
-            #define     LCD_D5_DDR      DDRD
+            #define     LCD_D5_BUS_DIR      PB2
+            #define     LCD_D5_PORT     PORTB
+            #define     LCD_D5_DDR      DDRB
 
-            #define     LCD_D6_BUS_DIR      PD3
-            #define     LCD_D6_PORT     PORTD
-            #define     LCD_D6_DDR      DDRD
+            #define     LCD_D6_BUS_DIR      PB3
+            #define     LCD_D6_PORT     PORTB
+            #define     LCD_D6_DDR      DDRB
 
-            #define     LCD_D7_BUS_DIR      PD2
-            #define     LCD_D7_PORT     PORTD
-            #define     LCD_D7_DDR      DDRD
+            #define     LCD_D7_BUS_DIR      PB4
+            #define     LCD_D7_PORT     PORTB
+            #define     LCD_D7_DDR      DDRB
 
-            // #define     LCD_DISPLAY         PORTD	//!< define el puerto dnde esta conectado el bus
+            // #define     LCD_DISPLAY         PORTB	//!< define el puerto dnde esta conectado el bus
         /***************************************
          *** ALTO Y BAJO
         ***************************************/

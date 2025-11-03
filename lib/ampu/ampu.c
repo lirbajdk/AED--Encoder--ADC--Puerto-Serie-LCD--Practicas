@@ -14,31 +14,38 @@
 
 
 
-void config_timer0()
-{
-    TCCR0A = 0b00000010; // modo CTC
-    TIMSK0 = 0b00000010; // habilitar interrupción de comparación A
-    OCR0A = 249;         //
-    TCCR0B = 0b00000011; // prescaler 64
-}
+
 /*********************************************************************************************************
  ****------CONFIGURACIONES-----
 *********************************************************************************************************/
-    void config_IO() // display 7 seg
-    {
-        DDRD |= 0b11110000; // Configurar LEDs como salida //este y el de abajo son de los displays
-        DDRB |= 0b00001111; // Configurar LEDs como salida //este y el de arriba son de los displays
-        // set_bit(DDRB, PB1); // individual para el puntico    // este tmb es del display pero es el pin del puntito
+    /*****************************************************
+     ****------TIMER_0-----
+    *****************************************************/
+        void config_timer0()
+        {
+            TCCR0A = 0b00000010; // modo CTC
+            TIMSK0 = 0b00000010; // habilitar interrupción de comparación A
+            OCR0A = 249;         //
+            TCCR0B = 0b00000011; // prescaler 64
+        }
+    /*****************************************************
+     ****------PUERTOS-----
+    *****************************************************/
+        void config_IO() // display 7 seg
+        {
+            DDRD |= 0b11110000; // Configurar LEDs como salida //este y el de abajo son de los displays
+            DDRB |= 0b00001111; // Configurar LEDs como salida //este y el de arriba son de los displays
+            // set_bit(DDRB, PB1); // individual para el puntico    // este tmb es del display pero es el pin del puntito
 
-        DDRD |= 0b00001100; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
-        DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
-    }
-    
-    void config_IO_lcd() // lcd xd
-    {
-        // DDRD &= ~0b00111100;
-        // PORTD |= 0b00111100;
-    }
+            DDRD |= 0b00001100; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
+            DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
+        }
+
+        void config_IO_lcd() // lcd xd
+        {
+            // DDRD &= ~0b00111100;
+            // PORTD |= 0b00111100;
+        }
 
 /*********************************************************************************************************
  ****------SECUENCIA_PRINCIPAL_ENCODER-----
@@ -525,7 +532,7 @@ void config_timer0()
 
             #endif
         }
-        
+
     /*****************************************************
      *** MUESTREO EN LCD
     *****************************************************/
@@ -581,6 +588,8 @@ void config_timer0()
             #if PUNTO_ESTADO == DMM
                 void sampling_V_gra(uint32_t tiempo, uint8_t corriendo)
                 {
+                if (get_time() >= tiempo && corriendo != FIN)//&& (numero_g == 0 && corriendo == 1))
+                    {
                     //-------LECTURA TESTER DIGITAL-------
                         uint16_t poto_sf = (uint32_t)get_AD(1) * 5005 / 1023; // mV
                         uint16_t pote = media_movil(poto_sf);
@@ -620,6 +629,8 @@ void config_timer0()
                     //-------BARRA PORCENTUAL-------
                         uint16_t percent = (uint32_t)(get_AD(1) * 50) / 1023;  // 0 a 100
                         percent_bar(percent);
+                        tiempo = get_time() + MUXomg;   
+                    }
                 }
                     #endif
 
@@ -647,8 +658,6 @@ void config_timer0()
                     switch (Balance) {
                         case 0: 
                         LCD_Msg2LCD("                "); //     caso 0: manda un espacio que sirve para borrar el arrastre
-
-
                             break;
                         case 1: 
                         // LCD_Msg2LCD(". ");//     caso 1: escribe el caracter de una barra
