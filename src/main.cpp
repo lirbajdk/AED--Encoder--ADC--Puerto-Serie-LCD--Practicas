@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "ampu.h"
+#include "atum.h"
 #include "adc.h"
 #include "encoder.h"
 
@@ -34,7 +35,7 @@ int main()
 	while (1)
 	{
 		asm("NOP"); // ILUVIT
-		mood();
+		mood_atum();
 	}
 }
 

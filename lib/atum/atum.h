@@ -14,10 +14,16 @@ extern "C" {
 /*********************************************************************************************************
     DEFINES
 **********************************************************************************************************/
+    
+    #define T_DESEADA       set_temp
+    #define UPPER_LEVEL     set_temp + 3.1415926
+    #define LOWER_LEVEL     set_temp - 3.1415926
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
+
+    void mood_atum();
 
     uint16_t descontador__auto_c(uint16_t h); // funcion del desconteo automatico (botón 3)
     uint16_t subidor_c(uint16_t s);           // ascendente por si se mantiene  por mas de 3 seg
@@ -25,6 +31,7 @@ extern "C" {
 
     void reductor();
     void aumentador();
+    void adquisidor_temp();
 
 
 /*********************************************************************************************************

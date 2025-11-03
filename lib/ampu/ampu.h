@@ -179,7 +179,8 @@ extern "C" {
             MODE_DISPA_7SEG,
             MODE_ADC,
             MODE_ENCODER,
-            MODE_DISPA_LCD
+            MODE_DISPA_LCD,
+            MODE_ADQUISIDOR
         } odom_t;
     //--------ODOM--------//
     ////////////////////////

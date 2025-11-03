@@ -1,19 +1,18 @@
-#include "ampu.h"
-#include "dispa.h"
-#include "timer.h"
-#include "adc.h"
-#include "encoder.h"
-#include "driver_lcd.h"
-#include "manjo_lcd.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include <util/delay.h>
-#include "atum.h"
-#include "promm.h"
-
-
-
-
+/*********************************************************************************************************
+ ****------INCLUDES-----
+*********************************************************************************************************/
+    #include "ampu.h"
+    #include "dispa.h"
+    #include "timer.h"
+    #include "adc.h"
+    #include "encoder.h"
+    #include "driver_lcd.h"
+    #include "manjo_lcd.h"
+    #include "stdio.h"
+    #include "stdlib.h"
+    #include <util/delay.h>
+    #include "atum.h"
+    #include "promm.h"
 
 /*********************************************************************************************************
  ****------CONFIGURACIONES-----
@@ -130,7 +129,7 @@
 /*********************************************************************************************************
  ****------SECUENCIA_MEMORIA-----
 *********************************************************************************************************/
-/*  
+/*
     void fun_mem(uint8_t cngrcn, uint16_t n_button) // configuración, valor del adc    // multiplex(n_button, DECIMAL);
     {
         // static uint32_t time_p = 0; // para detectar pulsación lsrga
@@ -591,7 +590,7 @@
                 if (get_time() >= tiempo && corriendo != FIN)//&& (numero_g == 0 && corriendo == 1))
                     {
                     //-------LECTURA TESTER DIGITAL-------
-                        uint16_t poto_sf = (uint32_t)get_AD(1) * 5005 / 1023; // mV
+                        uint16_t poto_sf = (uint32_t)get_AD(1) * 5000 / 1023; // mV
                         uint16_t pote = media_movil(poto_sf); // poto_sf; //
                         //-------Separar la parte entera y la decimal-------
                             uint16_t entero = pote / 1000;      // parte entera
@@ -701,6 +700,11 @@
 
         case MODE_DISPA_LCD:
             lcd_control();
+
+            break;
+
+        case MODE_ADQUISIDOR:
+            adquisidor_temp();
 
             break;
         }
