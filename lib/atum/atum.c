@@ -86,93 +86,100 @@
         }
 
     }*/
-
-    void adquisidor_temp()
-    {
-
-        static sensor_rtd_t pt100 = T_DESEADA;
-
-        static int8_t set_temp = 0;
-            // static uint8_t corriendo = 0;
-            static uint32_t tiempo = 0;
-            static int16_t numero_g = 0;
-            // static boolean flg_parpadeo = 0;
-
-            //------//------BOTONES------//------//
-            // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
-            //------//-------------------//------//
-            //------//------SENSOR_RTD------//------//
-            uint16_t sensor_pt100 = (uint32_t)get_AD(1) * 5000 / 1023; // mV
-            //------//---------------------//------//
-            //------//------POTENCIOMETRO------//------//
-            // uint16_t poto_sf = (uint32_t)get_AD(2) * 5000 / 1023; // mV
-            // uint16_t pote = media_movil(poto_sf); // poto_sf; //
-            //------//-------------------------//------//
-
-        if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
+    /*****************************************************
+     ****------MEDIDOR/RANGOS/TEMPERATURA-----
+    *****************************************************/
+        void adquisidor_temp()
         {
-                /*LCD_SetCursor(2,0);
-                _delay_ms(2);
-                if (corriendo != 5 && corriendo != CORRIENDO)
-                LCD_Msg2LCD("----DETENIDO----  ");
-                if(corriendo == CORRIENDO)
+            static sensor_rtd_t pt100_estado = 0;
+
+            static int8_t set_temp = 0;
+                // static uint8_t corriendo = 0;
+                static uint32_t tiempo = 0;
+                static int16_t numero_g = 0;
+                // static boolean flg_parpadeo = 0;
+
+                //------//------BOTONES------//------//
+                // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+                //------//-------------------//------//
+                //------//------SENSOR_RTD------//------//
+                uint16_t sensor_pt100 = (uint32_t)get_AD(1) * 5000 / 1023; // ES LA MEDICIÓN DEL AMBIENTE EN TIEMPO REAL
+                //------//---------------------//------//
+                //------//------POTENCIOMETRO------//------//
+                // uint16_t poto_sf = (uint32_t)get_AD(2) * 5000 / 1023; // mV
+                // uint16_t pote = media_movil(poto_sf); // poto_sf; //
+                //------//-------------------------//------//
+
+            if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
+            {
+                    /*LCD_SetCursor(2,0);
+                    _delay_ms(2);
+                    if (corriendo != 5 && corriendo != CORRIENDO)
+                    LCD_Msg2LCD("----DETENIDO----  ");
+                    if(corriendo == CORRIENDO)
+                    {
+                        ///////------PARPADEO------{
+                        if (flg_parpadeo)
+                        LCD_Msg2LCD( "   CORRIENDO    " );
+                            else
+                        LCD_Msg2LCD( "###CORRIENDO### " );
+                            ///////------PARPADEO------}
+                    }*/
+                
+                    if (sensor_pt100 > UPPER_LEVEL) pt100_estado = UPPER_LEVEL_ACTIVATION;      // si supera el limite
+                                        else        pt100_estado = T_DESEADA_ACTIVATION;        // sino sigue dentro del rango (no hacer nada)
+                    if (sensor_pt100 < LOWER_LEVEL) pt100_estado = LOWER_LEVEL_ACTIVATION;      // si baja del limite
+                                        else        pt100_estado = T_DESEADA_ACTIVATION;        // sino sigue dentro del rango (no hacer nada)
+                
+                switch (pt100_estado)
                 {
-                    ///////------PARPADEO------{
-                    if (flg_parpadeo)
-                    LCD_Msg2LCD( "   CORRIENDO    " );
-                        else
-                    LCD_Msg2LCD( "###CORRIENDO### " );
-                        ///////------PARPADEO------}
-                }*/
-            
-                if (sensor_pt100 > UPPER_LEVEL) pt100 = UPPER_LEVEL_ACTIVATION;
-                // elseif (sensor_pt100 = T_DESEADA)   pt100 = T_DESEADA_ACTIVATION;
-                if (sensor_pt100 < LOWER_LEVEL) pt100 = LOWER_LEVEL_ACTIVATION;
-                // elseif (sensor_pt100 = T_DESEADA)   pt100 = T_DESEADA_ACTIVATION;
-            
-            
-            switch (pt100)
-            {
-            case UPPER_LEVEL_ACTIVATION:
-    
-                /* code */
-                break;
-            case T_DESEADA_ACTIVATION:
-                /* code */
+                    case UPPER_LEVEL_ACTIVATION:
+                    {
+                        /*APAGAR TODO*/
+
+                    }  break;
+
+                    case T_DESEADA_ACTIVATION:
+                    {
+                        /*APAGAR CALOVENTOR*/
+                        /*DEJAR ENCENDIDO VENTILADOR*/
+
+                    }  break;
+
+                    case LOWER_LEVEL_ACTIVATION:
+                    {
+
+
+                    }  break;
+
+                }
+
+                if (sensor_pt100 >= UPPER_LEVEL)
+                {
+                    
                 
-                break;
-            case LOWER_LEVEL_ACTIVATION:
-                /* code */
-
-                break;
-            }
-
-            if (sensor_pt100 >= UPPER_LEVEL)
-            {
+                }
+                if (sensor_pt100 <= LOWER_LEVEL)
+                {
+                    /* code */
+                }
                 
-            
-            }
-            if (sensor_pt100 <= LOWER_LEVEL)
-            {
-                /* code */
-            }
-            
 
-            
-            char str_cnt[20];
-            memset(str_cnt,0,sizeof(str_cnt));
-            sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
-            LCD_SetCursor(1,0);
-            _delay_ms(2);
-            LCD_Msg2LCD( &str_cnt[0] );
-            
-            tiempo = get_time() + MUXomg;   
+                
+                char str_cnt[20];
+                memset(str_cnt,0,sizeof(str_cnt));
+                sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
+                LCD_SetCursor(1,0);
+                _delay_ms(2);
+                LCD_Msg2LCD( &str_cnt[0] );
+                
+                tiempo = get_time() + MUXomg;   
+            }
+
+
+
+
         }
-
-
-
-
-    }
 
 
 
