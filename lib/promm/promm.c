@@ -3,22 +3,17 @@
 #include "promm.h"
 
 
-uint16_t bufferADC[N_];
-uint8_t indice = 0;
-uint32_t suma = 0;
+uint16_t media_movil(uint16_t adc_medida) {
+    static uint16_t copia_medida;
+    static float filtrado = 0;
 
-uint16_t media_movil(uint16_t nuevo_valor) {
-    // Restar el valor viejo y sumar el nuevo
-    suma -= bufferADC[indice];
-    bufferADC[indice] = nuevo_valor;
-    suma += nuevo_valor;
+    filtrado = filtrado + ALPHA * ((float)adc_medida - filtrado);
 
-    // Avanzar el índice circular
-    indice++;
-    if (indice >= N_) indice = 0;
-
-    // Devolver el promedio
-    return (suma / N_);
+    if (adc_medida < copia_medida + 100 && adc_medida > copia_medida - 100)
+    {
+        return copia_medida;
+    }else{
+        return (uint16_t)filtrado;
+        copia_medida = adc_medida;
+    }
 }
-
-
