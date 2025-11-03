@@ -64,7 +64,7 @@ extern "C" {
         #define DMM 0
         #define CONTADOR_SEGUNDOS 1
 
-        #define PUNTO_ESTADO DMM
+        #define PUNTO_ESTADO CONTADOR_SEGUNDOS
             // si cambio al modo de DMM debo igualar BARRA a BARRA ACTIVADA
     //-----PUNTO-----//
         #define BARRA_DESACTIVADA 0
@@ -117,7 +117,7 @@ extern "C" {
             #define SPEED_DOWN 50 
 
         /*---velocidad del descuento---*/
-            #define SPEED_DES 50  
+            #define SPEED_DES 500 
         
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
