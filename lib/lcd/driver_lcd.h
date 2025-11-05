@@ -18,6 +18,8 @@ extern "C" {
     void LCD_InitPins(void);
     void LCD_Init (uint8_t lines, uint8_t cursor, uint8_t dot_format);
     void LCD_InitCGRAM (void);
+    void LCD_LoadCGRAMBank(uint8_t a);
+
     
     uint8_t LCD_ReadBusy (void);	
     // void LCD_ReadBusy (void);	

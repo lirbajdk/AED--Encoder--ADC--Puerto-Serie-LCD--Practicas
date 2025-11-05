@@ -12,12 +12,33 @@ extern "C" {
     #include "ampu.h"
 
 /*********************************************************************************************************
-    DEFINES
+ *** DEFINES
 **********************************************************************************************************/
     // #define T_DESEADA       30
     #define UPPER_LEVEL     set_temp + 3.1415926
     #define LOWER_LEVEL     set_temp - 3.1415926
     #define casa 10
+    
+    /*****************************************************
+        p/los diferentes estados de la bandera del tiempo
+    *****************************************************/
+        #define BLOQUEADO 0 
+        #define PREPARARSE 1
+        #define DESBLOQUEADO 2
+        #define FUNCIONANDO 3
+
+    /*****************************************************
+        TIEMPOS DE ESPERA
+    *****************************************************/
+        #define LECTURA_P_SETEO // lectura para el seteo xd
+
+    /*****************************************************
+        FLAGS DE ESPERA
+    *****************************************************/
+        #define SI 1 
+        #define NO 0 
+
+
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -45,14 +66,35 @@ extern "C" {
         BOTOT_3,
         BOTOT_4,
         BOTOT_SET
-    }botot_t;
+    }bototemp_t;
+
+    typedef enum
+    {
+        ESPERA_ORDEN,
+        SETEO_T_DESEADA,
+        SETEO_HISTERESYS,
+        SETEO_ALARMAS,
+        MIDIENDO,
+        SERIE_RS232
+    } modos_set_t;
 
     typedef enum
     {
         T_DESEADA_ACTIVATION, 
         UPPER_LEVEL_ACTIVATION,  
         LOWER_LEVEL_ACTIVATION                  
-    } sensor_rtd_t;
+    } sensor_rtd_t;    
+    
+    typedef enum
+    {
+        CHAR_DMM, 
+        CHAR_SETEO_TEMP,  
+        CHAR_BOTON_1,
+        CHAR_BOTON_2,
+        CHAR_BOTON_3,
+        CHAR_BOTON_4
+
+    } person_char_t;
 
 
 

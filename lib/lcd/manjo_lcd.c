@@ -86,7 +86,7 @@
 /*********************************************************************************************************
 	Desplaza todo el contenido del display 'cant' posiciones a la izquierda
 *********************************************************************************************************/
-	void LCD_Desp2Izq (uint8_t cant)
+	/*void LCD_Desp2Izq (uint8_t cant)
 	{
 		while(cant!=0)
 		{
@@ -96,6 +96,16 @@
 				cant --;
 			}
 		}
+	}*/
+	void LCD_Desp2Izq (uint8_t cant)
+	{
+		while(cant)
+		{
+    		LCD_WriteCMD (LCD_CURSORSHIFT | LCD_DISPLAYMOVE | LCD_MOVELEFT);
+			LCD_ReadBusy();
+			cant --;
+		}
+
 	}
 
 /*********************************************************************************************************
