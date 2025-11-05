@@ -15,10 +15,13 @@
  ****------MENÚ_ADQUISIDOR-----
 *********************************************************************************************************/
     // int8_t temperature(int8_t requested){}   
+    static modos_set_t modo_seteo = ESPERA_ORDEN;
+
+   
     void seteo_temp()
     {
 
-        static int16_t numero_g = 0;
+        static int16_t cnfg_val_temp = 0;
 
         static uint32_t time = 0; 
         static uint8_t flag_time = 0;  
@@ -33,7 +36,7 @@
         static uint8_t leer_seteos = 0;
         
         static bototemp_t botot = BOTOT_SET;
-        static modos_set_t modo_seteo = ESPERA_ORDEN;
+
         uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         static uint16_t est_ant_bot = 0;
         // static uint16_t est_ant_bot1 = 0;
@@ -53,12 +56,27 @@
                 if (n_button != APRETADO && BOTON_4) modo_seteo = MIDIENDO;
             
             }est_ant_bot = n_button;
+
+                LCD_SetCursor(1, 1);
+                _delay_us(30);
+                LCD_Msg2LCD("P/set, pulse 1 ");
         } 
         break;
 
         case SETEO_T_DESEADA:
         {
-            desired_temperature(numero_g);
+            desired_temperature(cnfg_val_temp);
+            
+            char str_cnt[20];
+            memset(str_cnt,0,sizeof(str_cnt));
+            sprintf(&str_cnt[0], "Set temp: %d°  ", cnfg_val_temp );
+            LCD_SetCursor(1,0);
+            _delay_ms(1);
+            LCD_Msg2LCD( &str_cnt[0] );
+
+            // acá poner lo de que el primer botón sube el 2do baja y eso (caracteres personalizados banco nro 2)
+
+
         } 
         break;
         
@@ -81,8 +99,6 @@
         } 
         break;
         }
-
-
 
 
 
@@ -215,9 +231,11 @@
         case BOTOT_1: //-BOTÓN 1-/-BOTÓN 1-//-BOTÓN 1-//-BOTÓN 1
         {
             // *-----------------------------------------------* /
-
+                numero_set ++;
+                if (numero_set >= 850)
+                    numero_set = 850;
+                
             // *-----------------------------------------------* /
-            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN    !permiso* /
             // if ((n_button != 0 && BOTON_2)) 
             botot = BOTOT_SET;
             // est_ant_bot = n_button;
@@ -227,11 +245,14 @@
         case BOTOT_2: //-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2
         {
             // *-----------------------------------------------* /
+                numero_set --;
+                if (numero_set <= -200)
+                    numero_set = -200;
 
             // *-----------------------------------------------* /
-            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
-            if (n_button != 0 && BOTON_2) botot = BOTOT_SET;
-            est_ant_bot = n_button;
+            // if ((n_button != 0 && BOTON_2)) 
+            botot = BOTOT_SET;
+            // est_ant_bot = n_button;
         }
         break;
 
