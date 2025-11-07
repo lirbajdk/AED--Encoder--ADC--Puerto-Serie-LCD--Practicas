@@ -7,7 +7,7 @@ extern "C" {
 
 #include <Arduino.h>
 
-uint16_t get_AD(uint8_t channel);
+// uint16_t get_AD(uint8_t channel);
 // Definición de pines del encoder
 #define ENCODER_A PD4   // (PCINT20)
 #define ENCODER_B PD5   // (PCINT21)

@@ -24,9 +24,9 @@ extern "C" {
 //-----DEBOUNCING-----//
 ////////////////////////
 //--------------BOTS--------------//
-#define BOT_ENCO ((PINC >> PC3) & 0x01)
-#define BOT2 ((PINC >> PC5) & 0x01)
-#define BOT3 ((PINC >> PC4) & 0x01)
+#define BOT_ENCO ((PIND >> PC6) & 0x01)
+// #define BOT2 ((PINC >> PC5) & 0x01)
+// #define BOT3 ((PINC >> PC4) & 0x01)
 // #define BOT4 ((PINC >> PC2) & 0x01)
 //--------------BOTS--------------//
 

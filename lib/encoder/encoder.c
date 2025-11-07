@@ -99,210 +99,310 @@ void pcint_init(void)
     sei();
 }
 ////////////////////////////////////////////////////////
-static uint16_t numero_g = 0;
+volatile uint16_t numero_g = 0;
 ////////////////////////////////////////////////////////
-// SISTEMA TEMPORIZADOR----------INICIO-----------------
-void temporizador()
+////////////////////////////////////////////////////////
+// Es para pasar de 1:00 a 0:59 y no 0:99
+void veinte_men()
 {
-    /*--------------------------------------*/
-    // Leer valor actual de forma segura (deshabilitando interrupciones)
+    if ((numero_g / 10) % 10 >= 6)
+    {
+        numero_g -= 100;
+        numero_g += 60;
+    }
+}
+// Es para pasar de 0:59 a 1:00 y no 0:60
+void veinte_mas()
+{
+    if ((numero_g / 10) % 10 >= 6)
+    {
+        numero_g += 100;
+        numero_g -= 60;
+    }
+}
+////////////////////////////////////////////////////////
+
+void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
+{
+    if (snt_g > 0) // giro horario
+    {
+        if (numero_g < 5959) // limite max
+        {
+            numero_g++;
+            veinte_mas(); // (0:59 -> 1:00 no 0:60)
+        }
+    }
+    else if (snt_g < 0) // giro antihorario
+    {
+        if (numero_g > 0) // limite min
+        {
+            numero_g--;
+            veinte_men(); // (1:00 -> 0:59 no 0:99)
+        }
+    }
+}
+
+
+void mostrar_numero_LCD(void)
+{
+    char str[17];
+    memset(str, 0, sizeof(str));
+    sprintf(str, "VALOR: %4d    ", numero_g);
+    LCD_SetCursor(1, 0);
+    _delay_ms(2);
+    LCD_Msg2LCD(str);
+}
+
+// Función principal de manejo del encoder
+void encoder_actualizar(void)
+{
     cli();
     uint8_t current_count = encoder_count;
     sei();
-    /*-----------------------------------------*/
-    // ---- lectura del eje (0 = apretado, !=0 = suelto) ----
-    uint8_t est_bot_enc = !estado_botn();
-    static uint16_t numero_guardado = 0;
-    // uint8_t press = APRETADO; // si está presionado
+                static uint32_t tiempo = 0;
 
-    // estado del temporizador:: 0 =SET/STOP; 1 = RUN; 2= PAUSE
-    // static uint8_t estado_temp = 0;
-    static timer_state_t estado_temp = TIME_SET;
-
-    // flanco y antirrebote
-    static uint8_t est_ant_bot_enc = 0;
-    static uint32_t time_p = 0;
-    /*-----------------------------------------*/
-    /*----DETENCCIÓN FLANCO DEL EJE ENCODER----*/
-    if (est_bot_enc && !est_ant_bot_enc)
+    if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
     {
-        if (get_time() >= time_p)
-        {
-            if (estado_temp == TIME_SET)
-            {
-                numero_guardado = numero_g;
-                estado_temp = TIME_RUN; // empezar
-            }
-            else if (estado_temp == TIME_RUN)
-                estado_temp = TIME_PAUSE; // pausar
-            else if (estado_temp == TIME_PAUSE)
-                estado_temp = TIME_RUN; // reanudar
-
-            time_p = get_time() + DEBNCING;
-        }
-    }
-    est_ant_bot_enc = est_bot_enc;
-    /*----------_FIN DETECCIÓN BOTÓN_----------*/
-    /*-----------------------------------------*/
-    /*-----------------------------------------*/
-    static uint32_t end_stamp = 0; // tiempo guardado cuando llega a 0
-
-    switch (estado_temp)
-    {
-    case TIME_SET: // setep con encoder
         switch (current_count)
         {
-        case 0:
-            // la funcion de 1 y abajo la de -1
-            encoder_count = 2;
-            break;
-        case 1:
-
-            encoder_count = 2;
-            break;
-        case 2:
-            multiplex(numero_g, DECIMAL_P);
-            break;
-        }
-        end_stamp = 0;
-        break;
-    /*-----------------------------------------*/
-    /*-----------------------------------------*/
-    case TIME_RUN:
-    {
-        if (numero_g == 0)
-        {
-            if (end_stamp == 0)
-                end_stamp = get_time() + TIEMPO_FINAL;
-
-            multiplex(8888, DECIMAL_P);
-
-            if (get_time() >= end_stamp)
+            case 0: // Giro antihorario
+            {   
+                sistema_reloj(-1);
+                encoder_count = 2;
+                // mostrar_numero_LCD();
+            }   break;
+    
+            case 1: // Giro horario
+            {    
+                sistema_reloj(1);
+    
+                encoder_count = 2;
+                // mostrar_numero_LCD();
+            }   break;
+            case 2:
             {
-                estado_temp = TIME_SET;
-                end_stamp = 0;
-                numero_g = numero_guardado;
-            }
-        }
-        else
-        {
-            end_stamp = 0; // reseteo para la próxima
-            descontador_auto();
-            veinte_men();
-            multiplex(numero_g, DECIMAL_P);
-        }
-    }
-    break;
-    /*-----------------------------------------*/
-    /*-----------------------------------------*/
-    case TIME_PAUSE:
-        multiplex(numero_g, DECIMAL_P);
-        break;
-    }
-}
-// SISTEMA TEMPORIZADOR-----------FIN-------------------
-////////////////////////////////////////////////////////
-/*--------------------------------------*/
-/*--------------------------------------*/
-/*--------------------------------------*/
-////////////////////////////////////////////////////////
-// SISTEMA COMÚN BOTONES---------INICIO-----------------
-void encoder(uint8_t m)
-{
-    // para indicar el valor del remapeo puede ser 9 o 99
-    uint8_t slc = 0;
-    uint8_t vec_fil = 0;
-    switch (m)
-    {
-        /************************ */
-    case CONFIG_9:
-        slc = 9;
-        vec_fil = 0;
-        break;
-        /************************ */
-    case CONFIG_99:
-        slc = 99;
-        vec_fil = 1;
-        break;
-        /************************ */
-    case CONFIG_CUENTA:
-
-        break;
-    }
-    /*--------------------------------------*/
-    /*--------------------------------------*/
-    static uint8_t cnt = 0;
-    uint8_t remapeo = (uint16_t)(cnt * slc) / 255; // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0
-    /*--------------------------------------*/
-    // Leer valor actual de forma segura (deshabilitando interrupciones)
-    cli();
-    uint8_t current_count = encoder_count;
-    sei();
-               char str_cnt[20];
-
-    /*-----------------------------------------*/
-    /*-----------------------------------------*/
-    /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
-    switch (current_count) // mostrar en display valor varaido por el encoder
-    {
-    /***********************************/
-    case 0: // AUMENTO DE VALORES
-    {
-        cnt++;
-        remapeo == slc ? remapeo = slc : remapeo; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
-        encoder_count = 2;
-    }
-    break;
-    /***********************************/
-    case 1: // DESAUMENTO DE VALORES
-    {
-        cnt--;
-        remapeo == 1 ? remapeo = 1 : remapeo; // limites para que no se zarpe del 0 a 99 o del 99 al 0, es goti
-        encoder_count = 2;
-    }
-    break;
-    /***********************************/
-    case 2: // PARA MOSTRAR EN DISPLAYS
-        // multiplex(remapeo, DECIMAL);
-                
-                memset(str_cnt,0,sizeof(str_cnt));
-                sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
-                LCD_SetCursor(1,0);
+                char str[17];
+                memset(str, 0, sizeof(str));
+                sprintf(str, "VALOR: %4d    ", numero_g);
+                LCD_SetCursor(1, 0);
                 _delay_ms(2);
-                LCD_Msg2LCD( &str_cnt[0] );
-
-        break;
-        /***********************************/
-    }
-    /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
-    /*-----------------------------------------*/
-    /*------------_GUARDA DE MEMORIA_------------*/
-    uint8_t enco_bot = !estado_botn(); // 1 = presionado, 0 = suelto
-    static uint8_t ea_enco_bot = 0;
-    static uint32_t t_ant = 0;
-
-    if (enco_bot && !ea_enco_bot) // flanco ascendente
-    {
-        if (get_time() >= t_ant) // 50 ms de debounce
-        {
-            set_memoria(vec_fil, remapeo); // acción al clic
-            t_ant = get_time() + DEBNCING;
+                LCD_Msg2LCD( &str[0] );
+            }   break;
         }
+        tiempo = get_time() + MUXomg;   
     }
-    ea_enco_bot = enco_bot;
-    /*------------_GUARDA DE MEMORIA_------------*/
-    /*-----------------------------------------*/
 }
+
+
+
+
+
+
+
+
+
+// // SISTEMA TEMPORIZADOR----------INICIO-----------------
+// void temporizador()
+// {
+//     /*--------------------------------------*/
+//     // Leer valor actual de forma segura (deshabilitando interrupciones)
+//     cli();
+//     uint8_t current_count = encoder_count;
+//     sei();
+//     /*-----------------------------------------*/
+//     // ---- lectura del eje (0 = apretado, !=0 = suelto) ----
+//     uint8_t est_bot_enc = !estado_botn();
+//     static uint16_t numero_guardado = 0;
+//     // uint8_t press = APRETADO; // si está presionado
+
+//     // estado del temporizador:: 0 =SET/STOP; 1 = RUN; 2= PAUSE
+//     // static uint8_t estado_temp = 0;
+//     static timer_state_t estado_temp = TIME_SET;
+
+//     // flanco y antirrebote
+//     static uint8_t est_ant_bot_enc = 0;
+//     static uint32_t time_p = 0;
+//     /*-----------------------------------------*/
+//     /*----DETENCCIÓN FLANCO DEL EJE ENCODER----*/
+//     if (est_bot_enc && !est_ant_bot_enc)
+//     {
+//         if (get_time() >= time_p)
+//         {
+//             if (estado_temp == TIME_SET)
+//             {
+//                 numero_guardado = numero_g;
+//                 estado_temp = TIME_RUN; // empezar
+//             }
+//             else if (estado_temp == TIME_RUN)
+//                 estado_temp = TIME_PAUSE; // pausar
+//             else if (estado_temp == TIME_PAUSE)
+//                 estado_temp = TIME_RUN; // reanudar
+
+//             time_p = get_time() + DEBNCING;
+//         }
+//     }
+//     est_ant_bot_enc = est_bot_enc;
+//     /*----------_FIN DETECCIÓN BOTÓN_----------*/
+//     /*-----------------------------------------*/
+//     /*-----------------------------------------*/
+//     static uint32_t end_stamp = 0; // tiempo guardado cuando llega a 0
+
+//     switch (estado_temp)
+//     {
+//     case TIME_SET: // setep con encoder
+//         switch (current_count)
+//         {
+//         case 0:
+//             // la funcion de 1 y abajo la de -1
+//             encoder_count = 2;
+//             break;
+//         case 1:
+
+//             encoder_count = 2;
+//             break;
+//         case 2:
+//             multiplex(numero_g, DECIMAL_P);
+//             break;
+//         }
+//         end_stamp = 0;
+//         break;
+//     /*-----------------------------------------*/
+//     /*-----------------------------------------*/
+//     case TIME_RUN:
+//     {
+//         if (numero_g == 0)
+//         {
+//             if (end_stamp == 0)
+//                 end_stamp = get_time() + TIEMPO_FINAL;
+
+//             multiplex(8888, DECIMAL_P);
+
+//             if (get_time() >= end_stamp)
+//             {
+//                 estado_temp = TIME_SET;
+//                 end_stamp = 0;
+//                 numero_g = numero_guardado;
+//             }
+//         }
+//         else
+//         {
+//             end_stamp = 0; // reseteo para la próxima
+//             descontador_auto();
+//             veinte_men();
+//             multiplex(numero_g, DECIMAL_P);
+//         }
+//     }
+//     break;
+//     /*-----------------------------------------*/
+//     /*-----------------------------------------*/
+//     case TIME_PAUSE:
+//         multiplex(numero_g, DECIMAL_P);
+//         break;
+//     }
+// }
+// // SISTEMA TEMPORIZADOR-----------FIN-------------------
+// ////////////////////////////////////////////////////////
+// /*--------------------------------------*/
+// /*--------------------------------------*/
+// /*--------------------------------------*/
+// ////////////////////////////////////////////////////////
+// // SISTEMA COMÚN BOTONES---------INICIO-----------------
+// void encoder(uint8_t m)
+//{
+//     // para indicar el valor del remapeo puede ser 9 o 99
+//     uint8_t slc = 0;
+//     uint8_t vec_fil = 0;
+//     switch (m)
+//     {
+//         /************************ */
+//     case CONFIG_9:
+//         slc = 9;
+//         vec_fil = 0;
+//         break;
+//         /************************ */
+//     case CONFIG_99:
+//         slc = 99;
+//         vec_fil = 1;
+//         break;
+//         /************************ */
+//     case CONFIG_CUENTA:
+// 
+//         break;
+//     }
+//     /*--------------------------------------*/
+//     /*--------------------------------------*/
+//     static uint8_t cnt = 0;
+//     uint8_t remapeo = (uint16_t)(cnt * slc) / 255; // si remapeo = (cnt * 15) / 255, es para mostrar en binario, si es de 0
+//     /*--------------------------------------*/
+//     // Leer valor actual de forma segura (deshabilitando interrupciones)
+//     cli();
+//     uint8_t current_count = encoder_count;
+//     sei();
+//                char str_cnt[20];
+// 
+//     /*-----------------------------------------*/
+//     /*-----------------------------------------*/
+//     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
+//     switch (current_count) // mostrar en display valor varaido por el encoder
+//     {
+//     /***********************************/
+//     case 0: // AUMENTO DE VALORES
+//     {
+//         cnt++;
+//         remapeo == slc ? remapeo = slc : remapeo; // con estas condiciones ternarias puedo hacer que cambia para qeu vaya literalmetne solo de 0 a 9 y de 9 a 0, o que vaya de 0 a 9 y vuelva a 0 o al reves
+//         encoder_count = 2;
+//     }
+//     break;
+//     /***********************************/
+//     case 1: // DESAUMENTO DE VALORES
+//     {
+//         cnt--;
+//         remapeo == 1 ? remapeo = 1 : remapeo; // limites para que no se zarpe del 0 a 99 o del 99 al 0, es goti
+//         encoder_count = 2;
+//     }
+//     break;
+//     /***********************************/
+//     case 2: // PARA MOSTRAR EN DISPLAYS
+//         // multiplex(remapeo, DECIMAL);
+//                 
+//                 memset(str_cnt,0,sizeof(str_cnt));
+//                 sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
+//                 LCD_SetCursor(1,0);
+//                 _delay_ms(2);
+//                 LCD_Msg2LCD( &str_cnt[0] );
+// 
+//         break;
+//         /***********************************/
+//     }
+//     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
+//     /*-----------------------------------------*/
+//     /*------------_GUARDA DE MEMORIA_------------*/
+//     uint8_t enco_bot = !estado_botn(); // 1 = presionado, 0 = suelto
+//     static uint8_t ea_enco_bot = 0;
+//     static uint32_t t_ant = 0;
+// 
+//     if (enco_bot && !ea_enco_bot) // flanco ascendente
+//     {
+//         if (get_time() >= t_ant) // 50 ms de debounce
+//         {
+//             set_memoria(vec_fil, remapeo); // acción al clic
+//             t_ant = get_time() + DEBNCING;
+//         }
+//     }
+//     ea_enco_bot = enco_bot;
+//     /*------------_GUARDA DE MEMORIA_------------*/
+//     /*-----------------------------------------*/
+// }
 // SISTEMA COMÚN BOTONES----------FIN-------------------
 ////////////////////////////////////////////////////////
 /*-----------------------------------------*/
-static uint8_t vec_mem[2][MAX_MEMORIA] = {
+/* static uint8_t vec_mem[2][MAX_MEMORIA] = {
     {0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0}};
-/*-----------------------------------------*/
+//*-----------------------------------------* /
 // indices de columna para cada fila
 static uint8_t ind_col[2] = {0, 0};
-/*-----------------------------------------*/
+//*-----------------------------------------* /
 void set_memoria(uint8_t fila, uint8_t dto)
 {
     if (ind_col[fila] < MAX_MEMORIA)
@@ -317,13 +417,13 @@ void set_memoria(uint8_t fila, uint8_t dto)
         vec_mem[fila][ind_col[fila]] = dto;
     }
 }
-/*-----------------------------------------*/
+//*-----------------------------------------* /
 // geter para la posición unica de la matriz
 uint8_t get_memoria(uint8_t fila, uint8_t colum)
 {
     return vec_mem[fila][colum];
 }
-/*-----------------------------------------*/
+//*-----------------------------------------* /
 // Reinicio de fila
 void reset_memoria(uint8_t fila)
 {
@@ -331,9 +431,9 @@ void reset_memoria(uint8_t fila)
     for (uint8_t i = 0; i < MAX_MEMORIA; i++)
         vec_mem[fila][i] = 0;
 }
-/*-----------------------------------------*/
+//*-----------------------------------------* /
 
-
+*/
 
 /*
 ////////////////////////////////////////////////////////

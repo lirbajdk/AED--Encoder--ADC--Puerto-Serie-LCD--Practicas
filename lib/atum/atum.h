@@ -41,8 +41,29 @@ extern "C" {
     /*****************************************************
         FLAGS DE ALGO QSY
     *****************************************************/
+        #define CARGA 2 
         #define MODO_MEDICION 0 
         #define MODO_CONFIGURAR 1
+        #define MODO_ELEGIDO 3
+        #define MODO_SIN_ELEGIR 4
+
+            #define F_SIN_ELECCION 0 
+            #define F_CONFIGURANDO 1 
+            #define F_MIDIENDO 2  
+
+        #define SIN_SETEAR 0
+        #define SETEADO 1
+
+    /*****************************************************
+        FLAGS DE ALGO QSY
+    *****************************************************/
+        #define GIRO_DER 0
+        #define GIRO_IZQ 1
+
+            #define CNT_TEMP 0
+            #define CNT_HYST 5
+            #define CNT_ALAR 10
+
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -58,6 +79,8 @@ extern "C" {
     void aumentador();
     void adquisidor_temp();
     void desired_temperature(uint16_t n);
+    void encoder_actualizar(void);
+    void mostrar_numero_LCD(void);
 
 
 /*********************************************************************************************************

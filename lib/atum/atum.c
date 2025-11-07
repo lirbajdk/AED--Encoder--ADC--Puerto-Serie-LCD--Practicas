@@ -10,6 +10,7 @@
     #include "manjo_lcd.h"
     #include "stdio.h"
     #include "stdlib.h"
+    #include "debouncing.h"
     #include <util/delay.h>
 
 /*********************************************************************************************************
@@ -18,7 +19,124 @@
     // int8_t temperature(int8_t requested){}   
     static modos_set_t modo_seteo = ESPERA_ORDEN;
 
-   
+    void elegir_c_enco()
+    {
+            cli();
+            uint8_t current_count = get_ENCODER();
+            sei();
+    
+        // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+        uint8_t enco_bot = estado_botn();
+        static uint8_t enco_bot_ant = 0;
+
+        static uint16_t flag_modo = 2;
+        // static uint8_t flag_modo_ant = 0;
+        static uint8_t set_ = 0;
+        static uint8_t cnt_modos = 0;
+        static uint8_t cnt_modos_copy = 0;
+
+
+
+            switch (current_count)
+            {
+                case CARGA:
+                {
+                    // LCD_SetCursor(2, 0);
+                    // _delay_us(30);
+                    // LCD_Msg2LCD("PARA CONTINUAR ");
+// 
+                    // LCD_SetCursor(1, 0);
+                    // LCD_Msg2LCD("GIRE EL ENCODER ");
+                }
+                    break;
+
+                case GIRO_DER:
+                {   
+                    if (cnt_modos < 10)
+                        cnt_modos ++; 
+                    cnt_modos_copy = cnt_modos;
+                }
+                    break;
+
+                case GIRO_IZQ:
+                {
+                    if (cnt_modos > 0)
+                        cnt_modos --; 
+                    cnt_modos_copy = cnt_modos;
+                }
+                    break; 
+                default:
+                    break;
+            }
+            cnt_modos = cnt_modos_copy;
+            current_count = CARGA;
+
+            
+        if (set_ != SETEADO)
+        {
+            switch (cnt_modos)
+            {
+                case CNT_TEMP:
+                {
+                    LCD_SetCursor(1, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD("  SET TEMP  <--  ");
+
+                    LCD_SetCursor(2, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD("  SET HYST       ");
+
+                    // si se presiona el eje cambio al modo 
+                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+                    {
+                        modo_seteo = SETEO_T_DESEADA;
+                        set_ = SETEADO;
+                    }enco_bot_ant = enco_bot;
+
+                }break;
+
+                case CNT_HYST:
+                {
+                    LCD_SetCursor(1, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD("  SET TEMP       ");
+
+                    LCD_SetCursor(2, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD("  SET HYST  <--  ");
+
+                    // si se presiona el eje cambio al modo 
+                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+                    {
+                        modo_seteo = SETEO_HISTERESYS;
+                        set_ = SETEADO;
+                    }enco_bot_ant = enco_bot;
+                }break; 
+
+
+                case CNT_ALAR:
+                {
+                    LCD_SetCursor(1, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD(" SET ALARMA <--  ");
+
+                    LCD_SetCursor(2, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD(" Go back boton 4 ");
+
+                    // si se presiona el eje cambio al modo 
+                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+                    {
+                        modo_seteo = SETEO_ALARMAS;
+                        set_ = SETEADO;
+                    }enco_bot_ant = enco_bot;
+
+                }break;
+            }
+            modo_seteo = ESPERA_ORDEN;
+        }
+    }
+
     void seteo_temp()
     {
 
@@ -48,6 +166,9 @@
         {
         case ESPERA_ORDEN:
         {
+            elegir_c_enco();
+
+            /*
             if (n_button != APRETADO && est_ant_bot != APRETADO)
             {
                 if (n_button != APRETADO && BOTON_1) modo_seteo = SETEO_T_DESEADA;
@@ -57,7 +178,7 @@
                 if (n_button != APRETADO && BOTON_4) modo_seteo = MIDIENDO;
             
             }est_ant_bot = n_button;
-
+            */
 
         } 
         break;
@@ -375,66 +496,86 @@
 
 void mood_atum()
 {
-        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+    cli();
+    uint8_t current_count = get_ENCODER();
+    sei();
+    
+        // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+        uint8_t enco_bot = !estado_botn();
 
         static uint16_t flag_modo = 2;
+        // static uint8_t flag_modo_ant = 0;
+        static uint8_t set_ = 0;
 
-
-    switch (6)
+    if (set_ != SETEADO)
     {
-    case 0:
+
+        switch (current_count)
         {
-
-            LCD_SetCursor(1, 0);
-            _delay_us(30);
-            LCD_Msg2LCD("VER MEDICION <-- ");
-            
-            LCD_SetCursor(2, 0);
-            LCD_Msg2LCD("CONFIGURAR       ");
-            
-            if (n_button != APRETADO && BOTON_1) flag_modo = MODO_MEDICION;
-
-        // sistema_reloj(1);
-        // val_encoder = 2;
-        }
-        break;
-    case 1:
-        {
-            LCD_SetCursor(1, 0);
-            _delay_us(30);
-            LCD_Msg2LCD("VER MEDICION     ");
-            
-            LCD_SetCursor(2, 0);
-            LCD_Msg2LCD("CONFIGURAR   <-- ");
-
-            if (n_button != APRETADO && BOTON_1) flag_modo = MODO_CONFIGURAR;
-
-            
-        // sistema_reloj(-1);
-        // val_encoder = 2;
-        }
-        break;
-    case 2:
-        {
-            switch (flag_modo)
+            case CARGA:
             {
-            case MODO_CONFIGURAR:   seteo_temp();
-                break;
-            case MODO_MEDICION:     // 
-                /* code */
-                break;
-            default:
-                break;
+                LCD_SetCursor(2, 0);
+                _delay_us(30);
+                LCD_Msg2LCD("PARA EMPEZAR ");
+
+                LCD_SetCursor(1, 0);
+                LCD_Msg2LCD("GIRE EL ENCODER ");
             }
+            break;
+        case MODO_MEDICION:
+            {
+
+                LCD_SetCursor(1, 0);
+                _delay_us(30);
+                LCD_Msg2LCD("VER MEDICION <-- ");
+
+                LCD_SetCursor(2, 0);
+                LCD_Msg2LCD("CONFIGURAR       ");
+
+                // si se presiona el eje cambio al modo 
+                if (enco_bot)
+                {
+                    flag_modo = F_MIDIENDO;
+                    set_ = SETEADO;
+                }
+            }
+            break;
+        case MODO_CONFIGURAR:
+            {
+                LCD_SetCursor(1, 0);
+                _delay_us(30);
+                LCD_Msg2LCD("VER MEDICION     ");
+
+                LCD_SetCursor(2, 0);
+                LCD_Msg2LCD("CONFIGURAR   <-- ");
+
+                if (enco_bot)
+                {
+                    flag_modo = F_CONFIGURANDO;
+                    set_ = SETEADO;
+                }
+            }
+            break; 
         }
-        
-        // multiplex(numero_g, DECIMAL_P);
+    }
+
+    switch (flag_modo)
+    {
+    case F_MIDIENDO: 
+        break;
+    case F_CONFIGURANDO:   seteo_temp();
+        break;
+    //case F_SIN_ELECCION:     // 
+
+    //    break;
+    default:
         break;
     }
 
 
     // seteo_temp();
 //     adquisidor_temp();
-
+        //encoder_actualizar();
+        
         select_ADC_ch(0);
 }
