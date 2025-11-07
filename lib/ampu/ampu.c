@@ -32,12 +32,12 @@
     *****************************************************/
         void config_IO() // display 7 seg
         {
-            DDRD |= 0b11110000; // Configurar LEDs como salida //este y el de abajo son de los displays
-            DDRB |= 0b00001111; // Configurar LEDs como salida //este y el de arriba son de los displays
+            // DDRD |= 0b11110000; // Configurar LEDs como salida //este y el de abajo son de los displays
+            // DDRB |= 0b00001111; // Configurar LEDs como salida //este y el de arriba son de los displays
             // set_bit(DDRB, PB1); // individual para el puntico    // este tmb es del display pero es el pin del puntito
 
-            DDRD |= 0b00001100; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
-            DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
+            // DDRD |= 0b00001100; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
+            // DDRB |= 0b00110000; // PARA EL ANODO/CATODO (dependiendo de lo tenido)
         }
 
         void config_IO_lcd() // lcd xd

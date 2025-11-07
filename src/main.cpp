@@ -18,8 +18,8 @@ int main()
 		ADCSRA |= (1 << ADSC);
 
 	/*Inicialización para manejo de ENCODERs*/
-	// encoder_init();
-	// pcint_init();
+		encoder_init();
+		pcint_init();
 
 	/*Inicialización para manejo de LCD*/
 		LCD_Init(LCD_2LINE, LCD_CURSOROFF, LCD_5x8DOTS);
