@@ -38,7 +38,11 @@ extern "C" {
         #define SI 1 
         #define NO 0 
 
-
+    /*****************************************************
+        FLAGS DE ALGO QSY
+    *****************************************************/
+        #define MODO_MEDICION 0 
+        #define MODO_CONFIGURAR 1
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -53,6 +57,7 @@ extern "C" {
     void reductor();
     void aumentador();
     void adquisidor_temp();
+    void desired_temperature(uint16_t n);
 
 
 /*********************************************************************************************************

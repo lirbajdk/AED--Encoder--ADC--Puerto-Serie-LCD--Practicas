@@ -5,6 +5,7 @@
     #include "timer.h"
     #include "adc.h"
     #include "atum.h"
+    #include "encoder.h"
     #include "driver_lcd.h"
     #include "manjo_lcd.h"
     #include "stdio.h"
@@ -57,9 +58,7 @@
             
             }est_ant_bot = n_button;
 
-                LCD_SetCursor(1, 1);
-                _delay_us(30);
-                LCD_Msg2LCD("P/set, pulse 1 ");
+
         } 
         break;
 
@@ -376,7 +375,65 @@
 
 void mood_atum()
 {
-    seteo_temp();
+        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+
+        static uint16_t flag_modo = 2;
+
+
+    switch (6)
+    {
+    case 0:
+        {
+
+            LCD_SetCursor(1, 0);
+            _delay_us(30);
+            LCD_Msg2LCD("VER MEDICION <-- ");
+            
+            LCD_SetCursor(2, 0);
+            LCD_Msg2LCD("CONFIGURAR       ");
+            
+            if (n_button != APRETADO && BOTON_1) flag_modo = MODO_MEDICION;
+
+        // sistema_reloj(1);
+        // val_encoder = 2;
+        }
+        break;
+    case 1:
+        {
+            LCD_SetCursor(1, 0);
+            _delay_us(30);
+            LCD_Msg2LCD("VER MEDICION     ");
+            
+            LCD_SetCursor(2, 0);
+            LCD_Msg2LCD("CONFIGURAR   <-- ");
+
+            if (n_button != APRETADO && BOTON_1) flag_modo = MODO_CONFIGURAR;
+
+            
+        // sistema_reloj(-1);
+        // val_encoder = 2;
+        }
+        break;
+    case 2:
+        {
+            switch (flag_modo)
+            {
+            case MODO_CONFIGURAR:   seteo_temp();
+                break;
+            case MODO_MEDICION:     // 
+                /* code */
+                break;
+            default:
+                break;
+            }
+        }
+        
+        // multiplex(numero_g, DECIMAL_P);
+        break;
+    }
+
+
+    // seteo_temp();
 //     adquisidor_temp();
 
         select_ADC_ch(0);
