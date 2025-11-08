@@ -60,11 +60,36 @@ extern "C" {
         #define GIRO_DER 0
         #define GIRO_IZQ 1
 
-            #define CNT_TEMP 0
-            #define CNT_HYST 5
-            #define CNT_ALAR 10
-            #define CNT_BACK 15
+            /***************************
+                SETEO TEMP
+            ***************************/
+                #define CNT_TEMP_1 0
+                #define CNT_TEMP_2 1
+                #define CNT_TEMP_3 2
+                // #define CNT_TEMP_4 3
+            /***************************
+                SETEO HYST
+            ***************************/
+                #define CNT_HYST_1 3
+                #define CNT_HYST_2 4
+                #define CNT_HYST_3 5
+                // #define CNT_HYST_4 7
+            /***************************
+                SETEO ALARMA
+            ***************************/
+                #define CNT_ALAR_1 6
+                #define CNT_ALAR_2 7
+                #define CNT_ALAR_3 8
+                // #define CNT_ALAR_4 11
+            /***************************
+                IR PA TRAS
+            ***************************/          
+                #define CNT_BACK_1 9
+                #define CNT_BACK_2 10
+                #define CNT_BACK_3 11
+                // #define CNT_BACK_4 15
 
+    
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -79,9 +104,12 @@ extern "C" {
     void reductor();
     void aumentador();
     void adquisidor_temp();
-    void desired_temperature(uint16_t n);
-    void encoder_actualizar(void);
+    uint16_t desired_temperature();//uint16_t n);
+
+    // void encoder_actualizar(void);
     void mostrar_numero_LCD(void);
+    void seteo_temp(void);
+    void elegir_c_enco(void);
 
 
 /*********************************************************************************************************

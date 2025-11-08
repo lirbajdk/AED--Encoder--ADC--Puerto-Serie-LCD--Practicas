@@ -21,53 +21,23 @@
 
     void elegir_c_enco()
     {
-            cli();
-            uint8_t current_count = get_ENCODER();
-            sei();
-    
+        
         // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         uint8_t enco_bot = estado_botn();
         static uint8_t enco_bot_ant = 0;
 
-        static uint16_t flag_modo = 0;
         // static uint8_t flag_modo_ant = 0;
-        static uint8_t set_ = 0;
-        static uint8_t cnt_modos = 0;
-        static uint8_t cnt_modos_copy = 0;
+        // static uint8_t set_ = 0;
+        uint16_t cnt_modos = encoder_actualizar();
 
                 static uint32_t tiempo = 0;
 
-    if (get_time() >= tiempo && flag_modo == 0)//&& (numero_g == 0 && corriendo == 1))
-    {
-
-                // ---- CONTROL DE GIRO ----
-    if (current_count == GIRO_DER)
-    {
-        if (cnt_modos < CNT_BACK)
-            cnt_modos++;
-        
-        current_count = 2;
-        
-    }
-    else if (current_count == GIRO_IZQ)
-    {
-        if (cnt_modos > CNT_TEMP)
-            cnt_modos--;
-            
-        current_count = 2;
-
-    }
-    
-           // cnt_modos += cnt_modos_copy;
-           flag_modo = 1;
-        }
-        tiempo = get_time() + MUXomg;
-            
-        if (set_ != SETEADO)
+        if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
         {
             switch (cnt_modos)
             {
-                case CNT_TEMP:
+                case CNT_TEMP_1: case CNT_TEMP_2:
+                case CNT_TEMP_3: // case CNT_TEMP_4:
                 {
                     LCD_SetCursor(1, 0);
                     _delay_us(30);
@@ -81,12 +51,20 @@
                     if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
                     {
                         modo_seteo = SETEO_T_DESEADA;
-                        set_ = SETEADO;
+                        // set_ = SETEADO;
+                        LCD_SetCursor(2, 0);
+                        _delay_us(30);
+                        LCD_Msg2LCD("  PRESSSS ");
+                        LCD_SetCursor(1, 0);
+                        LCD_Msg2LCD("  PRESSSS ");
+                        // seteo_temp();
+
                     }enco_bot_ant = enco_bot;
 
                 }break;
 
-                case CNT_HYST:
+                case CNT_HYST_1: case CNT_HYST_2:
+                case CNT_HYST_3: // case CNT_HYST_4:
                 {
                     LCD_SetCursor(1, 0);
                     _delay_us(30);
@@ -100,12 +78,12 @@
                     if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
                     {
                         modo_seteo = SETEO_HISTERESYS;
-                        set_ = SETEADO;
+                        // set_ = SETEADO;
                     }enco_bot_ant = enco_bot;
                 }break; 
 
-
-                case CNT_ALAR:
+                case CNT_ALAR_1: case CNT_ALAR_2:
+                case CNT_ALAR_3: // case CNT_ALAR_4:
                 {
                     LCD_SetCursor(1, 0);
                     _delay_us(30);
@@ -119,12 +97,13 @@
                     if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
                     {
                         modo_seteo = SETEO_ALARMAS;
-                        set_ = SETEADO;
+                        // set_ = SETEADO;
                     }enco_bot_ant = enco_bot;
 
                 }break;
-                
-                case CNT_BACK: 
+
+                case CNT_BACK_1: case CNT_BACK_2: 
+                case CNT_BACK_3: // case CNT_BACK_4: 
                 {
                     LCD_SetCursor(1, 0);
                     _delay_us(30);
@@ -137,26 +116,28 @@
                     // si se presiona el eje cambio al modo 
                     if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
                     {
-                        modo_seteo = SETEO_ALARMAS;
-                        set_ = SETEADO;
+                        modo_seteo = ESPERA_ORDEN;
+                        // set_ = RESET;
                     }enco_bot_ant = enco_bot;
                 }break;
             }
-            modo_seteo = ESPERA_ORDEN;
         }
-        if(cnt_modos)
-        {
-
-        }
+        tiempo = get_time() + MUXomg;
     }
+
+
+    
 
     void seteo_temp()
     {
+        static uint16_t numer_show = 0;
+        static uint8_t lvl_hyst_sup = 0;
+        static uint8_t lvl_hyst_inf = 0;
+        
+        //  static int16_t cnfg_val_temp = 0;
 
-        static int16_t cnfg_val_temp = 0;
-
-        static uint32_t time = 0; 
-        static uint8_t flag_time = 0;  
+        // static uint32_t time = 0; 
+        // static uint8_t flag_time = 0;  
         /* esta variable es simplemente para avisar que pasó por segunda vez al igualarse el 
         time con el get_time, simplemente para que la primera vez q pase no me lo corra 
         de una y despues espere el tiempo definido, para q directamente al pasar ese tiempo 
@@ -165,9 +146,7 @@
 
         static uint8_t idx_banc = 1;
 
-        static uint8_t leer_seteos = 0;
         
-        static bototemp_t botot = BOTOT_SET;
 
         uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         static uint16_t est_ant_bot = 0;
@@ -180,41 +159,55 @@
         case ESPERA_ORDEN:
         {
             elegir_c_enco();
-
-            /*
-            if (n_button != APRETADO && est_ant_bot != APRETADO)
-            {
-                if (n_button != APRETADO && BOTON_1) modo_seteo = SETEO_T_DESEADA;
-                if (n_button != APRETADO && BOTON_2) modo_seteo = SETEO_HISTERESYS;
-        
-                if (n_button != APRETADO && BOTON_3) modo_seteo = SETEO_ALARMAS; //boto = BOTO_3;
-                if (n_button != APRETADO && BOTON_4) modo_seteo = MIDIENDO;
-            
-            }est_ant_bot = n_button;
-            */
-
         } 
         break;
 
         case SETEO_T_DESEADA:
         {
-            desired_temperature(cnfg_val_temp);
+            if (n_button != APRETADO && est_ant_bot != SUELTO)
+            {
+                if (n_button != APRETADO && BOTON_1) numer_show ++;
+                if (n_button != APRETADO && BOTON_2) numer_show --;
+                if (n_button != APRETADO && BOTON_4) modo_seteo = ESPERA_ORDEN;
+            }est_ant_bot = n_button;
             
             char str_cnt[20];
             memset(str_cnt,0,sizeof(str_cnt));
-            sprintf(&str_cnt[0], "Set temp: %d°  ", cnfg_val_temp );
+            sprintf(&str_cnt[0], "Set temp: %2d C  ", numer_show );
             LCD_SetCursor(1,0);
+            _delay_ms(1);
+            LCD_Msg2LCD( &str_cnt[0] );
+
+            // acá poner lo de que el primer botón sube el 2do baja y eso (caracteres personalizados banco nro 2)
+            LCD_SetCursor(2,0);
+            _delay_ms(1);
+            LCD_Msg2LCD( "Atras: bot nro 4 " );
+        } 
+        break;
+        
+        case SETEO_HISTERESYS:
+        {
+            if (n_button != APRETADO && est_ant_bot != SUELTO)
+            {
+                if (n_button != APRETADO && BOTON_1) numer_show ++;
+                if (n_button != APRETADO && BOTON_2) numer_show --;
+                if (n_button != APRETADO && BOTON_4) modo_seteo = ESPERA_ORDEN;
+            }est_ant_bot = n_button;
+
+            LCD_SetCursor(1,0);
+            _delay_ms(1);
+            LCD_Msg2LCD( "LVL | INF | SUP " );
+
+            char str_cnt[20];
+            memset(str_cnt,0,sizeof(str_cnt));
+            sprintf(&str_cnt[0], "Set temp: %2d C  ", numer_show );
+            LCD_SetCursor(2,0);
             _delay_ms(1);
             LCD_Msg2LCD( &str_cnt[0] );
 
             // acá poner lo de que el primer botón sube el 2do baja y eso (caracteres personalizados banco nro 2)
 
 
-        } 
-        break;
-        
-        case SETEO_HISTERESYS:
-        {
         } 
         break;
     
@@ -327,86 +320,6 @@
 
     }
 
-    void desired_temperature(uint16_t numero_set)
-    {
-        static bototemp_t botot = BOTOT_SET;
-        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
-        static uint16_t est_ant_bot = 0;
-
-        switch (botot) // sistema para los botones
-        {
-        case BOTOT_SET: // Etapa de seteo para preguntar cual boto se debe accionar
-        {
-         // static int8_t cnt_desp_seteo = 0 ;
-            //multiplex_secuen(122223, SEC_3, pote);
-
-                LCD_SetCursor(2, 1);
-                LCD_Msg2LCD("P/set, pulse 1 ");
-                // LCD_Msg2LCD("Pulse el 1er botón para configurar una temperatura ");
- 
-
-            if (n_button != APRETADO && est_ant_bot != APRETADO)
-            {
-                if (n_button != APRETADO && BOTON_1) botot = BOTO_1;
-                if (n_button != APRETADO && BOTON_2) botot = BOTO_2;
-
-                if (n_button != APRETADO && BOTON_3) botot = BOTO_3; //boto = BOTO_3;
-                if (n_button != APRETADO && BOTON_4) botot = BOTO_4;
-            
-            }est_ant_bot = n_button;
-
-
-            if (n_button != APRETADO && BOTON_1) botot = BOTOT_1;
-
-        }
-        break;
-
-        case BOTOT_1: //-BOTÓN 1-/-BOTÓN 1-//-BOTÓN 1-//-BOTÓN 1
-        {
-            // *-----------------------------------------------* /
-                numero_set ++;
-                if (numero_set >= 850)
-                    numero_set = 850;
-                
-            // *-----------------------------------------------* /
-            // if ((n_button != 0 && BOTON_2)) 
-            botot = BOTOT_SET;
-            // est_ant_bot = n_button;
-        }
-        break;
-
-        case BOTOT_2: //-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2-//-BOTÓN 2
-        {
-            // *-----------------------------------------------* /
-                numero_set --;
-                if (numero_set <= -200)
-                    numero_set = -200;
-
-            // *-----------------------------------------------* /
-            // if ((n_button != 0 && BOTON_2)) 
-            botot = BOTOT_SET;
-            // est_ant_bot = n_button;
-        }
-        break;
-
-        case BOTOT_3: //-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3-//-BOTÓN 3
-        {
-            if (n_button != 0 && BOTON_3) botot = BOTOT_SET;
-            est_ant_bot = n_button;
-        }
-        break;
-
-        case BOTOT_4: //-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4-//-BOTÓN 4
-        {
-
-            // *SI SE DESEA VOLVER O ESTRAR EN OTRA CONFIGURACIÓN* /
-            if (n_button != 0 && BOTON_4) botot = BOTOT_SET;
-        }
-        break;
-        }
-
-        return numero_set;
-    }
 
 
 
@@ -574,9 +487,9 @@ void mood_atum()
 
     switch (flag_modo)
     {
-    case F_MIDIENDO: 
+    case F_MIDIENDO:
         break;
-    case F_CONFIGURANDO:   seteo_temp();
+    case F_CONFIGURANDO:    seteo_temp();
         break;
     //case F_SIN_ELECCION:     // 
 

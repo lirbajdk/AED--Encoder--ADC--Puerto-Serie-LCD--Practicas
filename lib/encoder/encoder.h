@@ -25,6 +25,7 @@ extern "C" {
 #define MAX_MEMORIA 6
 #define TIEMPO_FINAL 10000
 #define SPEED_DES 50 // velocidad del descuento
+#define VALOR_LIM 11 // velocidad del descuento
 
 // Prototipos de funciones
 void encoder_init();
@@ -45,6 +46,9 @@ void sistema_reloj(int8_t a);
 void veinte_mas();
 void veinte_men();
 void descontador_auto();
+
+uint16_t encoder_actualizar(void);
+
 
 typedef enum
 {

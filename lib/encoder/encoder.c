@@ -1,104 +1,125 @@
-#include <Arduino.h>
-#include "ampu.h"
-#include "dispa.h"
-#include "timer.h"
-#include "encoder.h"
-#include "debouncing.h"
-#include "driver_lcd.h"
-#include "manjo_lcd.h"
-    #include <util/delay.h>
-    #include "stdio.h"
-    #include "stdlib.h"
 
 
-uint8_t encoder_count = 2;
-////////////////////////////////////////////////////////
-// Interrupción por cambio en Puerto C (PCINT8-14)
-// PARA LOS PUERTOS C ISR(PCINT1_vect)
-ISR(PCINT2_vect)
-{
-    // static uint32_t last_button_time = 0;
+/*********************************************************************************************************
+ ****------INCLUDES-----
+*********************************************************************************************************/
+    #include <Arduino.h>
+    #include "ampu.h"
+    #include "dispa.h"
+    #include "timer.h"
+    #include "encoder.h"
+    #include "debouncing.h"
+    #include "driver_lcd.h"
+    #include "manjo_lcd.h"
+        #include <util/delay.h>
+        #include "stdio.h"
+        #include "stdlib.h"
 
-    // uint8_t e_flg_bot = 0;
-    uint8_t current_state = read_encoder_pins();
-    static uint8_t encoder_prev_state = 0;
-
-    uint8_t state_change = (encoder_prev_state << 2) | current_state;
-    uint8_t boton_presionado = estado_botn(); /////////REVISAR
-
-    // Detectar transición
-    if (current_state != encoder_prev_state && boton_presionado == 1)
+/*********************************************************************************************************
+ ------Interrupción por cambio en Puerto C (PCINT8-14)------
+*********************************************************************************************************/
+    ////////////////////////////////////////////////////////
+        uint8_t encoder_count = 2;
+    ////////////////////////////////////////////////////////
+    // PARA LOS PUERTOS C ISR(PCINT1_vect)
+    ISR(PCINT2_vect)
     {
-        // Máquina de estados para decodificar el encoder
-        switch (state_change)
+        // static uint32_t last_button_time = 0;
+    
+        // uint8_t e_flg_bot = 0;
+        uint8_t current_state = read_encoder_pins();
+        static uint8_t encoder_prev_state = 0;
+    
+        uint8_t state_change = (encoder_prev_state << 2) | current_state;
+        uint8_t boton_presionado = estado_botn(); /////////REVISAR
+    
+        // Detectar transición
+        if (current_state != encoder_prev_state && boton_presionado == 1)
         {
-        case 0b0001: // 00 -> 01: giro horario
-        case 0b0111: // 01 -> 11: giro horario
-        case 0b1110: // 11 -> 10: giro horario
-        case 0b1000: // 10 -> 00: giro horario
-            encoder_count = 1;
-            // enco_cnt_seg == 1 ? enco_cnt_seg++ : enco_cnt_seg = 1;
-            break;
-
-        case 0b0010: // 00 -> 10: giro antihorario
-        case 0b1011: // 10 -> 11: giro antihorario
-        case 0b1101: // 11 -> 01: giro antihorario
-        case 0b0100: // 01 -> 00: giro antihorario
-            encoder_count = 0;
-            // enco_cnt_seg == 0 ? enco_cnt_seg-- : enco_cnt_seg = 0;
-            break;
+            // Máquina de estados para decodificar el encoder
+            switch (state_change)
+            {
+            case 0b0001: // 00 -> 01: giro horario
+            case 0b0111: // 01 -> 11: giro horario
+            case 0b1110: // 11 -> 10: giro horario
+            case 0b1000: // 10 -> 00: giro horario
+                encoder_count = 1;
+                // enco_cnt_seg == 1 ? enco_cnt_seg++ : enco_cnt_seg = 1;
+                break;
+            
+            case 0b0010: // 00 -> 10: giro antihorario
+            case 0b1011: // 10 -> 11: giro antihorario
+            case 0b1101: // 11 -> 01: giro antihorario
+            case 0b0100: // 01 -> 00: giro antihorario
+                encoder_count = 0;
+                // enco_cnt_seg == 0 ? enco_cnt_seg-- : enco_cnt_seg = 0;
+                break;
+            }
+            encoder_prev_state = current_state;
         }
-        encoder_prev_state = current_state;
     }
-}
-////////////////////////////////////////////////////////
+
+/*********************************************************************************************************
+ ------GETER PARA ENCODER-----
+*********************************************************************************************************/
     uint8_t get_ENCODER()
     {
         return encoder_count;
     }
-////////////////////////////////////////////////////////
-// Leer estado actual de los pines del encoder---INICIO-
-uint8_t read_encoder_pins()
-{
-    return (PIND & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
 
-    // PARA EL PUERTO C return (PINC & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
-}
-// Leer estado actual de los pines del encoder----FIN---
-////////////////////////////////////////////////////////
-// Inicializar pines del encoder
-void encoder_init(void)
-{
-    // Configurar pines como entrada con pull-up
-    DDRD &= ~(ENCODER_A_MASK | ENCODER_B_MASK);
-    PORTD |= (ENCODER_A_MASK | ENCODER_B_MASK);
-
-    // PARA EL PUERTO C DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
-    // PARA EL PUERTO C PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
-}
-// Inicializar interrupciones PCINT para Puerto C
-void pcint_init(void)
-{
-    // Habilitar interrupciones para Puerto D (PCINT16–23)
-    PCICR |= (1 << PCIE2);
-
-    // Configurar máscara para los pines específicos
-    PCMSK2 |= (1 << PCINT20); // PD4 (ENCODER_A)
-    PCMSK2 |= (1 << PCINT21); // PD5 (ENCODER_B)
-    // PCMSK2 |= (1 << PCINT22); // PD6 (botón - opcional)
-
-    // PARA LOS PUERTOS C // Habilitar interrupciones para Puerto C (PCINT1)
-    // PARA LOS PUERTOS C PCICR |= (1 << PCIE1); // Habilitar PCINT para Puerto C
-    // PARA LOS PUERTOS C 
-    // PARA LOS PUERTOS C // Configurar máscara para los pines específicos
-    // PARA LOS PUERTOS C PCMSK1 |= (1 << PCINT9);  // PC0 (ENCODER_A)
-    // PARA LOS PUERTOS C PCMSK1 |= (1 << PCINT10); // PC1 (ENCODER_B)
-    // PARA LOS PUERTOS C // PCMSK1 |= (1 << PCINT11); // PC2 (botón - opcional)
     
-    // Habilitar interrupciones globales
-    sei();
-}
-////////////////////////////////////////////////////////
+/*********************************************************************************************************
+ ------Leer estado actual de los pines del encoder---INICIO-----
+*********************************************************************************************************/
+    uint8_t read_encoder_pins()
+    {
+        return (PIND & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
+    
+        // PARA EL PUERTO C return (PINC & (ENCODER_A_MASK | ENCODER_B_MASK)) >> ENCODER_A;
+    }
+
+/*********************************************************************************************************
+ ------Inicializar pines del encoder-----
+*********************************************************************************************************/
+    void encoder_init(void)
+    {
+        // Configurar pines como entrada con pull-up
+        DDRD &= ~(ENCODER_A_MASK | ENCODER_B_MASK);
+        PORTD |= (ENCODER_A_MASK | ENCODER_B_MASK);
+
+        // PARA EL PUERTO C DDRC &= ~(ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
+        // PARA EL PUERTO C PORTC |= (ENCODER_A_MASK | ENCODER_B_MASK); // | ENCODER_BTN_MASK);
+    }
+
+/*********************************************************************************************************
+ ------Inicializar interrupciones PCINT para Puerto C-----
+*********************************************************************************************************/
+    void pcint_init(void)
+    {
+        // Habilitar interrupciones para Puerto D (PCINT16–23)
+        PCICR |= (1 << PCIE2);
+
+        // Configurar máscara para los pines específicos
+        PCMSK2 |= (1 << PCINT20); // PD4 (ENCODER_A)
+        PCMSK2 |= (1 << PCINT21); // PD5 (ENCODER_B)
+        // PCMSK2 |= (1 << PCINT22); // PD6 (botón - opcional)
+
+        // PARA LOS PUERTOS C // Habilitar interrupciones para Puerto C (PCINT1)
+        // PARA LOS PUERTOS C PCICR |= (1 << PCIE1); // Habilitar PCINT para Puerto C
+        // PARA LOS PUERTOS C 
+        // PARA LOS PUERTOS C // Configurar máscara para los pines específicos
+        // PARA LOS PUERTOS C PCMSK1 |= (1 << PCINT9);  // PC0 (ENCODER_A)
+        // PARA LOS PUERTOS C PCMSK1 |= (1 << PCINT10); // PC1 (ENCODER_B)
+        // PARA LOS PUERTOS C // PCMSK1 |= (1 << PCINT11); // PC2 (botón - opcional)
+
+        // Habilitar interrupciones globales
+        sei();
+    }
+
+/*********************************************************************************************************
+ ****------FUNCIONES-----
+*********************************************************************************************************/
+
 volatile uint16_t numero_g = 0;
 ////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////
@@ -126,7 +147,7 @@ void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
 {
     if (snt_g > 0) // giro horario
     {
-        if (numero_g < 15) // limite max
+        if (numero_g < VALOR_LIM) // limite max
         {
             numero_g++;
             veinte_mas(); // (0:59 -> 1:00 no 0:60)
@@ -154,7 +175,7 @@ void mostrar_numero_LCD(void)
 }
 
 // Función principal de manejo del encoder
-void encoder_actualizar(void)
+uint16_t encoder_actualizar(void)
 {
     cli();
     uint8_t current_count = encoder_count;
@@ -181,21 +202,81 @@ void encoder_actualizar(void)
             }   break;
             case 2:
             {
-                char str[17];
+                /*char str[17];
                 memset(str, 0, sizeof(str));
                 sprintf(str, "VALOR: %4d    ", numero_g);
                 LCD_SetCursor(1, 0);
                 _delay_ms(2);
-                LCD_Msg2LCD( &str[0] );
+                LCD_Msg2LCD( &str[0] );*/
             }   break;
         }
         tiempo = get_time() + MUXomg;   
     }
+    return numero_g;
 }
 
 
 
+void sistema_sube_baja(int8_t snt_g) // snt_g = sentido de giro
+{
+    if (snt_g > 0) // giro horario
+    {
+        if (numero_g < VALOR_LIM) // limite max
+        {
+            numero_g++;
+            veinte_mas(); // (0:59 -> 1:00 no 0:60)
+        }
+    }
+    else if (snt_g < 0) // giro antihorario
+    {
+        if (numero_g > 0) // limite min
+        {
+            numero_g--;
+            veinte_men(); // (1:00 -> 0:59 no 0:99)
+        }
+    }
+}
 
+
+uint16_t enco_actulizr_set_hyst(void)
+{
+    cli();
+    uint8_t current_count = encoder_count;
+    sei();
+                static uint32_t tiempo = 0;
+
+    if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
+    {
+        switch (current_count)
+        {
+            case 0: // Giro antihorario
+            {   
+                sistema_sube_baja(-1);
+                encoder_count = 2;
+                // mostrar_numero_LCD();
+            }   break;
+    
+            case 1: // Giro horario
+            {    
+                sistema_sube_baja(1);
+    
+                encoder_count = 2;
+                // mostrar_numero_LCD();
+            }   break;
+            case 2:
+            {
+                /*char str[17];
+                memset(str, 0, sizeof(str));
+                sprintf(str, "VALOR: %4d    ", numero_g);
+                LCD_SetCursor(1, 0);
+                _delay_ms(2);
+                LCD_Msg2LCD( &str[0] );*/
+            }   break;
+        }
+        tiempo = get_time() + MUXomg;   
+    }
+    return numero_g;
+}
 
 
 
