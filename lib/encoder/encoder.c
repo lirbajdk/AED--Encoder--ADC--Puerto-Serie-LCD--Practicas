@@ -126,7 +126,7 @@ void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
 {
     if (snt_g > 0) // giro horario
     {
-        if (numero_g < 5959) // limite max
+        if (numero_g < 15) // limite max
         {
             numero_g++;
             veinte_mas(); // (0:59 -> 1:00 no 0:60)

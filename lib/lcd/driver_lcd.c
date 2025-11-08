@@ -154,6 +154,7 @@
         return 0;
 
     #elif LCD_SIMULADOR == LCD_SIMULADOR_OFF
+        
         _delay_ms(2);
         return 1;
 

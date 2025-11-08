@@ -29,48 +29,39 @@
         uint8_t enco_bot = estado_botn();
         static uint8_t enco_bot_ant = 0;
 
-        static uint16_t flag_modo = 2;
+        static uint16_t flag_modo = 0;
         // static uint8_t flag_modo_ant = 0;
         static uint8_t set_ = 0;
         static uint8_t cnt_modos = 0;
         static uint8_t cnt_modos_copy = 0;
 
+                static uint32_t tiempo = 0;
 
+    if (get_time() >= tiempo && flag_modo == 0)//&& (numero_g == 0 && corriendo == 1))
+    {
 
-            switch (current_count)
-            {
-                case CARGA:
-                {
-                    // LCD_SetCursor(2, 0);
-                    // _delay_us(30);
-                    // LCD_Msg2LCD("PARA CONTINUAR ");
-// 
-                    // LCD_SetCursor(1, 0);
-                    // LCD_Msg2LCD("GIRE EL ENCODER ");
-                }
-                    break;
+                // ---- CONTROL DE GIRO ----
+    if (current_count == GIRO_DER)
+    {
+        if (cnt_modos < CNT_BACK)
+            cnt_modos++;
+        
+        current_count = 2;
+        
+    }
+    else if (current_count == GIRO_IZQ)
+    {
+        if (cnt_modos > CNT_TEMP)
+            cnt_modos--;
+            
+        current_count = 2;
 
-                case GIRO_DER:
-                {   
-                    if (cnt_modos < 10)
-                        cnt_modos ++; 
-                    cnt_modos_copy = cnt_modos;
-                }
-                    break;
-
-                case GIRO_IZQ:
-                {
-                    if (cnt_modos > 0)
-                        cnt_modos --; 
-                    cnt_modos_copy = cnt_modos;
-                }
-                    break; 
-                default:
-                    break;
-            }
-            cnt_modos = cnt_modos_copy;
-            current_count = CARGA;
-
+    }
+    
+           // cnt_modos += cnt_modos_copy;
+           flag_modo = 1;
+        }
+        tiempo = get_time() + MUXomg;
             
         if (set_ != SETEADO)
         {
@@ -122,7 +113,7 @@
 
                     LCD_SetCursor(2, 0);
                     _delay_us(30);
-                    LCD_Msg2LCD(" Go back boton 4 ");
+                    LCD_Msg2LCD("   VOLVER        ");
 
                     // si se presiona el eje cambio al modo 
                     if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
@@ -132,8 +123,30 @@
                     }enco_bot_ant = enco_bot;
 
                 }break;
+                
+                case CNT_BACK: 
+                {
+                    LCD_SetCursor(1, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD(" SET ALARMA      ");
+
+                    LCD_SetCursor(2, 0);
+                    _delay_us(30);
+                    LCD_Msg2LCD("   VOLVER   <--  ");
+
+                    // si se presiona el eje cambio al modo 
+                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+                    {
+                        modo_seteo = SETEO_ALARMAS;
+                        set_ = SETEADO;
+                    }enco_bot_ant = enco_bot;
+                }break;
             }
             modo_seteo = ESPERA_ORDEN;
+        }
+        if(cnt_modos)
+        {
+
         }
     }
 
