@@ -352,10 +352,10 @@
 
                                     if (hyst_selec_sup == SET)
                                     {
-                                        LCD_SetCursor(2,9);
+                                        LCD_SetCursor(2,10);
                                         LCD_Msg2LCD("| - - ");
 
-                                        LCD_SetCursor(2,14);
+                                        LCD_SetCursor(2,13);
                                         LCD_Char2LCD(0x01);                                        
                                     }
                                     
