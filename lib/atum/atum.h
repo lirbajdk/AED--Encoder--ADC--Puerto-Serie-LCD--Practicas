@@ -89,27 +89,90 @@ extern "C" {
                 #define CNT_BACK_3 11
                 // #define CNT_BACK_4 15
 
-    
+    /*****************************************************
+        SETEO DE HYSTERESIS
+    *****************************************************/
+        #define HYST_INF -1
+        #define HYST_SIN_DEF 0
+        #define HYST_SUP 1
+
+                #define H_SIN_SELEC 0
+                #define H_I_SELEC 1 
+                #define H_S_SELEC 2
+
+    /*****************************************************
+        SETEO DE ALARMAS
+    *****************************************************/
+        #define ALAR_INF -1
+        #define ALAR_SIN_DEF 0
+        #define ALAR_SUP 1
+        
+                #define A_SIN_SELEC 0
+                #define A_I_SELEC 1 
+                #define A_S_SELEC 2
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
+    /*****************************************************
+        FUCIÓN INICIAL
+    *****************************************************/
+        void mood_atum();
 
-    void mood_atum();
+    /*****************************************************
+        FUCIÓN PRINCIPAL (CONJUNTO)
+    *****************************************************/
+        void seteo_temp(void); 
 
-    uint16_t descontador__auto_c(uint16_t h); // funcion del desconteo automatico (botón 3)
-    uint16_t subidor_c(uint16_t s);           // ascendente por si se mantiene  por mas de 3 seg
-    uint16_t bajador_c(uint16_t n);           // descendente si se matiene por mas de 3 segundfo
+    /*****************************************************
+        FUCIONES DE SECUENCIA (actualmente inactivas)
+    *****************************************************/
+        uint16_t descontador__auto_c(uint16_t h); // funcion del desconteo automatico (botón 3)
+        uint16_t subidor_c(uint16_t s);           // ascendente por si se mantiene  por mas de 3 seg
+        uint16_t bajador_c(uint16_t n);           // descendente si se matiene por mas de 3 segundfo
 
-    void reductor();
-    void aumentador();
-    void adquisidor_temp();
-    uint16_t desired_temperature();//uint16_t n);
+        void reductor();
+        void aumentador();
 
-    // void encoder_actualizar(void);
-    void mostrar_numero_LCD(void);
-    void seteo_temp(void);
-    void elegir_c_enco(void);
+    /*****************************************************
+        FUCIONES MEDICIÓN TEMPERATURA
+    *****************************************************/
+        void adquisidor_temp();
+
+    /*****************************************************
+        FUCIONES SETEO
+    *****************************************************/
+        uint16_t desired_temperature();//uint16_t n);
+
+
+        /*************************************************
+            FUCIONES CONFIGURACIONES
+        *************************************************/
+            /*********************************************
+                CONFIGURACIÓN GENERAL DE TEMP,HYST,ALARMA
+            *********************************************/    
+                void elegir_c_enco(void);
+
+            /*********************************************
+                CONFIGURACIÓN ESPECIFICA HYSTERESIS
+            *********************************************/ 
+                // void elegir_temp(void);
+
+            /*********************************************
+                CONFIGURACIÓN ESPECIFICA HYSTERESIS
+            *********************************************/     
+                void elegir_hyst(int8_t hyst_sup_or_inf);
+
+            /*********************************************
+                CONFIGURACIÓN ESPECIFICA ALARMAS
+            *********************************************/ 
+                void elegir_alar(int8_t alar_sup_or_inf);
+
+    /*****************************************************
+        FUCIONES DE PRUEBA
+    *****************************************************/
+        void mostrar_numero_LCD(void);
+        int8_t feed_back(int8_t dato);
 
 
 /*********************************************************************************************************

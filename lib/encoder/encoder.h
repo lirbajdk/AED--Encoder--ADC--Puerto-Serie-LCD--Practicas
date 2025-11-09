@@ -5,57 +5,101 @@
 extern "C" {
 #endif
 
-#include <Arduino.h>
+/*********************************************************************************************************
+ ****------INCLUDES-----
+*********************************************************************************************************/
 
-// uint16_t get_AD(uint8_t channel);
-// Definición de pines del encoder
-#define ENCODER_A PD4   // (PCINT20)
-#define ENCODER_B PD5   // (PCINT21)
-//#define ENCODER_BTN PD6 // (PCINT22) - opcional
-// PARA EL PUERTO C #define ENCODER_B PC2   // (PCINT1)
-// PARA EL PUERTO C #define ENCODER_A PC1   // (PCINT0)
-// PARA EL PUERTO C //#define ENCODER_BTN PC3 // (PCINT2) - opcional
+    #include <Arduino.h>
 
-// Máscaras para los pines del encoder
-#define ENCODER_A_MASK (1 << ENCODER_A)
-#define ENCODER_B_MASK (1 << ENCODER_B)
-//#define ENCODER_BTN_MASK (1 << ENCODER_BTN)
-#define DEBNCING 50
+/*********************************************************************************************************
+ ****------DEFINES-----
+*********************************************************************************************************/
+    // uint16_t get_AD(uint8_t channel);
+    // Definición de pines del encoder
+    #define ENCODER_A PD4   // (PCINT20)
+    #define ENCODER_B PD5   // (PCINT21)
+    //#define ENCODER_BTN PD6 // (PCINT22) - opcional
+    // PARA EL PUERTO C #define ENCODER_B PC2   // (PCINT1)
+    // PARA EL PUERTO C #define ENCODER_A PC1   // (PCINT0)
+    // PARA EL PUERTO C //#define ENCODER_BTN PC3 // (PCINT2) - opcional
 
-#define MAX_MEMORIA 6
-#define TIEMPO_FINAL 10000
-#define SPEED_DES 50 // velocidad del descuento
-#define VALOR_LIM 11 // velocidad del descuento
+    // Máscaras para los pines del encoder
+    #define ENCODER_A_MASK (1 << ENCODER_A)
+    #define ENCODER_B_MASK (1 << ENCODER_B)
+    //#define ENCODER_BTN_MASK (1 << ENCODER_BTN)
+    #define DEBNCING 50
 
-// Prototipos de funciones
-void encoder_init();
-void pcint_init();
-uint8_t read_encoder_pins();
-    uint8_t get_ENCODER();
+    #define MAX_MEMORIA 6
+    #define TIEMPO_FINAL 10000
+    #define SPEED_DES 50 // velocidad del descuento
+    #define VALOR_LIM 11 // velocidad del descuento
+
+/*********************************************************************************************************
+ ****------PROTOTIPOS DE FUNCIONES-----
+*********************************************************************************************************/
+    /*****************************************************
+     ****------FUCNIONES Q CONFIGURAN-----
+    *****************************************************/
+        void encoder_init();
+        void pcint_init();
+        uint8_t read_encoder_pins();
+        uint8_t get_ENCODER();
+    
+    /*****************************************************
+     ****------FUCIONES DE MEMORIA-----
+    *****************************************************/
+        void reset_memoria(uint8_t f);
+        void set_memoria(uint8_t f, uint8_t c);
+        uint8_t get_memoria(uint8_t f, uint8_t c);
+
+    /*****************************************************
+     ****------FUCIONES PRINCIPALES-----
+    *****************************************************/
+        void encoder(uint8_t modo);
+        uint8_t encoder_giro(uint8_t enco);
+
+    /*****************************************************
+     ****------FUCIONES DE SECUENCIA-----
+    *****************************************************/
+
+        void temporizador();
+        void veinte_mas();
+        void veinte_men();
+        void descontador_auto();
+
+    /*****************************************************
+     ****------FUCIONES RELACIONADAS AL GIRO-----
+    *****************************************************/
+        /*************************************************
+         ****------GRUPO UNO-----
+        *************************************************/
+            void sistema_reloj(int8_t a);
+            uint16_t encoder_actualizar(void);
+
+        /*************************************************
+         ****------GRUPO DOS-----
+        *************************************************/
+            void sistema_sube_baja(int8_t snt_g);
+            uint8_t enco_get_hyst(void);
+            void enco_set_hyst(uint8_t hyst);
+
+        /*************************************************
+         ****------GRUPO DOS-----
+        *************************************************/
+            void sistema_sube_baja_alar(int8_t snt_g);
+            uint8_t enco_get_alar(void);
+            void enco_set_alar(uint8_t alar);
 
 
-void encoder(uint8_t modo);
-uint8_t encoder_giro(uint8_t enco);
-// void set_memoria(uint8_t f, uint8_t c);
-void reset_memoria(uint8_t f);
-void set_memoria(uint8_t f, uint8_t c);
-uint8_t get_memoria(uint8_t f, uint8_t c);
-
-void temporizador();
-void sistema_reloj(int8_t a);
-void veinte_mas();
-void veinte_men();
-void descontador_auto();
-
-uint16_t encoder_actualizar(void);
-
-
-typedef enum
-{
-    TIME_SET,  // configurar tiempo con encoder
-    TIME_RUN,  // temporizador
-    TIME_PAUSE // pausado
-} timer_state_t;
+/*********************************************************************************************************
+ ****------ESTRUCTURAS/ENUMERACIONES-----
+*********************************************************************************************************/
+    typedef enum
+    {
+        TIME_SET,  // configurar tiempo con encoder
+        TIME_RUN,  // temporizador
+        TIME_PAUSE // pausado
+    } timer_state_t;
 
 #ifdef __cplusplus
 }
