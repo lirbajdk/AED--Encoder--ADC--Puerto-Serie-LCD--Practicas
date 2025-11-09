@@ -318,6 +318,8 @@
                 static uint8_t enco_bot_ant = 0;
                 static int8_t cnfg_hyst_ant = 0;
                 static int8_t flag_hyst_selec = 0;
+                static uint8_t hyst_selec_inf = 0;
+                static uint8_t hyst_selec_sup = 0;
             
                 uint16_t val_enco = enco_get_hyst();
             
@@ -346,17 +348,35 @@
                                 break;
                             case H_I_SELEC:
                                 LCD_SetCursor(2,0);
-                                LCD_Msg2LCD("BOT |  1  |");
-    
-                                LCD_SetCursor(2,8);
+                                LCD_Msg2LCD("BOT | - - |");
+
+                                    if (hyst_selec_sup == SET)
+                                    {
+                                        LCD_SetCursor(2,9);
+                                        LCD_Msg2LCD("| - - ");
+
+                                        LCD_SetCursor(2,14);
+                                        LCD_Char2LCD(0x01);                                        
+                                    }
+                                    
+                                LCD_SetCursor(2,7);
                                 LCD_Char2LCD(0x01);
-                                    if()
+
                                 break;
                             case H_S_SELEC:
                                 LCD_SetCursor(2,10);
-                                LCD_Msg2LCD("|  2  ");
+                                LCD_Msg2LCD("| - - ");
+        
+                                    if (hyst_selec_inf == SET)
+                                    {
+                                        LCD_SetCursor(2,0);
+                                        LCD_Msg2LCD("BOT | - - |");
 
-                                LCD_SetCursor(2,14);
+                                        LCD_SetCursor(2,7);
+                                        LCD_Char2LCD(0x01);
+
+                                    }
+                                LCD_SetCursor(2,13);
                                 LCD_Char2LCD(0x01);
                                 break;
                             }
@@ -392,7 +412,7 @@
                                     enco_set_hyst(RESET);
                                     
                                     LCD_SetCursor(2,0);
-                                    LCD_Msg2LCD("BOT |  1  |Nro2 ");
+                                    LCD_Msg2LCD("BOT |     |     ");
                                     
                             }enco_bot_ant = enco_bot;
                                 if (get_time() > tiempo_confirmacion && flg_tmpo_cnfir == 1)
@@ -401,6 +421,7 @@
                                     flag_hyst_selec = H_I_SELEC;
                                     flg_tmpo_cnfir = RESET;
                                           lvl_hyst = RESET;
+                                    hyst_selec_inf = SET;
                                 }
                         }break;
 
@@ -434,8 +455,8 @@
                                     flg_tmpo_cnfir = SET;
                                     enco_set_hyst(RESET);
 
-                                LCD_SetCursor(2,12);
-                                LCD_Msg2LCD("|  2   ");
+                                    LCD_SetCursor(2,0);
+                                    LCD_Msg2LCD("BOT |     |     ");
                             }enco_bot_ant = enco_bot;
                                 if (get_time() > tiempo_confirmacion && flg_tmpo_cnfir == 1)
                                 {
@@ -443,6 +464,7 @@
                                     flag_hyst_selec = H_S_SELEC;
                                     flg_tmpo_cnfir = RESET;
                                           lvl_hyst = RESET;
+                                    hyst_selec_sup = SET;
                                 }
                         }break;
                     }
