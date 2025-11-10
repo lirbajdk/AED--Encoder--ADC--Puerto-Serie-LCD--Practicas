@@ -152,7 +152,6 @@
                             modo_seteo = ESPERA_ORDEN;
                             // hacer que vuelva a la primera funcion XD
                             flg_back = 1;
-                            feed_back(RESET);
                             // set_ = RESET;
                         }enco_bot_ant = enco_bot;
                     }break;
@@ -949,6 +948,7 @@ void mood_atum()
     
         // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         uint8_t enco_bot = !estado_botn();
+        static uint8_t enco_bot_ant = 0;
 
         static uint16_t flag_modo = 2;
         // static uint8_t flag_modo_ant = 0;
@@ -981,11 +981,11 @@ void mood_atum()
                 LCD_Msg2LCD("CONFIGURAR       ");
 
                 // si se presiona el eje cambio al modo 
-                if (enco_bot)
+                if (enco_bot && enco_bot_ant == 0)
                 {
                     flag_modo = F_MIDIENDO;
                     set_ = SETEADO;
-                }
+                }enco_bot_ant= enco_bot;
             }
             break;
         case MODO_CONFIGURAR:
