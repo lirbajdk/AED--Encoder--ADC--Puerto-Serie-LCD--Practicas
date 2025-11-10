@@ -567,9 +567,9 @@
     //     sei();
     //                char str_cnt[20];
     // 
-    //     /*-----------------------------------------*/
-    //     /*-----------------------------------------*/
-    //     /*-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
+    //     / *-----------------------------------------*/
+    //     / *-----------------------------------------*/
+    //     / *-----------_SISTEMA-DE-ELECCIÓN_para-9-y-99_-----------*/
     //     switch (current_count) // mostrar en display valor varaido por el encoder
     //     {
     //     /***********************************/
@@ -629,10 +629,10 @@
     /* static uint8_t vec_mem[2][MAX_MEMORIA] = {
         {0, 0, 0, 0, 0, 0},
         {0, 0, 0, 0, 0, 0}};
-    //*-----------------------------------------* /
+    // *-----------------------------------------* /
     // indices de columna para cada fila
     static uint8_t ind_col[2] = {0, 0};
-    //*-----------------------------------------* /
+    // *-----------------------------------------* /
     void set_memoria(uint8_t fila, uint8_t dto)
     {
         if (ind_col[fila] < MAX_MEMORIA)
@@ -647,13 +647,13 @@
             vec_mem[fila][ind_col[fila]] = dto;
         }
     }
-    //*-----------------------------------------* /
+    // *-----------------------------------------* /
     // geter para la posición unica de la matriz
     uint8_t get_memoria(uint8_t fila, uint8_t colum)
     {
         return vec_mem[fila][colum];
     }
-    //*-----------------------------------------* /
+    // *-----------------------------------------* /
     // Reinicio de fila
     void reset_memoria(uint8_t fila)
     {
@@ -661,7 +661,7 @@
         for (uint8_t i = 0; i < MAX_MEMORIA; i++)
             vec_mem[fila][i] = 0;
     }
-    //*-----------------------------------------* /
+    // *-----------------------------------------* /
 
     */
 
@@ -710,7 +710,7 @@ void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
 ////////////////////////////////////////////////////////
 // CUENTA REGRESIVA--------------INICIO-----------------
 void descontador_auto()
-{ //*tiempo copia del tiempo que crea el desconteo* /
+{ // *tiempo copia del tiempo que crea el desconteo* /
     static uint32_t time_stamp = 0;
 
     if (get_time() > time_stamp)

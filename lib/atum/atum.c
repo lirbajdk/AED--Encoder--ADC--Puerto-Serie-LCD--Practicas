@@ -14,6 +14,17 @@
     #include <util/delay.h>
 
 /*********************************************************************************************************
+ ****------DEFINES-----
+*********************************************************************************************************/
+    #define VCC           5000.0      // mV
+    #define R_FIJA        100.0       // resistencia del divisor
+    #define ADC_RES       1023.0
+
+    #define CALOVENTOR    PD2
+    #define VENTILADOR    PD3
+    #define ALARMA        PC6
+
+/*********************************************************************************************************
  ** ***------MENÚ_ADQUISIDOR-----
 *********************************************************************************************************/
     // int8_t temperature(int8_t requested){}   
@@ -59,7 +70,7 @@
                 switch (cnt_modos)
                 {
                     case CNT_TEMP_1: case CNT_TEMP_2:
-                    // case CNT_TEMP_3: // case CNT_TEMP_4:
+                    case CNT_TEMP_3: // case CNT_TEMP_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -86,7 +97,7 @@
                     }break;
 
                     case CNT_HYST_1: case CNT_HYST_2:
-                    // case CNT_HYST_3: // case CNT_HYST_4:
+                    case CNT_HYST_3: // case CNT_HYST_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -105,7 +116,7 @@
                     }break; 
 
                     case CNT_ALAR_1: case CNT_ALAR_2:
-                    // case CNT_ALAR_3: // case CNT_ALAR_4:
+                    case CNT_ALAR_3: // case CNT_ALAR_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -125,7 +136,7 @@
                     }break;
 
                     case CNT_BACK_1: case CNT_BACK_2: 
-                    // case CNT_BACK_3: // case CNT_BACK_4: 
+                    case CNT_BACK_3: // case CNT_BACK_4: 
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -165,11 +176,6 @@
         /*****************************************************************************************************
          *! ***------SETEO ESPECIFICO TEMPERATURA-----
         *****************************************************************************************************/
-            /***************************************************
-                MEMORIA PARA LOS NIVELES TEMPERATURA
-            ***************************************************/
-                // static int16_t memoria_temp[2] ={0, 0};    
-
             /*************************************************************************************************
                 ELECCIÓN DE CUANTA TEMPERATURA
             *************************************************************************************************/   
@@ -271,11 +277,6 @@
         /*****************************************************************************************************
          *! ***------SETEO ESPECIFICO ALARMAS-----
         *****************************************************************************************************/
-            /***************************************************
-                MEMORIA PARA LOS NIVELES ALARMAS
-            ***************************************************/
-                // static uint16_t memoria_alar[2] ={0, 0};    
-
             /*************************************************************************************************
                 ELECCIÓN DE CUAL NIVEL DE ALARMA Y CUANTO
             *************************************************************************************************/
@@ -449,11 +450,6 @@
         /*****************************************************************************************************
          *! ***------SETEO ESPECIFICO HYSTERESIS-----
         *****************************************************************************************************/
-            /***************************************************
-                MEMORIA PARA LOS NIVELES HYSTERESIS
-            ***************************************************/
-                // static uint16_t memoria_hyst[2] ={0, 0};    
-
             /*************************************************************************************************
                 ELECCIÓN DE CUAL NIVEL DE HYSTERESIS Y CUANTO
             *************************************************************************************************/
@@ -817,49 +813,22 @@
     *****************************************************************************************************/ 
         /*****************************************************
          ****------MEDIDOR/RANGOS/TEMPERATURA-----
-        *****************************************************/
-                #define VCC           5000.0      // mV
-                #define R_FIJA        100.0       // resistencia del divisor
-                #define ADC_RES       1023.0
-
-                #define CALOVENTOR    PD2
-                #define VENTILADOR    PD3
-                #define ALARMA        PC6
-            
+        *****************************************************/            
             void adquisidor_temp()
             {
                 static sensor_rtd_t pt100_estado = 0;
 
-                    // static uint8_t corriendo = 0;
                     static uint32_t tiempo = 0;
-                    // static boolean flg_parpadeo = 0;
 
-                    //------//------BOTONES------//------//
-                    // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
-                    //------//-------------------//------//
-                    //------//------SENSOR_RTD------//------//
-                    // uint16_t sensor_pt100 = (uint32_t)get_AD(1) * 5000 / 1023; // ES LA MEDICIÓN DEL AMBIENTE EN TIEMPO REAL
-                    //------//---------------------//------//
+                //------//------BOTONES------//------//
+                    uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+                    static uint16_t est_ant_bot = 0;
+                //------//-------------------//------//
                 //------//------POTENCIOMETRO------//------//
                     // uint16_t poto_sf = (uint32_t)get_AD(2) * 5000 / 1023; // mV
                     // uint16_t pote = media_movil(poto_sf); // poto_sf; //
                 //------//-------------------------//------//
 
-                        // char str_1[20];
-                        // memset(str_1,0,sizeof(str_1));
-                        // sprintf(&str_1[0], " VALOR: %2d       ", memoria_set[MEMORIA_HYST][INFERIOR] );
-                        // LCD_SetCursor(1,0);
-                        // _delay_ms(1);
-                        // LCD_Msg2LCD( &str_1[0] );
-                        // 
-                        // char str_2[20];
-                        // memset(str_2,0,sizeof(str_2));
-                        // sprintf(&str_2[0], " VALOR: %2d       ", memoria_set[MEMORIA_HYST][SUPERIOR]);
-                        // LCD_SetCursor(2,0);
-                        // _delay_ms(1);
-                        // LCD_Msg2LCD( &str_2[0] );
-
-                    
 
                 //------//------Lectura ADC (PT100)------//------//
                     uint16_t adc_val = get_AD(1);
@@ -882,7 +851,7 @@
 
                 if (get_time() >= tiempo)
                 {
-                    //------ Evaluación de estados térmicos ------
+                    //------evqluacion de estados termicos------//
                     if (temperatura <= _alarma_inferior)
                         pt100_estado = LOWER_LEVEL_ACTIVATION;
                     else if (temperatura >= _alarma_superior)
@@ -892,45 +861,51 @@
 
                     switch (pt100_estado)
                     {
-                        case LOWER_LEVEL_ACTIVATION:
-                            // 🔥 Muy frío → activa caloventor + ventilador + alarma
-                            PORTD |= (1 << CALOVENTOR) | (1 << VENTILADOR);
-                            PORTC |= (1 << ALARMA);
-                            break;
-
+                        case LOWER_LEVEL_ACTIVATION:    //? muy frio: activa caloventor + ventilador + alarma
+                        {
+                            set_bit(PORTD, CALOVENTOR);
+                            set_bit(PORTD, VENTILADOR);
+                            set_bit(PORTC, ALARMA);
+                        }break;
+                        
                         case T_DESEADA_ACTIVATION:
-                            if (temperatura < _hyste_inferior)
+                        {
+                            if (temperatura < _hyste_inferior)  
                             {
-                                // 🧊 Frío leve → caloventor + ventilador, sin alarma
-                                PORTD |= (1 << CALOVENTOR) | (1 << VENTILADOR);
-                                PORTC &= ~(1 << ALARMA);
+                                //? frio leve: caloventor + ventilador, sin alarma
+                                set_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
                             }
                             else if (temperatura >= _hyste_inferior && temperatura < temp_set)
                             {
-                                // ⚙️ Subiendo → mantener calefactor + ventilador
-                                PORTD |= (1 << CALOVENTOR) | (1 << VENTILADOR);
-                                PORTC &= ~(1 << ALARMA);
+                                //? subiendo: mantener calefactor + ventilador
+                                set_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
                             }
                             else if (temperatura >= temp_set && temperatura <= _hyste_superior)
                             {
-                                // 🟢 Normal → apaga caloventor, deja ventilador
-                                PORTD &= ~(1 << CALOVENTOR);
-                                PORTD |=  (1 << VENTILADOR);
-                                PORTC &= ~(1 << ALARMA);
+                                //? normal: apaga caloventor, deja ventilador
+                                reset_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
                             }
                             else if (temperatura > _hyste_superior && temperatura < _alarma_superior)
                             {
-                                // 🌡️ Calor leve → apaga todo (o solo ventilador, a gusto)
-                                PORTD &= ~((1 << CALOVENTOR) | (1 << VENTILADOR));
-                                PORTC &= ~(1 << ALARMA);
+                                //? calor leve: apaga todo (o solo ventilador)
+                                reset_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
                             }
-                            break;
+                        }break;
 
-                        case UPPER_LEVEL_ACTIVATION:
-                            // 🔥 Calor extremo → apaga todo y activa alarma
-                            PORTD &= ~((1 << CALOVENTOR) | (1 << VENTILADOR));
-                            PORTC |= (1 << ALARMA);
-                            break;
+                        case UPPER_LEVEL_ACTIVATION:    //? Calor extremo → apaga todo y activa alarma
+                        {
+                            reset_bit(PORTD, CALOVENTOR);
+                            reset_bit(PORTD, VENTILADOR);
+                            set_bit(PORTC, ALARMA);
+                        }break;
                     }
 
                     //------ Mostrar en pantalla ------
@@ -955,6 +930,13 @@
 
                     tiempo = get_time() + MUXomg;
                 }
+
+                if (n_button != APRETADO && est_ant_bot != SUELTO)
+                {
+                    // if (n_button != APRETADO && BOTON_1) numer_show ++;
+                    // if (n_button != APRETADO && BOTON_2) numer_show --;
+                    if (n_button != APRETADO && BOTON_4) flg_back = 1;;
+                }est_ant_bot = n_button;
 
             }
 
@@ -981,7 +963,7 @@ void mood_atum()
             {
                 LCD_SetCursor(2, 0);
                 _delay_us(30);
-                LCD_Msg2LCD("PARA EMPEZAR ");
+                LCD_Msg2LCD("PARA EMPEZAR    ");
 
                 LCD_SetCursor(1, 0);
                 LCD_Msg2LCD("GIRE EL ENCODER ");
@@ -991,7 +973,6 @@ void mood_atum()
             break;
         case MODO_MEDICION:
             {
-
                 LCD_SetCursor(1, 0);
                 _delay_us(30);
                 LCD_Msg2LCD("VER MEDICION <-- ");
@@ -1032,7 +1013,6 @@ void mood_atum()
         break;
     case F_CONFIGURANDO:    seteo_temp();
         break;
-    // case F_SIN_ELECCION:     // //    break;
     default:
         break;
     }
@@ -1040,12 +1020,12 @@ void mood_atum()
     if(flg_back == 1)
     {
         set_ = RESET;
-        flag_modo = 2;
+        flag_modo = RESET;
         flg_back = RESET;
     }
 
     // seteo_temp();
-//     adquisidor_temp();
+    // adquisidor_temp();
         //encoder_actualizar();
         
         select_ADC_ch(0);

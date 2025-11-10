@@ -23,7 +23,7 @@ int main()
 
 	/*Inicialización para manejo de LCD*/
 		LCD_Init(LCD_2LINE, LCD_CURSOROFF, LCD_5x8DOTS);
-		config_IO_lcd();
+		config_IO_lcd(); // para la placa, revisar si no se utilizará
 
 	/*Configuración de Puertos*/
 		LCD_Clear();

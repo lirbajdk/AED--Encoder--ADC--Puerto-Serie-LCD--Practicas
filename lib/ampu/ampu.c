@@ -42,8 +42,15 @@
 
         void config_IO_lcd() // lcd xd
         {
-            // DDRD &= ~0b00111100;
-            // PORTD |= 0b00111100;
+            // Configurar salidas
+            set_bit(DDRD, PD2);
+            set_bit(DDRD, PD3);
+            set_bit(DDRC, PC6);
+                
+            // Inicializar en bajo
+            reset_bit(PORTD, PD2);
+            reset_bit(PORTD, PD3);
+            reset_bit(PORTC, PC6);
         }
 
 /*********************************************************************************************************

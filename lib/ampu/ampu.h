@@ -19,6 +19,7 @@ extern "C" {
     //--------------------//
         #define set_bit(SFR, bit) SFR |= (1 << bit)         // bit en 1
         #define clear_bit(SFR, bit) SFR &= ~(1 << bit)      // bit en 0
+        #define reset_bit(SFR, bit) SFR &= ~(1 << bit)      // bit en 0
         #define read_bit(SFR, bit)   ((SFR >> bit) & 0x01)  // leer bit
         #define reverse_bit(SFR, bit) (SFR ^= (1 << bit))   // invertir bit
     //--------------------//
