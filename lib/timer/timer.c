@@ -29,7 +29,7 @@
     {
         tiempo++;
 
-        LCD_TicLCD ();
+        LCD_TicLCD();
 
     }
 
