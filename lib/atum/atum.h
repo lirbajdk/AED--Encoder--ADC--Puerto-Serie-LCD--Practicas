@@ -130,7 +130,7 @@ extern "C" {
     *****************************************************/
         #define MEMORIA_TEMP    0
                 #define ENTERO      0
-                #define DECIMAL     1 
+                #define DECIMAL_T     1 
 
         #define MEMORIA_HYST    1 
         #define MEMORIA_ALAR    2 
