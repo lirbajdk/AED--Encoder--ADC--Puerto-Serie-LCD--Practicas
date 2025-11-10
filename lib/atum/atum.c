@@ -150,13 +150,13 @@
             }
         }
 
-/*
-                static int16_t memoria_sets[3][2] =
+
+                static int16_t memoria_set[3][2] =
                 {
                 {0, 0},
                 {0, 0},
                 {0, 0}
-                };    */
+                };
 
 
         /*****************************************************************************************************
@@ -165,7 +165,7 @@
             /***************************************************
                 MEMORIA PARA LOS NIVELES TEMPERATURA
             ***************************************************/
-                static int16_t memoria_temp[2] ={0, 0};    
+                // static int16_t memoria_temp[2] ={0, 0};    
 
             /*************************************************************************************************
                 ELECCIÓN DE CUANTA TEMPERATURA
@@ -175,8 +175,8 @@
                     uint8_t enco_bot = estado_botn();
                     static uint8_t enco_bot_ant = 0;
                 
-                    int16_t val_enco_entero =  memoria_temp[0];   // parte entera
-                    int16_t val_enco_decimal = memoria_temp[1];   // parte decimal (0-9)
+                    int16_t val_enco_entero =  memoria_set[MEMORIA_TEMP][ENTERO];   // parte entera
+                    int16_t val_enco_decimal = memoria_set[MEMORIA_TEMP][DECIMAL];   // parte decimal (0-9)
                     // static float temperatura_final = 0.0;  // valor final (float)
                 
                     int16_t val_enco_temp = enco_get_temp(); // tu función de incremento encoder
@@ -199,12 +199,12 @@
                         {
                             case ENTEROS_TEMP:      //? Modo: modificar parte entera
                             {
-                                if (set_1ra_vez == SET) enco_set_temp(memoria_temp[0]);
+                                if (set_1ra_vez == SET) enco_set_temp(memoria_set[MEMORIA_TEMP][ENTERO]);
                                     
                                     val_enco_entero = val_enco_temp;
                                     set_1ra_vez = RESET;
                                 sprintf(str_cnt, "Set temp: %2d.%1d C ", val_enco_entero, val_enco_decimal);
-                                    memoria_temp[0] = val_enco_temp;
+                                    memoria_set[MEMORIA_TEMP][ENTERO] = val_enco_temp;
                             }break;
 
                             case DECIMALES_TEMP:    //? Modo: modificar parte decimal
@@ -215,7 +215,7 @@
                                 if (val_enco_temp < 0) val_enco_temp = 0;
                                 val_enco_decimal = val_enco_temp;
                                 sprintf(str_cnt, "Set temp: %2d.%1d C*", val_enco_entero, val_enco_decimal);
-                                memoria_temp[1] = val_enco_decimal;
+                                memoria_set[MEMORIA_TEMP][DECIMAL] = val_enco_decimal;
                             
                             }break;
 
@@ -243,8 +243,8 @@
                             {
                                 // temperatura_final = (float)val_enco_entero + ((float)val_enco_decimal / 10.0);
                                 // memoria_temp[0] = temperatura_final;
-                                memoria_temp[0] = val_enco_entero;
-                                memoria_temp[1] = val_enco_decimal;
+                                memoria_set[MEMORIA_TEMP][ENTERO] = val_enco_entero;
+                                memoria_set[MEMORIA_TEMP][DECIMAL] = val_enco_decimal;
                                     tiempo_confirmacion = get_time() + 1000;
                                 flg_tmpo_cnfir = SET;
                                 estado_seteo = 2;
@@ -331,7 +331,7 @@
             /***************************************************
                 MEMORIA PARA LOS NIVELES ALARMAS
             ***************************************************/
-                static uint16_t memoria_alar[2] ={0, 0};    
+                // static uint16_t memoria_alar[2] ={0, 0};    
 
             /*************************************************************************************************
                 ELECCIÓN DE CUAL NIVEL DE ALARMA Y CUANTO
@@ -432,7 +432,7 @@
                                 {
                                     tiempo_confirmacion = get_time() + 1000;
                                 
-                                    memoria_alar[0] = val_enco;
+                                    memoria_set[MEMORIA_ALAR][INFERIOR] = val_enco;
                                 
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "INF CONFIRMADO: " );
@@ -476,7 +476,7 @@
                                 {
                                 // val_enco = val_set_hyst_sup;
                                     tiempo_confirmacion = get_time() + 1000;
-                                        memoria_alar[1] = val_enco;                            
+                                        memoria_set[MEMORIA_ALAR][SUPERIOR] = val_enco;                            
 
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "SUP CONFIRMADO: " );
@@ -509,7 +509,7 @@
             /***************************************************
                 MEMORIA PARA LOS NIVELES HYSTERESIS
             ***************************************************/
-                static uint16_t memoria_hyst[2] ={0, 0};    
+                // static uint16_t memoria_hyst[2] ={0, 0};    
 
             /*************************************************************************************************
                 ELECCIÓN DE CUAL NIVEL DE HYSTERESIS Y CUANTO
@@ -608,7 +608,7 @@
                                 {
                                     tiempo_confirmacion = get_time() + 1000;
                                 
-                                    memoria_hyst[0] = val_enco;
+                                    memoria_set[MEMORIA_HYST][INFERIOR] = val_enco;
                                 
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "INF CONFIRMADO: " );
@@ -652,7 +652,7 @@
                                 {
                                 // val_enco = val_set_hyst_sup;
                                     tiempo_confirmacion = get_time() + 1000;
-                                        memoria_hyst[1] = val_enco;                            
+                                        memoria_set[MEMORIA_HYST][SUPERIOR] = val_enco;                            
 
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "SUP CONFIRMADO: " );
@@ -903,14 +903,14 @@
 
                         // char str_1[20];
                         // memset(str_1,0,sizeof(str_1));
-                        // sprintf(&str_1[0], " VALOR: %2d       ", memoria_hyst[0] );
+                        // sprintf(&str_1[0], " VALOR: %2d       ", memoria_set[MEMORIA_HYST][INFERIOR] );
                         // LCD_SetCursor(1,0);
                         // _delay_ms(1);
                         // LCD_Msg2LCD( &str_1[0] );
                         // 
                         // char str_2[20];
                         // memset(str_2,0,sizeof(str_2));
-                        // sprintf(&str_2[0], " VALOR: %2d       ", memoria_hyst[1]);
+                        // sprintf(&str_2[0], " VALOR: %2d       ", memoria_set[MEMORIA_HYST][SUPERIOR]);
                         // LCD_SetCursor(2,0);
                         // _delay_ms(1);
                         // LCD_Msg2LCD( &str_2[0] );
@@ -924,11 +924,11 @@
                 float temperatura = (Rpt100 - 100.0) / 0.00385; // °C aproximado
 
                 //------ Límites ------
-                float Tset   = (float)memoria_temp[0];
-                float Hinf   = memoria_hyst[0];   // margen inferior
-                float Hsup   = memoria_hyst[1];   // margen superior
-                float Ainf   = memoria_alar[0];  // alarma inferior
-                float Asup   = memoria_alar[1];  // alarma superior
+                float Tset   = (float)memoria_set[MEMORIA_TEMP][ENTERO];
+                float Hinf   = memoria_set[MEMORIA_HYST][INFERIOR];   // margen inferior
+                float Hsup   = memoria_set[MEMORIA_HYST][SUPERIOR];   // margen superior
+                float Ainf   = memoria_set[MEMORIA_ALAR][INFERIOR];  // alarma inferior
+                float Asup   = memoria_set[MEMORIA_ALAR][SUPERIOR];  // alarma superior
 
                 float T_lowAlarm  = Tset - Ainf;
                 float T_lowHyst   = Tset - Hinf;
@@ -994,13 +994,16 @@
                     memset(str1, 0, sizeof(str1));
                     memset(str2, 0, sizeof(str2));
 
-                    sprintf(str1, "T=%.1fC   Set=%d.%dC   ", temperatura, memoria_temp[0], memoria_temp[1]);
+                sprintf(str1, "T=%.1fC   Set=%d.%dC   ", temperatura,   memoria_set[MEMORIA_TEMP][ENTERO], 
+                                                                        memoria_set[MEMORIA_TEMP][DECIMAL]);
                     LCD_SetCursor(1, 0);
                     _delay_ms(1);
                     LCD_Msg2LCD(str1);
 
-                    sprintf(str2, "H:%d/%d   A:%d/%d  ", memoria_hyst[0], memoria_hyst[1],
-                                                      memoria_alar[0], memoria_alar[1]);
+                    sprintf(str2, "H:%d/%d   A:%d/%d  ",    memoria_set[MEMORIA_HYST][INFERIOR], 
+                                                            memoria_set[MEMORIA_HYST][SUPERIOR],
+                                                            memoria_set[MEMORIA_ALAR][INFERIOR], 
+                                                            memoria_set[MEMORIA_ALAR][INFERIOR]);
                     LCD_SetCursor(2, 0);
                     _delay_ms(1);
                     LCD_Msg2LCD(str2);
