@@ -32,6 +32,14 @@ extern "C" {
     #define MAX_MEMORIA 6
     #define TIEMPO_FINAL 10000
     #define SPEED_DES 50 // velocidad del descuento
+
+    
+    #define LIMITE_SUPERIOR_TEMPERATURA 100 // velocidad del descuento
+    #define LIMITE_INFERIOR_TEMPERATURA -100 // velocidad del descuento
+    #define LIMITE_SUPERIOR_HYSTERESIS 30 // velocidad del descuento
+    #define LIMITE_INFERIOR_HYSTERESIS 0 // velocidad del descuento
+    #define LIMITE_SUPERIOR_ALARMAS 30 // velocidad del descuento
+    #define LIMITE_INFERIOR_ALARMAS 0 // velocidad del descuento
     #define VALOR_LIM 11 // velocidad del descuento
 
 /*********************************************************************************************************
@@ -71,24 +79,31 @@ extern "C" {
      ****------FUCIONES RELACIONADAS AL GIRO-----
     *****************************************************/
         /*************************************************
-         ****------GRUPO UNO-----
+         ****------GRUPO I-----
         *************************************************/
             void sistema_reloj(int8_t a);
             uint16_t encoder_actualizar(void);
 
         /*************************************************
-         ****------GRUPO DOS-----
+         ****------GRUPO II-----
         *************************************************/
             void sistema_sube_baja(int8_t snt_g);
             uint8_t enco_get_hyst(void);
             void enco_set_hyst(uint8_t hyst);
 
         /*************************************************
-         ****------GRUPO DOS-----
+         ****------GRUPO III-----
         *************************************************/
             void sistema_sube_baja_alar(int8_t snt_g);
             uint8_t enco_get_alar(void);
-            void enco_set_alar(uint8_t alar);
+            void enco_set_alar(uint8_t alar);        
+            
+        /*************************************************
+         ****------GRUPO IV-----
+        *************************************************/
+            void sistema_sube_baja_temp(int8_t snt_g);
+            int8_t enco_get_temp(void);
+            void enco_set_temp(uint8_t temp);
 
 
 /*********************************************************************************************************

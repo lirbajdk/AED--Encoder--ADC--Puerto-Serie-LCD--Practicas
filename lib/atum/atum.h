@@ -106,10 +106,36 @@ extern "C" {
         #define ALAR_INF -1
         #define ALAR_SIN_DEF 0
         #define ALAR_SUP 1
+
+                #define A_SIN_SELEC 0
+                #define A_I_SELEC 1 
+                #define A_S_SELEC 2
+
+    /*****************************************************
+        SETEO DE TEMPERATURAS
+    *****************************************************/
+        #define TEMP_NO_DEF 0
+        #define TEMP_SI_DEF 1
         
                 #define A_SIN_SELEC 0
                 #define A_I_SELEC 1 
                 #define A_S_SELEC 2
+        
+        #define ENTEROS_TEMP 0 
+        #define DECIMALES_TEMP 1
+        #define CONFIRMADOS_TEMP 2
+
+    /*****************************************************
+        MEMORIAS BROOOOOO
+    *****************************************************/
+        #define MEMORIA_TEMP    0
+                #define ENTERO      0
+                #define DECIMAL     1 
+
+        #define MEMORIA_HYST    1 
+        #define MEMORIA_ALAR    2 
+                #define INFERIOR    0
+                #define SUPERIOR    1
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -167,6 +193,11 @@ extern "C" {
                 CONFIGURACIÓN ESPECIFICA ALARMAS
             *********************************************/ 
                 void elegir_alar(int8_t alar_sup_or_inf);
+
+            /*********************************************
+                CONFIGURACIÓN ESPECIFICA TEMPERATURA
+            *********************************************/ 
+                void elegir_temp();//int8_t alar_sup_or_inf);
 
     /*****************************************************
         FUCIONES DE PRUEBA

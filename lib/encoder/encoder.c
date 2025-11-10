@@ -152,11 +152,11 @@
             }
     ////////////////////////////////////////////////////////
     /***************************************************************
-     ------GRUPO_1-----GRUPO_1-----GRUPO_1-----GRUPO_1-----
+    *! ------GRUPO_1-----GRUPO_1-----GRUPO_1-----GRUPO_1-----
     ***************************************************************/
-        /***********************************************************
+        /*******************************************************
          ------LECTOR DE SENTIDO DE GIRO Y AUMENTADOR-----
-        ***********************************************************/
+        *******************************************************/
            void sistema_reloj(int8_t snt_g) // snt_g = sentido de giro
            {
                if (snt_g > 0) // giro horario
@@ -177,9 +177,9 @@
                }
            }
 
-        /***********************************************************
+        /*******************************************************
          ------FUCNION MANDADA PARA ROTACIONES------
-        ***********************************************************/
+        *******************************************************/
             uint16_t encoder_actualizar(void)
             {
                 cli();
@@ -221,11 +221,11 @@
             }
 
     /***************************************************************
-     ------GRUPO_2-----GRUPO_2-----GRUPO_2-----GRUPO_2-----
+    *! ------GRUPO_2-----GRUPO_2-----GRUPO_2-----GRUPO_2-----H
     ***************************************************************/
-        /***********************************************************
+        /*******************************************************
          ------LECTOR DE SENTIDO DE GIRO Y AUMENTADOR-----
-        ***********************************************************/
+        *******************************************************/
             /////////////////////////////
                 static uint8_t valor_hyst = 0;
             /////////////////////////////
@@ -233,19 +233,19 @@
             {
                 if (snt_g > 0) // giro horario
                 {
-                    if (valor_hyst < VALOR_LIM) // limite max
+                    if (valor_hyst < LIMITE_SUPERIOR_HYSTERESIS) // limite max
                         valor_hyst++;
                 }
                 else if (snt_g < 0) // giro antihorario
                 {
-                    if (valor_hyst > 0) // limite min
+                    if (valor_hyst > LIMITE_INFERIOR_HYSTERESIS) // limite min
                         valor_hyst--;
                 }
             }
         
-        /***********************************************************
+        /*******************************************************
          ------FUCNION MANDADA PARA ROTACIONES------
-        ***********************************************************/
+        *******************************************************/
             uint8_t enco_get_hyst(void)
             {
                 cli();
@@ -277,17 +277,20 @@
                 return valor_hyst;
             }
 
+        /*******************************************************
+         ------FUCNION PA SETEAR/REINICIAR------
+        *******************************************************/
             void enco_set_hyst(uint8_t set)
             {
                 valor_hyst = set;
             }
  
     /***************************************************************
-     ------GRUPO_2-----GRUPO_2-----GRUPO_2-----GRUPO_2-----
+    *! ------GRUPO_3-----GRUPO_3-----GRUPO_3-----GRUPO_3-----A
     ***************************************************************/
-        /***********************************************************
+        /*******************************************************
          ------LECTOR DE SENTIDO DE GIRO Y AUMENTADOR-----
-        ***********************************************************/
+        *******************************************************/
             /////////////////////////////
                 static uint8_t valor_alar = 0;
             /////////////////////////////
@@ -295,19 +298,19 @@
             {
                 if (snt_g > 0) // giro horario
                 {
-                    if (valor_alar < VALOR_LIM) // limite max
+                    if (valor_alar < LIMITE_SUPERIOR_ALARMAS) // limite max
                         valor_alar++;
                 }
                 else if (snt_g < 0) // giro antihorario
                 {
-                    if (valor_alar > 0) // limite min
+                    if (valor_alar > LIMITE_INFERIOR_ALARMAS) // limite min
                         valor_alar--;
                 }
             }
         
-        /***********************************************************
+        /*******************************************************
          ------FUCNION MANDADA PARA ROTACIONES------
-        ***********************************************************/
+        *******************************************************/
             uint8_t enco_get_alar(void)
             {
                 cli();
@@ -339,10 +342,78 @@
                 return valor_alar;
             }
 
+        /*******************************************************
+         ------FUCNION PA SETEAR/REINICIAR------
+        *******************************************************/
             void enco_set_alar(uint8_t set)
             {
                 valor_alar = set;
             }            
+
+    /***************************************************************
+    *! ------GRUPO_4-----GRUPO_4-----GRUPO_4-----GRUPO_4-----T
+    ***************************************************************/
+        /*******************************************************
+         ------LECTOR DE SENTIDO DE GIRO Y AUMENTADOR-----
+        *******************************************************/
+            /////////////////////////////
+                static int16_t valor_temp = 0;
+            /////////////////////////////
+            void sistema_sube_baja_temp(int8_t snt_g) // snt_g = sentido de giro
+            {
+                if (snt_g > 0) // giro horario
+                {
+                    if (valor_temp < LIMITE_SUPERIOR_TEMPERATURA) // limite max
+                        valor_temp++;
+                }
+                else if (snt_g < 0) // giro antihorario
+                {
+                    if (valor_temp > LIMITE_INFERIOR_TEMPERATURA) // limite min
+                        valor_temp--;
+                }
+            }
+        
+        /*******************************************************
+         ------FUCNION MANDADA PARA ROTACIONES------
+        *******************************************************/
+            int8_t enco_get_temp(void)
+            {
+                cli();
+                uint8_t current_count = encoder_count;
+                sei();
+                            static uint32_t tiempo = 0;
+            
+                if (get_time() >= tiempo) //&& (numero_g == 0 && corriendo == 1))
+                {
+                    switch (current_count)
+                    {
+                        case 0: // Giro antihorario
+                        {   
+                            sistema_sube_baja_temp(-1);
+                            encoder_count = 2;
+                            // mostrar_numero_LCD();
+                        }break;
+                    
+                        case 1: // Giro horario
+                        {    
+                            sistema_sube_baja_temp(1);
+                            encoder_count = 2;
+                            // mostrar_numero_LCD();
+                        }break;
+                        case 2: break;
+                    }
+                    tiempo = get_time() + MUXomg;   
+                }
+                return valor_temp;
+            }
+
+        /*******************************************************
+         ------FUCNION PA SETEAR/REINICIAR------
+        *******************************************************/
+            void enco_set_temp(uint8_t set)
+            {
+                valor_temp = set;
+            }     
 
 /*********************************************************************************************************
  -----FUNCION PRUEBA PARA ENCODER----- (llamar en la funcion "encoder_actualizador" par alas pruebas)
