@@ -919,8 +919,8 @@ uint8_t temp_dec = (uint8_t)((temp_f - temp_ent) * 10); // un decimal
 
 if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-sprintf(str1, "T=%dC Set=%d.%dC", 
-        (uint8_t)temperatura,// temp_ent,// temp_dec, 
+sprintf(str1, "T=%2.fC Set=%d.%dC", 
+        temp_f,// temp_ent,// temp_dec, 
         memoria_set[MEMORIA_TEMP][ENTERO], 
         memoria_set[MEMORIA_TEMP][DECIMAL_T]);
 
