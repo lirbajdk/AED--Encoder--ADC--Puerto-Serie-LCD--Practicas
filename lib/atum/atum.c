@@ -814,7 +814,7 @@
         /*****************************************************
          ****------MEDIDOR/RANGOS/TEMPERATURA-----
         *****************************************************/            
-  /*          void adquisidor_temp()
+            void adquisidor_temp()
             {
                 static sensor_rtd_t pt100_estado = 0;
 
@@ -919,8 +919,8 @@ uint8_t temp_dec = (uint8_t)((temp_f - temp_ent) * 10); // un decimal
 
 if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-sprintf(str1, "T=%d.%dC Set=%d.%dC", 
-        temp_ent, temp_dec, 
+sprintf(str1, "T=%dC Set=%d.%dC", 
+        (uint8_t)temperatura,// temp_ent,// temp_dec, 
         memoria_set[MEMORIA_TEMP][ENTERO], 
         memoria_set[MEMORIA_TEMP][DECIMAL_T]);
 
@@ -953,8 +953,8 @@ LCD_Msg2LCD(str2);
                     if (n_button != APRETADO && BOTON_4) flg_back = 1;;
                 }est_ant_bot = n_button;
 
-            }*/
-
+            }
+/*
             void adquisidor_temp(void)
             {
                 static sensor_rtd_t pt100_estado = 0;
@@ -973,21 +973,18 @@ LCD_Msg2LCD(str2);
                 // Rpt100 = R_FIJA * Vout / (VCC - Vout)
                 // Vout = adc_val * VCC / ADC_RES
             
-                uint32_t Vout_mV = (uint32_t)adc_val * 5000UL / 1023UL; // mV
-                uint32_t Rpt100_mOhm = (1000UL * Vout_mV) / (5000UL - Vout_mV); // ohms
-                int32_t temp_d = ((int32_t)Rpt100_mOhm - 100) * 1000 / 385; // décimas °C (≈*10)
+                uint32_t Vout_mV = (uint32_t)adc_val * 5000 / 1023; // mV
+                uint32_t Rpt100_mOhm = (1000 * Vout_mV) / (5000 - Vout_mV); // ohms
+                uint32_t temp_d = ((int32_t)Rpt100_mOhm - 100) * 1000 / 385; // décimas °C (≈*10)
             
                 //------ Límites ------
-                int16_t temp_set_d = (memoria_set[MEMORIA_TEMP][ENTERO] * 10) + memoria_set[MEMORIA_TEMP][DECIMAL_T];
-                int16_t hyst_inf_d = memoria_set[MEMORIA_HYST][INFERIOR] * 10;
-                int16_t hyst_sup_d = memoria_set[MEMORIA_HYST][SUPERIOR] * 10;
-                int16_t alar_inf_d = memoria_set[MEMORIA_ALAR][INFERIOR] * 10;
-                int16_t alar_sup_d = memoria_set[MEMORIA_ALAR][SUPERIOR] * 10;
-            
-                int16_t _alarma_inferior_d = temp_set_d - alar_inf_d;
-                int16_t _hyste_inferior_d  = temp_set_d - hyst_inf_d;
-                int16_t _hyste_superior_d  = temp_set_d + hyst_sup_d;
-                int16_t _alarma_superior_d = temp_set_d + alar_sup_d;
+
+                uint16_t _temp_set_d = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T];
+
+                uint16_t _alarma_inferior_d = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T] - memoria_set[MEMORIA_ALAR][INFERIOR];
+                uint16_t _hyste_inferior_d  = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T] - memoria_set[MEMORIA_HYST][INFERIOR];
+                uint16_t _hyste_superior_d  = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T] + memoria_set[MEMORIA_HYST][SUPERIOR];
+                uint16_t _alarma_superior_d = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T] + memoria_set[MEMORIA_ALAR][SUPERIOR];
             
                 if (get_time() >= tiempo)
                 {
@@ -1014,13 +1011,13 @@ LCD_Msg2LCD(str2);
                                 set_bit(PORTD, VENTILADOR);
                                 reset_bit(PORTC, ALARMA);
                             }
-                            else if (temp_d >= _hyste_inferior_d && temp_d < temp_set_d)
+                            else if (temp_d >= _hyste_inferior_d && temp_d < _temp_set_d)
                             {
                                 set_bit(PORTD, CALOVENTOR);
                                 set_bit(PORTD, VENTILADOR);
                                 reset_bit(PORTC, ALARMA);
                             }
-                            else if (temp_d >= temp_set_d && temp_d <= _hyste_superior_d)
+                            else if (temp_d >= _temp_set_d && temp_d <= _hyste_superior_d)
                             {
                                 reset_bit(PORTD, CALOVENTOR);
                                 set_bit(PORTD, VENTILADOR);
@@ -1035,9 +1032,9 @@ LCD_Msg2LCD(str2);
                             break;
                         
                         case UPPER_LEVEL_ACTIVATION:
-                            reset_bit(PORTD, CALOVENTOR);
-                            reset_bit(PORTD, VENTILADOR);
-                            set_bit(PORTC, ALARMA);
+                                reset_bit(PORTD, CALOVENTOR);
+                                reset_bit(PORTD, VENTILADOR);
+                                set_bit(PORTC, ALARMA);
                             break;
                     }
                 
@@ -1047,19 +1044,19 @@ LCD_Msg2LCD(str2);
                     memset(str1, 0, sizeof(str1));
                     memset(str2, 0, sizeof(str2));
                 
-                    int16_t temp_ent = temp_d / 10;
-                    int16_t temp_dec = abs(temp_d % 10);
+                    uint16_t temp_ent = temp_d / 10;
+                    uint16_t temp_dec = abs(temp_d % 10);
                 
-                    sprintf(str1, "T=%d.%dC Set=%d.%dC", 
-                            temp_ent, temp_dec, 
+                    sprintf(&str1[0], "T=%dC Set=%d.%dC", 
+                            temp_d,// temp_ent, temp_dec, 
                             memoria_set[MEMORIA_TEMP][ENTERO],
                             memoria_set[MEMORIA_TEMP][DECIMAL_T]);
                     
                     LCD_SetCursor(1, 0);
                     _delay_ms(1);
-                    LCD_Msg2LCD(str1);
+                    LCD_Msg2LCD(&str1[0]);
                     
-                    sprintf(str2, "H:%d|%d A:%d|%d", 
+                    sprintf(&str2[0], "H:%d/%d   A:%d/%d", 
                             memoria_set[MEMORIA_HYST][INFERIOR],
                             memoria_set[MEMORIA_HYST][SUPERIOR],
                             memoria_set[MEMORIA_ALAR][INFERIOR],
@@ -1067,7 +1064,7 @@ LCD_Msg2LCD(str2);
                     
                     LCD_SetCursor(2, 0);
                     _delay_ms(1);
-                    LCD_Msg2LCD(str2);
+                    LCD_Msg2LCD(&str2[0]);
                     
                     tiempo = get_time() + MUXomg;
                 }
@@ -1080,7 +1077,7 @@ LCD_Msg2LCD(str2);
                 }
                 est_ant_bot = n_button;
             }
-
+*/
 
 
 
