@@ -10,15 +10,16 @@
     #include "manjo_lcd.h"
     #include "stdio.h"
     #include "stdlib.h"
+    #include "promm.h"
     #include "debouncing.h"
     #include <util/delay.h>
 
 /*********************************************************************************************************
  ****------DEFINES-----
 *********************************************************************************************************/
-    #define VCC           5000.0      // mV
-    #define R_FIJA        100.0       // resistencia del divisor
-    #define ADC_RES       1023.0
+    #define VCC           500      // mV
+    #define R_FIJA        100       // resistencia del divisor
+    #define ADC_RES       1023
 
     #define CALOVENTOR    PD2
     #define VENTILADOR    PD3
@@ -162,13 +163,13 @@
 
 
             /***************************************************
-                SISTEMA DE MEMORIA
+                SISTEMA DE MEMORIA (inicialmente con un default)
             ***************************************************/
                 static int16_t memoria_set[3][2] =
                 {                    
-                    {0, 0}, //~ TEMPWERATURA
-                    {0, 0}, //~ ALARMAS
-                    {0, 0}  //~ HYSTERESIS
+                    {27, 8}, //~ TEMPWERATURA
+                    {5, 6}, //~ ALARMAS
+                    {3, 3}  //~ HYSTERESIS
                 };
 
 
@@ -813,7 +814,7 @@
         /*****************************************************
          ****------MEDIDOR/RANGOS/TEMPERATURA-----
         *****************************************************/            
-            void adquisidor_temp()
+  /*          void adquisidor_temp()
             {
                 static sensor_rtd_t pt100_estado = 0;
 
@@ -824,7 +825,7 @@
                     static uint16_t est_ant_bot = 0;
                 //------//-------------------//------//
                 //------//------POTENCIOMETRO------//------//
-                    // uint16_t poto_sf = (uint32_t)get_AD(2) * 5000 / 1023; // mV
+                    // uint16_t poto_sf = (uint32_t)get_AD(1);// * 5000 / 1023; // mV
                     // uint16_t pote = media_movil(poto_sf); // poto_sf; //
                 //------//-------------------------//------//
 
@@ -833,7 +834,7 @@
                     uint16_t adc_val = get_AD(1);
                     float Vout = (adc_val * VCC) / ADC_RES;         // en mV
                     float Rpt100 = R_FIJA * (Vout / (VCC - Vout));  // ohms
-                    float temperatura = (Rpt100 - 100.0) / 0.00385; // °C aproximado
+                    float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
                 //------//------------------------------//------//
                 //------//------Límites------//------//
                     float temp_set   = (float)memoria_set[MEMORIA_TEMP][ENTERO] + ((float)memoria_set[MEMORIA_TEMP][DECIMAL_T] / 10);
@@ -907,37 +908,180 @@
                         }break;
                     }
 
-                    //------ Mostrar en pantalla ------
-                    char str1[20];
-                    char str2[20];
-                    memset(str1, 0, sizeof(str1));
-                    memset(str2, 0, sizeof(str2));
+//------ Mostrar en pantalla ------
+char str1[20];
+memset(str1, 0, sizeof(str1));
 
-                sprintf(str1, "T=%.1fC   Set=%d.%dC   ", temperatura,   memoria_set[MEMORIA_TEMP][ENTERO], 
-                                                                        memoria_set[MEMORIA_TEMP][DECIMAL_T]);
-                    LCD_SetCursor(1, 0);
-                    _delay_ms(1);
-                    LCD_Msg2LCD(str1);
+//--- Separar temperatura en parte entera y decimal ---
+float temp_f = media_movil(temperatura);   // suavizado
+int16_t temp_ent = (int16_t)temp_f;
+uint8_t temp_dec = (uint8_t)((temp_f - temp_ent) * 10); // un decimal
 
-                    sprintf(str2, "H:%d/%d   A:%d/%d  ",    memoria_set[MEMORIA_HYST][INFERIOR], 
-                                                            memoria_set[MEMORIA_HYST][SUPERIOR],
-                                                            memoria_set[MEMORIA_ALAR][INFERIOR], 
-                                                            memoria_set[MEMORIA_ALAR][SUPERIOR]);
-                    LCD_SetCursor(2, 0);
-                    _delay_ms(1);
-                    LCD_Msg2LCD(str2);
+if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
+
+sprintf(str1, "T=%d.%dC Set=%d.%dC", 
+        temp_ent, temp_dec, 
+        memoria_set[MEMORIA_TEMP][ENTERO], 
+        memoria_set[MEMORIA_TEMP][DECIMAL_T]);
+
+LCD_SetCursor(1, 0);
+_delay_ms(1);
+LCD_Msg2LCD(str1);
+
+
+//------ Segunda línea ------
+char str2[20];
+memset(str2, 0, sizeof(str2));
+
+sprintf(str2, "H:%d|%d A:%d|%d",    
+        memoria_set[MEMORIA_HYST][INFERIOR], 
+        memoria_set[MEMORIA_HYST][SUPERIOR],
+        memoria_set[MEMORIA_ALAR][INFERIOR], 
+        memoria_set[MEMORIA_ALAR][SUPERIOR]);
+
+LCD_SetCursor(2, 0);
+_delay_ms(1);
+LCD_Msg2LCD(str2);
 
                     tiempo = get_time() + MUXomg;
                 }
 
-                if (n_button != APRETADO && est_ant_bot != SUELTO)
+                if (n_button != APRETADO && est_ant_bot != APRETADO)
                 {
                     // if (n_button != APRETADO && BOTON_1) numer_show ++;
                     // if (n_button != APRETADO && BOTON_2) numer_show --;
                     if (n_button != APRETADO && BOTON_4) flg_back = 1;;
                 }est_ant_bot = n_button;
 
+            }*/
+
+            void adquisidor_temp(void)
+            {
+                static sensor_rtd_t pt100_estado = 0;
+                static uint32_t tiempo = 0;
+            
+                //------ BOTONES ------
+                uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+                static uint16_t est_ant_bot = 0;
+            
+                //------ Lectura ADC (PT100) ------
+                uint16_t adc_val = get_AD(1);
+            
+                // Evitamos usar float → todo en enteros escalados
+                // Supongamos VCC = 5000 mV, ADC_RES = 1023, R_FIJA = 1000 Ω
+                // temperatura (°C*10) = ((Rpt100 - 100) / 0.00385) * 10
+                // Rpt100 = R_FIJA * Vout / (VCC - Vout)
+                // Vout = adc_val * VCC / ADC_RES
+            
+                uint32_t Vout_mV = (uint32_t)adc_val * 5000UL / 1023UL; // mV
+                uint32_t Rpt100_mOhm = (1000UL * Vout_mV) / (5000UL - Vout_mV); // ohms
+                int32_t temp_d = ((int32_t)Rpt100_mOhm - 100) * 1000 / 385; // décimas °C (≈*10)
+            
+                //------ Límites ------
+                int16_t temp_set_d = (memoria_set[MEMORIA_TEMP][ENTERO] * 10) + memoria_set[MEMORIA_TEMP][DECIMAL_T];
+                int16_t hyst_inf_d = memoria_set[MEMORIA_HYST][INFERIOR] * 10;
+                int16_t hyst_sup_d = memoria_set[MEMORIA_HYST][SUPERIOR] * 10;
+                int16_t alar_inf_d = memoria_set[MEMORIA_ALAR][INFERIOR] * 10;
+                int16_t alar_sup_d = memoria_set[MEMORIA_ALAR][SUPERIOR] * 10;
+            
+                int16_t _alarma_inferior_d = temp_set_d - alar_inf_d;
+                int16_t _hyste_inferior_d  = temp_set_d - hyst_inf_d;
+                int16_t _hyste_superior_d  = temp_set_d + hyst_sup_d;
+                int16_t _alarma_superior_d = temp_set_d + alar_sup_d;
+            
+                if (get_time() >= tiempo)
+                {
+                    //------ Evaluación de estados ------
+                    if (temp_d <= _alarma_inferior_d)
+                        pt100_estado = LOWER_LEVEL_ACTIVATION;
+                    else if (temp_d >= _alarma_superior_d)
+                        pt100_estado = UPPER_LEVEL_ACTIVATION;
+                    else
+                        pt100_estado = T_DESEADA_ACTIVATION;
+                
+                    switch (pt100_estado)
+                    {
+                        case LOWER_LEVEL_ACTIVATION:
+                            set_bit(PORTD, CALOVENTOR);
+                            set_bit(PORTD, VENTILADOR);
+                            set_bit(PORTC, ALARMA);
+                            break;
+                    
+                        case T_DESEADA_ACTIVATION:
+                            if (temp_d < _hyste_inferior_d)
+                            {
+                                set_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
+                            }
+                            else if (temp_d >= _hyste_inferior_d && temp_d < temp_set_d)
+                            {
+                                set_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
+                            }
+                            else if (temp_d >= temp_set_d && temp_d <= _hyste_superior_d)
+                            {
+                                reset_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
+                            }
+                            else if (temp_d > _hyste_superior_d && temp_d < _alarma_superior_d)
+                            {
+                                reset_bit(PORTD, CALOVENTOR);
+                                set_bit(PORTD, VENTILADOR);
+                                reset_bit(PORTC, ALARMA);
+                            }
+                            break;
+                        
+                        case UPPER_LEVEL_ACTIVATION:
+                            reset_bit(PORTD, CALOVENTOR);
+                            reset_bit(PORTD, VENTILADOR);
+                            set_bit(PORTC, ALARMA);
+                            break;
+                    }
+                
+                    //------ Mostrar en pantalla ------
+                    char str1[20];
+                    char str2[20];
+                    memset(str1, 0, sizeof(str1));
+                    memset(str2, 0, sizeof(str2));
+                
+                    int16_t temp_ent = temp_d / 10;
+                    int16_t temp_dec = abs(temp_d % 10);
+                
+                    sprintf(str1, "T=%d.%dC Set=%d.%dC", 
+                            temp_ent, temp_dec, 
+                            memoria_set[MEMORIA_TEMP][ENTERO],
+                            memoria_set[MEMORIA_TEMP][DECIMAL_T]);
+                    
+                    LCD_SetCursor(1, 0);
+                    _delay_ms(1);
+                    LCD_Msg2LCD(str1);
+                    
+                    sprintf(str2, "H:%d|%d A:%d|%d", 
+                            memoria_set[MEMORIA_HYST][INFERIOR],
+                            memoria_set[MEMORIA_HYST][SUPERIOR],
+                            memoria_set[MEMORIA_ALAR][INFERIOR],
+                            memoria_set[MEMORIA_ALAR][SUPERIOR]);
+                    
+                    LCD_SetCursor(2, 0);
+                    _delay_ms(1);
+                    LCD_Msg2LCD(str2);
+                    
+                    tiempo = get_time() + MUXomg;
+                }
+            
+                //------ Botones ------
+                if (n_button != APRETADO && est_ant_bot != APRETADO)
+                {
+                    if (n_button != APRETADO && BOTON_4)
+                        flg_back = 1;
+                }
+                est_ant_bot = n_button;
             }
+
+
 
 
 void mood_atum()
@@ -948,9 +1092,9 @@ void mood_atum()
     
         // uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         uint8_t enco_bot = !estado_botn();
-        static uint8_t enco_bot_ant = 0;
+        // static uint8_t enco_bot_ant = 0;
 
-        static uint16_t flag_modo = 2;
+        static uint16_t flag_modo = 0;
         // static uint8_t flag_modo_ant = 0;
         static uint8_t set_ = 0;
 
@@ -981,11 +1125,11 @@ void mood_atum()
                 LCD_Msg2LCD("CONFIGURAR       ");
 
                 // si se presiona el eje cambio al modo 
-                if (enco_bot && enco_bot_ant == 0)
+                if (enco_bot)
                 {
                     flag_modo = F_MIDIENDO;
                     set_ = SETEADO;
-                }enco_bot_ant= enco_bot;
+                }//enco_bot_ant= enco_bot;
             }
             break;
         case MODO_CONFIGURAR:

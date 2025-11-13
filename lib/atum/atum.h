@@ -170,7 +170,7 @@ extern "C" {
     *****************************************************/
         uint16_t desired_temperature();//uint16_t n);
 
-
+void my_dtostrf(float val, char *buf);
         /*************************************************
             FUCIONES CONFIGURACIONES
         *************************************************/
