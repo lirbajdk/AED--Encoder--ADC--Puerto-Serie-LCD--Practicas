@@ -814,6 +814,121 @@
         /*****************************************************
          ****------MEDIDOR/RANGOS/TEMPERATURA-----
         *****************************************************/            
+
+
+
+        /*
+        void adquisidor_temp() {
+    static sensor_rtd_t pt100_estado = T_DESEADA_ACTIVATION;  // Inicializar en estado deseado
+    static uint32_t tiempo = 0;
+    
+    //------//------BOTONES------//------//
+    uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+    static uint16_t est_ant_bot = 0;
+    //------//-------------------//------//
+    
+    //------//------Lectura ADC (PT100)------//------//
+    uint16_t adc_val = get_AD(1);
+    float Vout = (adc_val * VCC) / ADC_RES;  // en mV
+    float Rpt100 = R_FIJA * (Vout / (VCC - Vout));  // ohms
+    float temperatura = (Rpt100 - 100) / 0.385;  // °C aproximado (corrigiendo coeficiente a 0.385 para PT100 estándar)
+    //------//------------------------------//------//
+    
+    //------//------Límites------//------//
+    float temp_set = (float)memoria_set[MEMORIA_TEMP][ENTERO] + ((float)memoria_set[MEMORIA_TEMP][DECIMAL_T] / 10);
+    float hyst_inf = memoria_set[MEMORIA_HYST][INFERIOR];  // margen inferior
+    float hyst_sup = memoria_set[MEMORIA_HYST][SUPERIOR];  // margen superior
+    float alar_inf = memoria_set[MEMORIA_ALAR][INFERIOR];  // alarma inferior
+    float alar_sup = memoria_set[MEMORIA_ALAR][SUPERIOR];  // alarma superior
+    float _alarma_inferior = temp_set - alar_inf;
+    float _hyste_inferior = temp_set - hyst_inf;
+    float _hyste_superior = temp_set + hyst_sup;
+    float _alarma_superior = temp_set + alar_sup;
+    //------//-------------------//------//
+    
+    if (get_time() >= tiempo) {
+        //------evaluacion de estados termicos------//
+        if (temperatura <= _alarma_inferior)
+            pt100_estado = LOWER_LEVEL_ACTIVATION;
+        else if (temperatura >= _alarma_superior)
+            pt100_estado = UPPER_LEVEL_ACTIVATION;
+        else
+            pt100_estado = T_DESEADA_ACTIVATION;
+        
+        switch (pt100_estado) {
+            case LOWER_LEVEL_ACTIVATION:  //? muy frio: activa caloventor + ventilador + alarma
+                set_bit(&PORTD, CALOVENTOR);
+                set_bit(&PORTD, VENTILADOR);
+                set_bit(&PORTC, ALARMA);
+                break;
+            
+            case T_DESEADA_ACTIVATION:
+                if (temperatura < _hyste_inferior) {
+                    //? frio leve: caloventor + ventilador, sin alarma
+                    set_bit(&PORTD, CALOVENTOR);
+                    set_bit(&PORTD, VENTILADOR);
+                    reset_bit(&PORTC, ALARMA);
+                } else if (temperatura >= _hyste_inferior && temperatura < temp_set) {
+                    //? subiendo: mantener calefactor + ventilador
+                    set_bit(&PORTD, CALOVENTOR);
+                    set_bit(&PORTD, VENTILADOR);
+                    reset_bit(&PORTC, ALARMA);
+                } else if (temperatura >= temp_set && temperatura <= _hyste_superior) {
+                    //? normal: apaga caloventor, deja ventilador
+                    reset_bit(&PORTD, CALOVENTOR);
+                    set_bit(&PORTD, VENTILADOR);
+                    reset_bit(&PORTC, ALARMA);
+                } else if (temperatura > _hyste_superior && temperatura < _alarma_superior) {
+                    //? calor leve: apaga caloventor, mantiene ventilador (mejora: asumir ventilador para circulación/enfriado)
+                    reset_bit(&PORTD, CALOVENTOR);
+                    set_bit(&PORTD, VENTILADOR);
+                    reset_bit(&PORTC, ALARMA);
+                }
+                break;
+            
+            case UPPER_LEVEL_ACTIVATION:  //? Calor extremo → apaga todo y activa alarma
+                reset_bit(&PORTD, CALOVENTOR);
+                reset_bit(&PORTD, VENTILADOR);
+                set_bit(&PORTC, ALARMA);
+                break;
+        }
+        
+        //------ Mostrar en pantalla ------
+        char str1[20];
+        memset(str1, 0, sizeof(str1));
+        //--- Separar temperatura en parte entera y decimal ---
+        float temp_f = media_movil(temperatura);  // suavizado
+        sprintf(str1, "T=%.1fC Set=%d.%dC",
+                temp_f,
+                memoria_set[MEMORIA_TEMP][ENTERO],
+                memoria_set[MEMORIA_TEMP][DECIMAL_T]);
+        LCD_SetCursor(1, 0);
+        _delay_ms(1);
+        LCD_Msg2LCD(str1);
+        
+        //------ Segunda línea ------
+        char str2[20];
+        memset(str2, 0, sizeof(str2));
+        sprintf(str2, "H:%d|%d A:%d|%d",
+                memoria_set[MEMORIA_HYST][INFERIOR],
+                memoria_set[MEMORIA_HYST][SUPERIOR],
+                memoria_set[MEMORIA_ALAR][INFERIOR],
+                memoria_set[MEMORIA_ALAR][SUPERIOR]);
+        LCD_SetCursor(2, 0);
+        _delay_ms(1);
+        LCD_Msg2LCD(str2);
+        
+        tiempo = get_time() + MUX_TIME;
+    }
+    
+    if (n_button != APRETADO && est_ant_bot != APRETADO) {
+        // if (n_button != APRETADO && BOTON_1) numer_show ++;
+        // if (n_button != APRETADO && BOTON_2) numer_show --;
+        if (n_button != APRETADO && BOTON_4) flg_back = 1;
+    }
+    est_ant_bot = n_button;
+}
+        */
             void adquisidor_temp()
             {
                 static sensor_rtd_t pt100_estado = 0;
