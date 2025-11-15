@@ -165,11 +165,11 @@
             /***************************************************
                 SISTEMA DE MEMORIA (inicialmente con un default)
             ***************************************************/
-                static int16_t memoria_set[3][2] =
+                static int16_t memoria_set[3][4] =
                 {                    
-                    {27, 8}, //~ TEMPWERATURA
-                    {5, 6}, //~ ALARMAS
-                    {3, 3}  //~ HYSTERESIS
+                    {28, 0, 0 , 0}, //~ TEMPWERATURA
+                    {0, 0, 0, 0}, //~ ALARMAS
+                    {0, 0, 0 ,0}  //~ HYSTERESIS
                 };
 
 
@@ -291,8 +291,10 @@
                     static int8_t flag_alar_selec = 0;
                     static uint8_t alar_selec_inf = 0;
                     static uint8_t alar_selec_sup = 0;
-                
-                    uint16_t val_enco = enco_get_alar();
+                    static int8_t signo = CERO;
+                    static int8_t dato_s_i = CERO;
+                    
+                    uint16_t val_enco = signo * enco_get_alar() + memoria_set[MEMORIA_HYST][dato_s_i];
                 
                             static uint32_t tiempo = 0;
                             static uint32_t tiempo_confirmacion = 0;
@@ -357,15 +359,18 @@
                         
                             case ALAR_INF:
                             {   
+                                signo = SIGNO_INF;
+                                dato_s_i = INFERIOR;
                                 if(flg_tmpo_cnfir == 0)
                                 {
-
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "EDIT ALARMA INF: " );
                                     
                                     char str_alar_inf[20];
                                     memset(str_alar_inf,0,sizeof(str_alar_inf));
-                                    sprintf(&str_alar_inf[0], " VALOR: %2d     ", val_enco );
+                                        uint16_t enco_alar_ent = val_enco / 10;      // parte entera
+                                        uint16_t enco_alar_dec = val_enco % 10;     // parte decimal
+                                    sprintf(&str_alar_inf[0], " VALOR: %d.%d     ", enco_alar_ent, enco_alar_dec );
                                     LCD_SetCursor(2,0);
                                     _delay_ms(1);
                                     LCD_Msg2LCD( &str_alar_inf[0] );
@@ -400,18 +405,23 @@
 
                             case ALAR_SUP:
                             {   
+                                signo = SIGNO_SUP;
+                                dato_s_i = SUPERIOR;
+
                                 if (flg_tmpo_cnfir == 0)
                                 {
                                     
                                     LCD_SetCursor(1,0);
                                     LCD_Msg2LCD( "EDIT ALARMA SUP: " );
                                     
-                                    char str_hyst_sup[20];
-                                    memset(str_hyst_sup,0,sizeof(str_hyst_sup));
-                                    sprintf(&str_hyst_sup[0], " VALOR: %2d       ", val_enco );
+                                    char str_alar_sup[20];
+                                    memset(str_alar_sup,0,sizeof(str_alar_sup));
+                                        uint16_t enco_alar_ent = val_enco / 10;      // parte entera
+                                        uint16_t enco_alar_dec = val_enco % 10;     // parte decimal
+                                    sprintf(&str_alar_sup[0], " VALOR: %d.%d     ", enco_alar_ent, enco_alar_dec );
                                     LCD_SetCursor(2,0);
                                     _delay_ms(1);
-                                    LCD_Msg2LCD( &str_hyst_sup[0] );
+                                    LCD_Msg2LCD( &str_alar_sup[0] );
                                     
                                 }
 
@@ -464,8 +474,10 @@
                     static int8_t flag_hyst_selec = 0;
                     static uint8_t hyst_selec_inf = 0;
                     static uint8_t hyst_selec_sup = 0;
+                        static int8_t signo = CERO;
+
                 
-                    uint16_t val_enco = enco_get_hyst();
+                    uint16_t val_enco = signo * enco_get_hyst() + memoria_set[MEMORIA_TEMP][ENTERO]*10+memoria_set[MEMORIA_TEMP][DECIMAL_T];
                 
                             static uint32_t tiempo = 0;
                             static uint32_t tiempo_confirmacion = 0;
@@ -528,6 +540,7 @@
                         
                             case HYST_INF:
                             {   
+                                signo = SIGNO_INF;                                
                                 if(flg_tmpo_cnfir == 0)
                                 {
 
@@ -536,7 +549,9 @@
                                     
                                     char str_hyst_inf[20];
                                     memset(str_hyst_inf,0,sizeof(str_hyst_inf));
-                                    sprintf(&str_hyst_inf[0], " VALOR: %2d     ", val_enco );
+                                        uint16_t enco_hyst_ent = val_enco / 10;      // parte entera
+                                        uint16_t enco_hyst_dec = val_enco % 10;     // parte decimal
+                                    sprintf(&str_hyst_inf[0], "VALOR: %d.%d     ", enco_hyst_ent, enco_hyst_dec );
                                     LCD_SetCursor(2,0);
                                     _delay_ms(1);
                                     LCD_Msg2LCD( &str_hyst_inf[0] );
@@ -571,6 +586,7 @@
 
                             case HYST_SUP:
                             {   
+                                signo = SIGNO_SUP;
                                 if (flg_tmpo_cnfir == 0)
                                 {
                                     
@@ -579,7 +595,9 @@
                                     
                                     char str_hyst_sup[20];
                                     memset(str_hyst_sup,0,sizeof(str_hyst_sup));
-                                    sprintf(&str_hyst_sup[0], " VALOR: %2d       ", val_enco );
+                                        uint16_t enco_hyst_ent = val_enco / 10;      // parte entera
+                                        uint16_t enco_hyst_dec = val_enco % 10;     // parte decimal
+                                    sprintf(&str_hyst_sup[0], "VALOR: %d.%d     ", enco_hyst_ent, enco_hyst_dec );
                                     LCD_SetCursor(2,0);
                                     _delay_ms(1);
                                     LCD_Msg2LCD( &str_hyst_sup[0] );
@@ -943,103 +961,81 @@
                 //------//-------------------//------//
                 //------//------POTENCIOMETRO------//------//
                     // uint16_t poto_sf = (uint32_t)get_AD(1);// * 5000 / 1023; // mV
-                    uint16_t poto_sf = (uint32_t)get_AD(1) * 5000 / 1023; // mV
-                    uint16_t p_te = media_movil(poto_sf); // poto_sf; //
-                    uint16_t pote = ((R_FIJA * (((p_te * VCC) / ADC_RES) / (VCC - ((p_te * VCC) / ADC_RES)))) - 100) / 0.00385;
+                    uint16_t poto_sf = (uint32_t)get_AD(1); // mV
+                    uint16_t pote = media_movil(poto_sf); // poto_sf; //
+                    // uint16_t pote = ((R_FIJA * (((p_te * VCC) / ADC_RES) / (VCC - ((p_te * VCC) / ADC_RES)))) - 100) / 0.00385;
                 //------//-------------------------//------//
 //pablo te amo. M
 
                 //------//------Lectura ADC (PT100)------//------//
 
-                    uint16_t adc_val = get_AD(1);
-                    float Vout = (adc_val * VCC) / ADC_RES;         // en mV
-                    float Rpt100 = R_FIJA * (Vout / (VCC - Vout));  // ohms
-                    float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
+                    // uint16_t adc_val = get_AD(1);
+                    // float Vout = (adc_val * VCC) / ADC_RES;         // en mV
+                    // float Rpt100 = R_FIJA * (Vout / (VCC - Vout));  // ohms
+                    // float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
                 //------//------------------------------//------//
                 //------//------Límites------//------//
-                    uint16_t temp_set = memoria_set[MEMORIA_TEMP][ENTERO] + memoria_set[MEMORIA_TEMP][DECIMAL_T];
-                    uint16_t hyst_inf = memoria_set[MEMORIA_HYST][INFERIOR];   // margen inferior
-                    uint16_t hyst_sup = memoria_set[MEMORIA_HYST][SUPERIOR];   // margen superior
-                    uint16_t alar_inf = memoria_set[MEMORIA_ALAR][INFERIOR];  // alarma inferior
-                    uint16_t alar_sup = memoria_set[MEMORIA_ALAR][SUPERIOR];  // alarma superior
+    float temp_set = (memoria_set[MEMORIA_TEMP][ENTERO] + (memoria_set[MEMORIA_TEMP][DECIMAL_T]))*10;
+    float hyst_inf = (float)memoria_set[MEMORIA_HYST][INFERIOR]*10;
+    float hyst_sup = (float)memoria_set[MEMORIA_HYST][SUPERIOR]*10;
+    float alar_inf = (float)memoria_set[MEMORIA_ALAR][INFERIOR]*10;
+    float alar_sup = (float)memoria_set[MEMORIA_ALAR][SUPERIOR]*10;
 
-                    uint16_t _alarma_inferior  = temp_set - alar_inf;
-                    uint16_t _hyste_inferior   = temp_set - hyst_inf;
-                    uint16_t _hyste_superior  = temp_set + hyst_sup;
-                    uint16_t _alarma_superior = temp_set + alar_sup;
-                //------//-------------------//------//
+    if (get_time() >= tiempo) {
+        // Evaluar estados térmicos
+        if (pote <= temp_set - alar_inf) {
+            pt100_estado = LOWER_LEVEL_ACTIVATION;
+        } else if (pote >= temp_set + alar_sup) {
+            pt100_estado = UPPER_LEVEL_ACTIVATION;
+        } else {
+            pt100_estado = T_DESEADA_ACTIVATION;
+        }
 
-                if (get_time() >= tiempo)
-                {
-                    //------evqluacion de estados termicos------//
-                    if (temperatura <= _alarma_inferior)
-                        pt100_estado = LOWER_LEVEL_ACTIVATION;
-                    else if (temperatura >= _alarma_superior)
-                        pt100_estado = UPPER_LEVEL_ACTIVATION;
-                    else
-                        pt100_estado = T_DESEADA_ACTIVATION;
+        switch (pt100_estado) {
+            case LOWER_LEVEL_ACTIVATION:  // Muy frío: resistencia y ventilador encendidos, alarma activada
+                set_bit(PORTD, CALOVENTOR);
+                set_bit(PORTD, VENTILADOR);  // Ventilador para circulación
+                set_bit(PORTC, ALARMA);
+                break;
 
-                    switch (pt100_estado)
-                    {
-                        case LOWER_LEVEL_ACTIVATION:    //? muy frio: activa caloventor + ventilador + alarma
-                        {
-                            set_bit(PORTD, CALOVENTOR);
-                            set_bit(PORTD, VENTILADOR);
-                            set_bit(PORTC, ALARMA);
-                        }break;
-                        
-                        case T_DESEADA_ACTIVATION:
-                        {
-                            if (temperatura < _hyste_inferior)  
-                            {
-                                //? frio leve: caloventor + ventilador, sin alarma
-                                set_bit(PORTD, CALOVENTOR);
-                                set_bit(PORTD, VENTILADOR);
-                                reset_bit(PORTC, ALARMA);
-                            }
-                            else if (temperatura >= _hyste_inferior && temperatura < temp_set)
-                            {
-                                //? subiendo: mantener calefactor + ventilador
-                                set_bit(PORTD, CALOVENTOR);
-                                set_bit(PORTD, VENTILADOR);
-                                reset_bit(PORTC, ALARMA);
-                            }
-                            else if (temperatura >= temp_set && temperatura <= _hyste_superior)
-                            {
-                                //? normal: apaga caloventor, deja ventilador
-                                reset_bit(PORTD, CALOVENTOR);
-                                set_bit(PORTD, VENTILADOR);
-                                reset_bit(PORTC, ALARMA);
-                            }
-                            else if (temperatura > _hyste_superior && temperatura < _alarma_superior)
-                            {
-                                //? calor leve: apaga todo (o solo ventilador)
-                                reset_bit(PORTD, CALOVENTOR);
-                                set_bit(PORTD, VENTILADOR);
-                                reset_bit(PORTC, ALARMA);
-                            }
-                        }break;
+            case T_DESEADA_ACTIVATION:  // Rango normal o cercano a temp_set
+                if (pote < temp_set - hyst_inf) {  // Muy frío (dentro de histéresis)
+                    set_bit(PORTD, CALOVENTOR);      // Resistencia para calentar
+                    reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
+                    reset_bit(PORTC, ALARMA);
+                } else if (pote < temp_set) {  // Subiendo hacia temp_set
+                    set_bit(PORTD, CALOVENTOR);      // Mantener resistencia
+                    reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
+                    reset_bit(PORTC, ALARMA);
+                } else if (pote <= temp_set + hyst_sup) {  // Normal (rango deseado)
+                    reset_bit(PORTD, CALOVENTOR);    // Apagar resistencia
+                    set_bit(PORTD, VENTILADOR);      // Ventilador para circulación
+                    reset_bit(PORTC, ALARMA);
+                } else {  // Calor leve (antes de alarma superior)
+                    reset_bit(PORTD, CALOVENTOR);    // Apagar resistencia
+                    set_bit(PORTD, VENTILADOR);      // Ventilador para enfriar
+                    reset_bit(PORTC, ALARMA);
+                }
+                break;
 
-                        case UPPER_LEVEL_ACTIVATION:    //? Calor extremo → apaga todo y activa alarma
-                        {
-                            reset_bit(PORTD, CALOVENTOR);
-                            reset_bit(PORTD, VENTILADOR);
-                            set_bit(PORTC, ALARMA);
-                        }break;
-                    }
-
+            case UPPER_LEVEL_ACTIVATION:  // Calor extremo: todo apagado, alarma activada
+                reset_bit(PORTD, CALOVENTOR);
+                reset_bit(PORTD, VENTILADOR);
+                set_bit(PORTC, ALARMA);
+                break;
+        }
                     //------ Mostrar en pantalla ------
                     char str1[20];
                     memset(&str1[0], 0, sizeof(str1));
 
                     //--- Separar temperatura en parte entera y decimal ---
                     // float temp_f = media_movil(temperatura);   // suavizado
-                            uint16_t temp_ent = pote / 1000;      // parte entera
-                            uint16_t temp_dec = pote % 1000;     // parte decimal
+                            uint16_t temp_ent = pote / 10;      // parte entera
+                            uint16_t temp_dec = pote % 10;     // parte decimal
 
-                    if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
+                    //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-                    sprintf(&str1[0], "T=%d.%dC ", 
+                    sprintf(&str1[0], "T=%2d.%1dC ", 
                             temp_ent, temp_dec);
 
                     LCD_SetCursor(1, 0);
@@ -1063,7 +1059,7 @@
                     char str2[20];
                     memset(str2, 0, sizeof(str2));
 
-                    sprintf(str2, "H:%d/%d A:%d/%d",    
+                    sprintf(str2, "H:%d/%d   A:%d/%d",    
                             memoria_set[MEMORIA_HYST][INFERIOR], 
                             memoria_set[MEMORIA_HYST][SUPERIOR],
                             memoria_set[MEMORIA_ALAR][INFERIOR], 

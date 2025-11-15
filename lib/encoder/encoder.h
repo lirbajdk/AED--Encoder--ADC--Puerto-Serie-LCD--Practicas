@@ -36,9 +36,9 @@ extern "C" {
     
     #define LIMITE_SUPERIOR_TEMPERATURA 100 // velocidad del descuento
     #define LIMITE_INFERIOR_TEMPERATURA -100 // velocidad del descuento
-    #define LIMITE_SUPERIOR_HYSTERESIS 30 // velocidad del descuento
+    #define LIMITE_SUPERIOR_HYSTERESIS 40 // velocidad del descuento
     #define LIMITE_INFERIOR_HYSTERESIS 0 // velocidad del descuento
-    #define LIMITE_SUPERIOR_ALARMAS 30 // velocidad del descuento
+    #define LIMITE_SUPERIOR_ALARMAS 40 // velocidad del descuento
     #define LIMITE_INFERIOR_ALARMAS 0 // velocidad del descuento
     #define VALOR_LIM 11 // velocidad del descuento
 
