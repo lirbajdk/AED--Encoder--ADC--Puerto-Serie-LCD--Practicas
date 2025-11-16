@@ -75,7 +75,7 @@
                 switch (cnt_modos)
                 {
                     case CNT_TEMP_1: case CNT_TEMP_2:
-                    case CNT_TEMP_3: // case CNT_TEMP_4:
+                    // case CNT_TEMP_3: // case CNT_TEMP_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -102,7 +102,7 @@
                     }break;
 
                     case CNT_HYST_1: case CNT_HYST_2:
-                    case CNT_HYST_3: // case CNT_HYST_4:
+                    // case CNT_HYST_3: // case CNT_HYST_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -121,7 +121,7 @@
                     }break; 
 
                     case CNT_ALAR_1: case CNT_ALAR_2:
-                    case CNT_ALAR_3: // case CNT_ALAR_4:
+                    // case CNT_ALAR_3: // case CNT_ALAR_4:
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -141,7 +141,7 @@
                     }break;
 
                     case CNT_BACK_1: case CNT_BACK_2: 
-                    case CNT_BACK_3: // case CNT_BACK_4: 
+                    // case CNT_BACK_3: // case CNT_BACK_4: 
                     {
                         LCD_SetCursor(1, 0);
                         _delay_us(30);
@@ -952,23 +952,52 @@
 }
   */      
             
+// Constantes para calibración
+// Constantes para calibración
+#define ADC_100_OHM 847  // Valor ADC para 100 Ω (0°C)
+#define ADC_138_OHM 0    // Valor ADC para 138.5 Ω (100°C, ajustar tras medir)
 
+#define ADC_MIN 0      // Valor ADC para 0°C (100 Ω)
+#define ADC_MAX 1023   // Valor ADC para 100°C (138.5 Ω)
+#define N_SAMPLES 8    // Número de muestras para promedio móvil
 
-float calcular_temperatura(void) {
-    // Leer ADC
+float promedio_movil(float nuevo_valor) {
+    // Buffer para promedio móvil
+static float adc_buffer[N_SAMPLES] = {0};
+static uint8_t buffer_index = 0;
+static uint8_t buffer_full = 0;
+    adc_buffer[buffer_index] = nuevo_valor;
+    buffer_index = (buffer_index + 1) % N_SAMPLES;
+    
+    if (buffer_index == 0) {
+        buffer_full = 1;
+    }
+    
+    float suma = 0.0;
+    uint8_t count = buffer_full ? N_SAMPLES : buffer_index;
+    
+    for (uint8_t i = 0; i < count; i++) {
+        suma += adc_buffer[i];
+    }
+    
+    return suma / count;
+}
+            float calcular_temperatura(void) {
+                // Leer ADC
 uint16_t adc_val = get_AD(1);
     
-    // Convertir a tensión en el ADC (0-5V)
-    float V_adc = (float)adc_val * V_REF / ADC_RES;
+    // Mapear linealmente: 100 Ω (adc_val ≈ 847) → 0°C, 138.5 Ω (adc_val ≈ 0) → 100°C
+    float temperatura = ((float)(ADC_100_OHM - adc_val) / (ADC_100_OHM - ADC_138_OHM)) * 100.0;
     
-    // Mapear a temperatura (0-100°C), corrigiendo inversión
-    float temperatura = 100.0 - (V_adc / 5.0) * 100.0;
+    // Limitar rango
+    if (temperatura < 0.0) temperatura = 0.0;
+    if (temperatura > 100.0) temperatura = 100.0;
     
-    // Filtro de media móvil
-    temperatura = media_movil(temperatura);
+    // Aplicar promedio móvil
+    temperatura = promedio_movil(temperatura);
     
     return temperatura;
-}
+            }
 
             
             void adquisidor_temp()
@@ -997,17 +1026,17 @@ uint16_t adc_val = get_AD(1);
                     // float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
                 //------//------------------------------//------//
                 //------//------Límites------//------//
-    float temp_set = (memoria_set[MEMORIA_TEMP][ENTERO] + (memoria_set[MEMORIA_TEMP][DECIMAL_T]))/10;
-    float hyst_inf = (float)memoria_set[MEMORIA_HYST][INFERIOR]/10;
-    float hyst_sup = (float)memoria_set[MEMORIA_HYST][SUPERIOR]/10;
-    float alar_inf = (float)memoria_set[MEMORIA_ALAR][INFERIOR]/10;
-    float alar_sup = (float)memoria_set[MEMORIA_ALAR][SUPERIOR]/10;
+    float temp_set = (memoria_set[MEMORIA_TEMP][ENTERO] + (memoria_set[MEMORIA_TEMP][DECIMAL_T])/10);
+    float hyst_inf = memoria_set[MEMORIA_HYST][INFERIOR];
+    float hyst_sup = memoria_set[MEMORIA_HYST][SUPERIOR];
+    float alar_inf = memoria_set[MEMORIA_ALAR][INFERIOR];
+    float alar_sup = memoria_set[MEMORIA_ALAR][SUPERIOR];
 
     if (get_time() >= tiempo) {
         // Evaluar estados térmicos
-        if (pote <= temp_set - alar_inf) {
+        if (pote <= alar_inf) {
             pt100_estado = LOWER_LEVEL_ACTIVATION;
-        } else if (pote >= temp_set + alar_sup) {
+        } else if (pote >= alar_sup) {
             pt100_estado = UPPER_LEVEL_ACTIVATION;
         } else {
             pt100_estado = T_DESEADA_ACTIVATION;
@@ -1021,7 +1050,7 @@ uint16_t adc_val = get_AD(1);
                 break;
 
             case T_DESEADA_ACTIVATION:  // Rango normal o cercano a temp_set
-                if (pote < temp_set - hyst_inf) {  // Muy frío (dentro de histéresis)
+                if (pote < hyst_inf) {  // Muy frío (dentro de histéresis)
                     set_bit(PORTD, CALOVENTOR);      // Resistencia para calentar
                     reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
                     reset_bit(PORTC, ALARMA);
@@ -1029,7 +1058,7 @@ uint16_t adc_val = get_AD(1);
                     set_bit(PORTD, CALOVENTOR);      // Mantener resistencia
                     reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
                     reset_bit(PORTC, ALARMA);
-                } else if (pote <= temp_set + hyst_sup) {  // Normal (rango deseado)
+                } else if (pote <= hyst_sup) {  // Normal (rango deseado)
                     reset_bit(PORTD, CALOVENTOR);    // Apagar resistencia
                     set_bit(PORTD, VENTILADOR);      // Ventilador para circulación
                     reset_bit(PORTC, ALARMA);
@@ -1046,51 +1075,106 @@ uint16_t adc_val = get_AD(1);
                 set_bit(PORTC, ALARMA);
                 break;
         }
-                    //------ Mostrar en pantalla ------
-                    char str1[20];
-                    memset(&str1[0], 0, sizeof(str1));
 
-                    //--- Separar temperatura en parte entera y decimal ---
-                    // float temp_f = media_movil(temperatura);   // suavizado
-                            uint8_t temp_ent = (uint16_t)pote;      // parte entera
-                            uint8_t temp_dec = (uint16_t)pote % 10;     // parte decimal
+                            uint16_t cnt_modos = encoder_actualizar();
+                            static uint32_t tiempo = 0;
 
-                    //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
+                    if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
+                    {
+                        switch (cnt_modos)
+                        {
+                            case CNT_TEMP_1: case CNT_TEMP_2:
+                            {
+                                //------ Mostrar en pantalla ------
+                                char str1[20];
+                                memset(&str1[0], 0, sizeof(str1));
 
-                    sprintf(&str1[0], "T=%1d.%1dC ", 
-                            temp_ent, temp_dec);
+                                //--- Separar temperatura en parte entera y decimal ---
+                                // float temp_f = media_movil(temperatura);   // suavizado
+                                        uint8_t temp_ent = (uint16_t)pote;      // parte entera
+                                        uint8_t temp_dec = (uint16_t)pote % 10;     // parte decimal
 
-                    LCD_SetCursor(1, 0);
-                    LCD_Msg2LCD(&str1[0]);
+                                //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-                    //------ Mostrar en pantalla ------
-                    char str1_2[20];
-                    memset(str1_2, 0, sizeof(str1_2));
+                                sprintf(&str1[0], " T=%1d.%1dC       ", 
+                                        temp_ent, temp_dec);
+                                
+                                LCD_SetCursor(1, 0);
+                                LCD_Msg2LCD(&str1[0]);
 
-                    //--- Separar temperatura en parte entera y decimal ---
+                                //------ Mostrar en pantalla ------
+                                    char str1_2[20];
+                                    memset(str1_2, 0, sizeof(str1_2));
 
-                    sprintf(str1_2, "Set=%d.%dC", 
-                            memoria_set[MEMORIA_TEMP][ENTERO], 
-                            memoria_set[MEMORIA_TEMP][DECIMAL_T]);
+                                //--- Separar temperatura en parte entera y decimal ---
 
-                    LCD_SetCursor(1, 8);
-                    LCD_Msg2LCD(str1_2);
-
-
+                                    sprintf(str1_2, " Set=%d.%dC      ", 
+                                            memoria_set[MEMORIA_TEMP][ENTERO], 
+                                            memoria_set[MEMORIA_TEMP][DECIMAL_T]);
+                                    
+                                    LCD_SetCursor(2, 0);
+                                    LCD_Msg2LCD(str1_2);
+                            }break;
+                        
+                            case CNT_HYST_1: case CNT_HYST_2:
+                            {
                     //------ Segunda línea ------
                     char str2[20];
                     memset(str2, 0, sizeof(str2));
 
-                    sprintf(str2, "H:%d/%d   A:%d/%d",    
+                    sprintf(str2, "HYST:%d/%d      ",    
                             memoria_set[MEMORIA_HYST][INFERIOR], 
-                            memoria_set[MEMORIA_HYST][SUPERIOR],
+                            memoria_set[MEMORIA_HYST][SUPERIOR]);
+
+                    LCD_SetCursor(1, 0);
+                    LCD_Msg2LCD(str2);
+
+                    char str3[20];
+                    memset(str3, 0, sizeof(str3));
+
+                    sprintf(str3, "ALARMAS:%d/%d      ",    
                             memoria_set[MEMORIA_ALAR][INFERIOR], 
                             memoria_set[MEMORIA_ALAR][SUPERIOR]);
 
                     LCD_SetCursor(2, 0);
-                    LCD_Msg2LCD(str2);
+                    LCD_Msg2LCD(str3);
 
-                    tiempo = get_time() + MUXomg;
+
+                            }break; 
+                        
+                            case CNT_ALAR_1: case CNT_ALAR_2:
+                            // case CNT_ALAR_3: // case CNT_ALAR_4:
+                            {
+
+                            
+                            }break;
+                        
+                            case CNT_BACK_1: case CNT_BACK_2: 
+                            // case CNT_BACK_3: // case CNT_BACK_4: 
+                            {
+//                                 LCD_SetCursor(1, 0);
+//                                 _delay_us(30);
+//                                 LCD_Msg2LCD(" SET ALARMA      ");
+//                             
+//                                 LCD_SetCursor(2, 0);
+//                                 _delay_us(30);
+//                                 LCD_Msg2LCD("   V  ");
+//                             
+//                                 // si se presiona el eje cambio al modo 
+//                                 if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+//                                 {
+//                                     modo_seteo = ESPERA_ORDEN;
+//                                     // hacer que vuelva a la primera funcion XD
+//                                     flg_back = 1;
+//                                     // set_ = RESET;
+//                                 }enco_bot_ant = enco_bot;
+                            }break;
+                        }
+                        tiempo = get_time() + MUXomg;
+                    }
+
+
+
                 }
 
                 if (n_button != APRETADO && est_ant_bot != APRETADO)

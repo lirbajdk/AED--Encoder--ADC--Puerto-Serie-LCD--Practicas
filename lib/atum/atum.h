@@ -65,28 +65,28 @@ extern "C" {
             ***************************/
                 #define CNT_TEMP_1 0
                 #define CNT_TEMP_2 1
-                #define CNT_TEMP_3 2
+                // #define CNT_TEMP_3 2
                 // #define CNT_TEMP_4 3
             /***************************
                 SETEO HYST
             ***************************/
-                #define CNT_HYST_1 3
-                #define CNT_HYST_2 4
-                #define CNT_HYST_3 5
+                #define CNT_HYST_1 2
+                #define CNT_HYST_2 3
+                // #define CNT_HYST_3 5
                 // #define CNT_HYST_4 7
             /***************************
                 SETEO ALARMA
             ***************************/
-                #define CNT_ALAR_1 6
-                #define CNT_ALAR_2 7
-                #define CNT_ALAR_3 8
+                #define CNT_ALAR_1 4
+                #define CNT_ALAR_2 5
+                // #define CNT_ALAR_3 8
                 // #define CNT_ALAR_4 11
             /***************************
                 IR PA TRAS
             ***************************/          
-                #define CNT_BACK_1 9
-                #define CNT_BACK_2 10
-                #define CNT_BACK_3 11
+                #define CNT_BACK_1 6
+                #define CNT_BACK_2 7
+                // #define CNT_BACK_3 11
                 // #define CNT_BACK_4 15
 
     /*****************************************************
