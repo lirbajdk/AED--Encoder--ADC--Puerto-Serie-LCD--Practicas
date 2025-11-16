@@ -19,7 +19,11 @@
 *********************************************************************************************************/
     #define VCC           500      // mV
     #define R_FIJA        100       // resistencia del divisor
-    #define ADC_RES       1023
+    // #define ADC_RES       1023
+
+    #define V_REF 5.0      // Referencia ADC
+    #define ADC_RES 1023.0 // Resolución ADC
+
 
     #define CALOVENTOR    PD2
     #define VENTILADOR    PD3
@@ -167,9 +171,9 @@
             ***************************************************/
                 static int16_t memoria_set[3][4] =
                 {                    
-                    {28, 0, 0 , 0}, //~ TEMPWERATURA
-                    {0, 0, 0, 0}, //~ ALARMAS
-                    {0, 0, 0 ,0}  //~ HYSTERESIS
+                    {28, 1, 0 , 0}, //~ TEMPWERATURA
+                    {24, 32, 0, 0}, //~ HYSTERESIS
+                    {26, 30, 0 ,0}  //~ ALARMAS
                 };
 
 
@@ -948,6 +952,24 @@
 }
   */      
             
+
+
+float calcular_temperatura(void) {
+    // Leer ADC
+uint16_t adc_val = get_AD(1);
+    
+    // Convertir a tensión en el ADC (0-5V)
+    float V_adc = (float)adc_val * V_REF / ADC_RES;
+    
+    // Mapear a temperatura (0-100°C), corrigiendo inversión
+    float temperatura = 100.0 - (V_adc / 5.0) * 100.0;
+    
+    // Filtro de media móvil
+    temperatura = media_movil(temperatura);
+    
+    return temperatura;
+}
+
             
             void adquisidor_temp()
             {
@@ -962,7 +984,7 @@
                 //------//------POTENCIOMETRO------//------//
                     // uint16_t poto_sf = (uint32_t)get_AD(1);// * 5000 / 1023; // mV
                     uint16_t poto_sf = (uint32_t)get_AD(1); // mV
-                    uint16_t pote = media_movil(poto_sf); // poto_sf; //
+                    float pote = calcular_temperatura();//(media_movil(poto_sf) - 100) / 0.00385;// media_movil(poto_sf); // poto_sf; //
                     // uint16_t pote = ((R_FIJA * (((p_te * VCC) / ADC_RES) / (VCC - ((p_te * VCC) / ADC_RES)))) - 100) / 0.00385;
                 //------//-------------------------//------//
 //pablo te amo. M
@@ -975,11 +997,11 @@
                     // float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
                 //------//------------------------------//------//
                 //------//------Límites------//------//
-    float temp_set = (memoria_set[MEMORIA_TEMP][ENTERO] + (memoria_set[MEMORIA_TEMP][DECIMAL_T]))*10;
-    float hyst_inf = (float)memoria_set[MEMORIA_HYST][INFERIOR]*10;
-    float hyst_sup = (float)memoria_set[MEMORIA_HYST][SUPERIOR]*10;
-    float alar_inf = (float)memoria_set[MEMORIA_ALAR][INFERIOR]*10;
-    float alar_sup = (float)memoria_set[MEMORIA_ALAR][SUPERIOR]*10;
+    float temp_set = (memoria_set[MEMORIA_TEMP][ENTERO] + (memoria_set[MEMORIA_TEMP][DECIMAL_T]))/10;
+    float hyst_inf = (float)memoria_set[MEMORIA_HYST][INFERIOR]/10;
+    float hyst_sup = (float)memoria_set[MEMORIA_HYST][SUPERIOR]/10;
+    float alar_inf = (float)memoria_set[MEMORIA_ALAR][INFERIOR]/10;
+    float alar_sup = (float)memoria_set[MEMORIA_ALAR][SUPERIOR]/10;
 
     if (get_time() >= tiempo) {
         // Evaluar estados térmicos
@@ -1030,12 +1052,12 @@
 
                     //--- Separar temperatura en parte entera y decimal ---
                     // float temp_f = media_movil(temperatura);   // suavizado
-                            uint16_t temp_ent = pote / 10;      // parte entera
-                            uint16_t temp_dec = pote % 10;     // parte decimal
+                            uint8_t temp_ent = (uint16_t)pote;      // parte entera
+                            uint8_t temp_dec = (uint16_t)pote % 10;     // parte decimal
 
                     //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-                    sprintf(&str1[0], "T=%2d.%1dC ", 
+                    sprintf(&str1[0], "T=%1d.%1dC ", 
                             temp_ent, temp_dec);
 
                     LCD_SetCursor(1, 0);
