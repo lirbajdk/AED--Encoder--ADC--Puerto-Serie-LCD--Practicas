@@ -984,7 +984,7 @@ static uint8_t buffer_full = 0;
 }
             float calcular_temperatura(void) {
                 // Leer ADC
-uint16_t adc_val = get_AD(1);
+    uint16_t adc_val = get_AD(1);
     
     // Mapear linealmente: 100 Ω (adc_val ≈ 847) → 0°C, 138.5 Ω (adc_val ≈ 0) → 100°C
     float temperatura = ((float)(ADC_100_OHM - adc_val) / (ADC_100_OHM - ADC_138_OHM)) * 100.0;
@@ -993,8 +993,7 @@ uint16_t adc_val = get_AD(1);
     if (temperatura < 0.0) temperatura = 0.0;
     if (temperatura > 100.0) temperatura = 100.0;
     
-    // Aplicar promedio móvil
-    temperatura = promedio_movil(temperatura);
+    return temperatura;
     
     return temperatura;
             }
