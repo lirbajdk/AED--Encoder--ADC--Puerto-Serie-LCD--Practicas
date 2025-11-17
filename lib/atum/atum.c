@@ -982,20 +982,18 @@ static uint8_t buffer_full = 0;
     
     return suma / count;
 }
-            float calcular_temperatura(void) {
+            
+            float calcular_temperatura(void) 
+            {
                 // Leer ADC
-    uint16_t adc_val = get_AD(1);
-    
-    // Mapear linealmente: 100 Ω (adc_val ≈ 847) → 0°C, 138.5 Ω (adc_val ≈ 0) → 100°C
-    float temperatura = ((float)(ADC_100_OHM - adc_val) / (ADC_100_OHM - ADC_138_OHM)) * 100.0;
-    
-    // Limitar rango
-    if (temperatura < 0.0) temperatura = 0.0;
-    if (temperatura > 100.0) temperatura = 100.0;
-    
-    return temperatura;
-    
-    return temperatura;
+                uint16_t adc_val = get_AD(1);
+
+                // Mapear linealmente: 100 Ω (adc_val ≈ 847) → 0°C, 138.5 Ω (adc_val ≈ 0) → 100°C
+                float temperatura = ((float)((adc_val-100)/0.00385));
+            
+                return temperatura;
+
+                // return adc_val;
             }
 
             
@@ -1011,7 +1009,7 @@ static uint8_t buffer_full = 0;
                 //------//-------------------//------//
                 //------//------POTENCIOMETRO------//------//
                     // uint16_t poto_sf = (uint32_t)get_AD(1);// * 5000 / 1023; // mV
-                    uint16_t poto_sf = (uint32_t)get_AD(1); // mV
+                    // uint16_t poto_sf = (uint32_t)get_AD(1); // mV
                     float pote = calcular_temperatura();//(media_movil(poto_sf) - 100) / 0.00385;// media_movil(poto_sf); // poto_sf; //
                     // uint16_t pote = ((R_FIJA * (((p_te * VCC) / ADC_RES) / (VCC - ((p_te * VCC) / ADC_RES)))) - 100) / 0.00385;
                 //------//-------------------------//------//
@@ -1117,26 +1115,26 @@ static uint8_t buffer_full = 0;
                         
                             case CNT_HYST_1: case CNT_HYST_2:
                             {
-                    //------ Segunda línea ------
-                    char str2[20];
-                    memset(str2, 0, sizeof(str2));
-
-                    sprintf(str2, "HYST:%d/%d      ",    
-                            memoria_set[MEMORIA_HYST][INFERIOR], 
-                            memoria_set[MEMORIA_HYST][SUPERIOR]);
-
-                    LCD_SetCursor(1, 0);
-                    LCD_Msg2LCD(str2);
-
-                    char str3[20];
-                    memset(str3, 0, sizeof(str3));
-
-                    sprintf(str3, "ALARMAS:%d/%d      ",    
-                            memoria_set[MEMORIA_ALAR][INFERIOR], 
-                            memoria_set[MEMORIA_ALAR][SUPERIOR]);
-
-                    LCD_SetCursor(2, 0);
-                    LCD_Msg2LCD(str3);
+                                //------ Segunda línea ------
+                                char str2[20];
+                                memset(str2, 0, sizeof(str2));
+                                        
+                                sprintf(str2, "HYST:%d/%d      ",    
+                                        memoria_set[MEMORIA_HYST][INFERIOR], 
+                                        memoria_set[MEMORIA_HYST][SUPERIOR]);
+                                
+                                LCD_SetCursor(1, 0);
+                                LCD_Msg2LCD(str2);
+                                
+                                char str3[20];
+                                memset(str3, 0, sizeof(str3));
+                                
+                                sprintf(str3, "ALARMAS:%d/%d      ",    
+                                        memoria_set[MEMORIA_ALAR][INFERIOR], 
+                                        memoria_set[MEMORIA_ALAR][SUPERIOR]);
+                                
+                                LCD_SetCursor(2, 0);
+                                LCD_Msg2LCD(str3);
 
 
                             }break; 
