@@ -168,13 +168,16 @@
         /***************************************************
             SISTEMA DE MEMORIA (inicialmente con un default)
         ***************************************************/
-            static int16_t memoria_set[3][4] =
+            static uint8_t memoria_set[3][4] =
             {                    
                 {28, 1, 0 , 0}, //~ TEMPWERATURA
                 {24, 32, 0, 0}, //~ HYSTERESIS
                 {26, 30, 0 ,0}  //~ ALARMAS
             };
 
+            uint8_t viajar_memoria(uint8_t fila, uint8_t columna){
+                return memoria_set[fila][columna];
+            }
             
     /*****************************************************************************************************
      *! ***------SETEO ESPECIFICO TEMPERATURA-----
@@ -1033,7 +1036,7 @@
         default:
             break;
         }
-        
+
 
         if(flg_back == 1)
         {

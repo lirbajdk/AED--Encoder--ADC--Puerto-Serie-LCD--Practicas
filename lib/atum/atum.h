@@ -203,13 +203,16 @@ extern "C" {
         FUCIONES MEDICIÓN TEMPERATURA
     *****************************************************/
         void adquisidor_temp();
+        float calcular_temperatura(void);
+        
+        uint8_t viajar_memoria(int8_t fila, int8_t columna);
 
     /*****************************************************
         FUCIONES SETEO
     *****************************************************/
         uint16_t desired_temperature();//uint16_t n);
 
-void my_dtostrf(float val, char *buf);
+        void my_dtostrf(float val, char *buf);
         /*************************************************
             FUCIONES CONFIGURACIONES
         *************************************************/
