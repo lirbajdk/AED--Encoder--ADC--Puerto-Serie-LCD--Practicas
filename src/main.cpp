@@ -7,6 +7,12 @@
 #include "manjo_lcd.h"
 #include "driver_lcd.h"
 
+// #include "config.h"
+// #include "modos.h"
+// #include "menu_principal.h"
+
+
+
 //-------------AED (Encoder, ADC, Puerto Serie,LCD) Practicas en clase-------------//
 // git config --global user.name pablo
 // git config --global user.email pablo@mail.com
@@ -48,6 +54,8 @@ int main()
 	{
 		asm("NOP"); // ILUVIT
 		// mood();
+		// menu_principal();
+
 		mood_atum();
 	}
 }

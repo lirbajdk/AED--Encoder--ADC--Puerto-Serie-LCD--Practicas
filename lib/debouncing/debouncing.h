@@ -7,11 +7,13 @@ extern "C" {
 
 #include <Arduino.h>
 #include "timer.h"
+#include "ampu.h"
+
 
 //-----DEBOUNCING-----//
 #define DEBOUNCING 40 // tiempo de rebote del pulsador
-#define APRETADO 0
-#define SUELTO 1
+//#define APRETADO 0
+// #define SUELTO 1
 
 #define TRES_ESTADO 3
 //-----DEBOUNCING-----//

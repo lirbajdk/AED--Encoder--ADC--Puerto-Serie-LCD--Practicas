@@ -10,6 +10,7 @@ extern "C" {
     
     #include <Arduino.h>
     #include "ampu.h"
+    
 
 /*********************************************************************************************************
  *** DEFINES
@@ -222,7 +223,7 @@ extern "C" {
                 void elegir_c_enco(void);
 
             /*********************************************
-                CONFIGURACIÓN ESPECIFICA HYSTERESIS
+                CONFIGURACIÓN ESPECIFICA 
             *********************************************/ 
                 // void elegir_temp(void);
 
@@ -270,6 +271,8 @@ extern "C" {
         MIDIENDO,
         SERIE_RS232
     } modos_set_t;
+
+        // extern modos_set_t modo_seteo = ESPERA_ORDEN;
 
     typedef enum
     {
