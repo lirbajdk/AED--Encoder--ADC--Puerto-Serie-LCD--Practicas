@@ -1,6 +1,6 @@
 #include "timer.h"
 #include "driver_lcd.h"
-#include "puerto_serie.h"
+// #include "puerto_serie.h"
 
 
 /*********************************************************************************************************

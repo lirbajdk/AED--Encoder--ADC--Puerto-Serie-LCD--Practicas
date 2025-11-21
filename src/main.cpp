@@ -3,7 +3,7 @@
 #include "atum.h"
 #include "adc.h"
 #include "encoder.h"
-#include "puerto_serie.h"
+// #include "puerto_serie.h"
 #include "manjo_lcd.h"
 #include "driver_lcd.h"
 
@@ -32,11 +32,11 @@ int main()
 		LCD_InitCGRAM();
 
 	/*Configuración de Puerto Serie*/
-      init();
+      // init();
     
-      serialbegin(9600);
+      // serialbegin(9600);
     
-      UCSR0B |= (1 << RXCIE0); // habilita las interrupciones de recepcion
+      // UCSR0B |= (1 << RXCIE0); // habilita las interrupciones de recepcion
                                // del USART
 
 
