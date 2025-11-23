@@ -18,13 +18,50 @@ extern "C" {
  *** DEFINES
 **********************************************************************************************************/
     // #define T_DESEADA       30
-   
+            /***************************
+                VISUALIZAR 1
+            ***************************/
+                #define VER1 0
+                #define VER2 1
+                // #define CNT_TEMP_3 2
+                // #define CNT_TEMP_4 3
+            /***************************
+                VISUALIZAR 2
+            ***************************/
+                #define VER3 2
+                #define VER4 3
+                // #define CNT_HYST_3 5
+                // #define CNT_HYST_4 7
+            /***************************
+                VISUALIZAR 3
+            ***************************/
+                #define VER5 4
+                #define VER6 5
+                // #define CNT_ALAR_3 8
+                // #define CNT_ALAR_4 11
+            /***************************
+                VISUALIZAR 4
+            ***************************/          
+                #define VER7 6
+                #define VER8 7
+                // #define CNT_BACK_3 11
+                // #define CNT_BACK_4 15
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
+    /*****************************************************
+        FUCIONES MEDICIÓN TEMPERATURA
+    *****************************************************/
+        void adquisidor_temp();
+        float calcular_temperatura(void);
+        
+        uint8_t viajar_memoria(int8_t fila, int8_t columna);
+    
     uint8_t funcion_flg_back();
     void funcion_flg_reset(uint8_t set);
+
+
 
 /*********************************************************************************************************
     PROTOTIPOS DE ESTRUCTURAS/ENUM

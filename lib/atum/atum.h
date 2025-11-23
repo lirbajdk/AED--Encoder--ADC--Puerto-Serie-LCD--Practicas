@@ -66,116 +66,29 @@ extern "C" {
             ***************************/
                 #define CNT_TEMP_1 0
                 #define CNT_TEMP_2 1
-                // #define CNT_TEMP_3 2
+                #define CNT_TEMP_3 2
                 // #define CNT_TEMP_4 3
             /***************************
                 SETEO HYST
             ***************************/
-                #define CNT_HYST_1 2
-                #define CNT_HYST_2 3
-                // #define CNT_HYST_3 5
+                #define CNT_HYST_1 3
+                #define CNT_HYST_2 4
+                #define CNT_HYST_3 5
                 // #define CNT_HYST_4 7
             /***************************
                 SETEO ALARMA
             ***************************/
-                #define CNT_ALAR_1 4
-                #define CNT_ALAR_2 5
-                // #define CNT_ALAR_3 8
+                #define CNT_ALAR_1 6
+                #define CNT_ALAR_2 7
+                #define CNT_ALAR_3 8
                 // #define CNT_ALAR_4 11
             /***************************
                 IR PA TRAS
             ***************************/          
-                #define CNT_BACK_1 6
-                #define CNT_BACK_2 7
-                // #define CNT_BACK_3 11
+                #define CNT_BACK_1 9
+                #define CNT_BACK_2 10
+                #define CNT_BACK_3 11
                 // #define CNT_BACK_4 15
-
-
-
-            /***************************
-                VISUALIZAR 1
-            ***************************/
-                #define VER1 0
-                #define VER2 1
-                // #define CNT_TEMP_3 2
-                // #define CNT_TEMP_4 3
-            /***************************
-                VISUALIZAR 2
-            ***************************/
-                #define VER3 2
-                #define VER4 3
-                // #define CNT_HYST_3 5
-                // #define CNT_HYST_4 7
-            /***************************
-                VISUALIZAR 3
-            ***************************/
-                #define VER5 4
-                #define VER6 5
-                // #define CNT_ALAR_3 8
-                // #define CNT_ALAR_4 11
-            /***************************
-                VISUALIZAR 4
-            ***************************/          
-                #define VER7 6
-                #define VER8 7
-                // #define CNT_BACK_3 11
-                // #define CNT_BACK_4 15
-
-
-
-    /*****************************************************
-        SETEO DE HYSTERESIS
-    *****************************************************/
-        #define HYST_INF -1
-        #define HYST_SIN_DEF 0
-        #define HYST_SUP 1
-
-                #define H_SIN_SELEC 0
-                #define H_I_SELEC 1 
-                #define H_S_SELEC 2
-
-    /*****************************************************
-        SETEO DE ALARMAS
-    *****************************************************/
-        #define ALAR_INF -1
-        #define ALAR_SIN_DEF 0
-        #define ALAR_SUP 1
-
-                #define A_SIN_SELEC 0
-                #define A_I_SELEC 1 
-                #define A_S_SELEC 2
-
-    /*****************************************************
-        SETEO DE TEMPERATURAS
-    *****************************************************/
-        #define TEMP_NO_DEF 0
-        #define TEMP_SI_DEF 1
-        
-                #define A_SIN_SELEC 0
-                #define A_I_SELEC 1 
-                #define A_S_SELEC 2
-        
-        #define ENTEROS_TEMP 0 
-        #define DECIMALES_TEMP 1
-        #define CONFIRMADOS_TEMP 2
-
-    /*****************************************************
-        MEMORIAS BROOOOOO
-    *****************************************************/
-        #define MEMORIA_TEMP    0
-                #define ENTERO      0
-                #define DECIMAL_T     1 
-
-        #define MEMORIA_HYST    1 
-        #define MEMORIA_ALAR    2 
-                #define INFERIOR    0
-                #define SUPERIOR    1
-
-
-
-////SIGNO
-        #define SIGNO_INF -1
-        #define SIGNO_SUP 1
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -186,11 +99,6 @@ extern "C" {
         void mood_atum();
 
     /*****************************************************
-        FUCIÓN PRINCIPAL (CONJUNTO)
-    *****************************************************/
-        void seteo_temp(void); 
-
-    /*****************************************************
         FUCIONES DE SECUENCIA (actualmente inactivas)
     *****************************************************/
         uint16_t descontador__auto_c(uint16_t h); // funcion del desconteo automatico (botón 3)
@@ -199,14 +107,6 @@ extern "C" {
 
         void reductor();
         void aumentador();
-
-    /*****************************************************
-        FUCIONES MEDICIÓN TEMPERATURA
-    *****************************************************/
-        void adquisidor_temp();
-        float calcular_temperatura(void);
-        
-        uint8_t viajar_memoria(int8_t fila, int8_t columna);
 
     /*****************************************************
         FUCIONES SETEO
@@ -226,21 +126,6 @@ extern "C" {
                 CONFIGURACIÓN ESPECIFICA 
             *********************************************/ 
                 // void elegir_temp(void);
-
-            /*********************************************
-                CONFIGURACIÓN ESPECIFICA HYSTERESIS
-            *********************************************/     
-                void elegir_hyst(int8_t hyst_sup_or_inf);
-
-            /*********************************************
-                CONFIGURACIÓN ESPECIFICA ALARMAS
-            *********************************************/ 
-                void elegir_alar(int8_t alar_sup_or_inf);
-
-            /*********************************************
-                CONFIGURACIÓN ESPECIFICA TEMPERATURA
-            *********************************************/ 
-                void elegir_temp();//int8_t alar_sup_or_inf);
 
     /*****************************************************
         FUCIONES DE PRUEBA
@@ -264,23 +149,11 @@ extern "C" {
 
     typedef enum
     {
-        ESPERA_ORDEN,
-        SETEO_T_DESEADA,
-        SETEO_HISTERESYS,
-        SETEO_ALARMAS,
-        MIDIENDO,
-        SERIE_RS232
-    } modos_set_t;
-
-        // extern modos_set_t modo_seteo = ESPERA_ORDEN;
-
-    typedef enum
-    {
         T_DESEADA_ACTIVATION, 
         UPPER_LEVEL_ACTIVATION,  
         LOWER_LEVEL_ACTIVATION                  
     } sensor_rtd_t;    
-    
+
     typedef enum
     {
         CHAR_DMM, 
@@ -300,5 +173,3 @@ extern "C" {
 #endif
 
 #endif
-
-

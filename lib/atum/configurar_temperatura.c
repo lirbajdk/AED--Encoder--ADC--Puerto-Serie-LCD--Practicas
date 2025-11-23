@@ -498,28 +498,10 @@
 *****************************************************************************************************/ 
     void seteo_temp()   // funcion principal donde dsp de selecionarse la configuracion, ahora se configura
     {
-        // static uint8_t lvl_hyst_sup = 0;
-        // static uint8_t lvl_hyst_inf = 0;
-
-        //  static int16_t cnfg_val_temp = 0;
-        // static uint32_t time = 0; 
-        // static uint8_t flag_time = 0;  
-        /* esta variable es simplemente para avisar que pasó por segunda vez al igualarse el 
-        time con el get_time, simplemente para que la primera vez q pase no me lo corra 
-        de una y despues espere el tiempo definido, para q directamente al pasar ese tiempo 
-        definido ahí recien empiece a desplazarse, ademas de poder indicar que el tiempo 
-        trascurrido pasó y que siga desplazandose hasta llegar al caracter nulo*/
-
-        // static uint8_t idx_banc = 1;
-
-
-
         uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
         static uint16_t est_ant_bot = 0;
         // static uint16_t est_ant_bot1 = 0;
         // uint16_t pote = (uint32_t)get_AD(4) * 500 / 1024;
-
-
 
         switch (modo_seteo)
         {
@@ -534,7 +516,6 @@
             if (n_button != APRETADO && est_ant_bot != SUELTO)
             {
                 // if (n_button != APRETADO && BOTON_1) numer_show ++;
-                // if (n_button != APRETADO && BOTON_2) numer_show --;
                 if (n_button != APRETADO && BOTON_4) modo_seteo = ESPERA_ORDEN;
             }est_ant_bot = n_button;
 
@@ -587,6 +568,16 @@
         break;
         }
 
+    }
+
+    uint8_t get_modo()
+    {
+
+    }
+
+    void set_modo(uint8_t m)
+    {
+        modo_seteo = m;
     }
     
 //        uint8_t funcion_flg_back()
