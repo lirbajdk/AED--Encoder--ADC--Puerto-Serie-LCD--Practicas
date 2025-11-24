@@ -225,7 +225,8 @@
             break;
         }
      
-        receptor_transmisor();
+        transmisor_ps();
+        recibir_comandos();
 
         if(flg_back == 1)
         {

@@ -1,69 +1,175 @@
 /*********************************************************************************************************
  ****------INCLUDES-----
 *********************************************************************************************************/
-    #include "timer.h"
-    #include "ver_temperatura.h"
-    #include "puerto_serie.h"
-    #include "stdio.h"
-    #include "stdlib.h"
-    #include <util/delay.h>
-    #include "memoria_temperatura.h"
+  #include "timer.h"
+  #include "ver_temperatura.h"
+  #include "puerto_serie.h"
+  #include "stdio.h"
+  #include "stdlib.h"
+  #include <util/delay.h>
+  #include "memoria_temperatura.h"
 
 
 /*********************************************************************************************************
  ****------DEFINES-----
 *********************************************************************************************************/
+  #define RX_BUF_SIZE 32
 
 /*********************************************************************************************************
  ****------FUNCIONES-----
 *********************************************************************************************************/
     // volatile int dato, datoih, datoil;
-  
-  void receptor_transmisor()
-  {
-    // Leer la temperatura en grados Celsius del primer sensor en el bus (índice 0)
-    float tempC = calcular_temperatura();
+  /*****************************************************
+   ****------TRANSMISOR-----
+  *****************************************************/
+    void transmisor_ps()
+    {
+      // Leer la temperatura en grados Celsius del primer sensor en el bus (índice 0)
+      float tempC = calcular_temperatura();
 
-    uint16_t temp = tempC * 100;
-
-
-    datoih = ((temp >> 8) & 0xFF);
-    datoil = (temp & 0xFF);
-
-    set_temp_enth = ((get_memoria_temp(MEMORIA_TEMP, ENTERO) >> 8) & 0xFF);
-    set_temp_entl = (get_memoria_temp(MEMORIA_TEMP, ENTERO) & 0xFF);
-
-    set_temp_dech = ((get_memoria_temp(MEMORIA_TEMP, DECIMAL_T) >> 8) & 0xFF);
-    set_temp_decl = (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T) & 0xFF);
+      uint16_t temp = tempC * 100;
 
 
-    /// Cargar datos de memoria
-    hyst_sup_ent = ((get_memoria_temp(MEMORIA_HYST, SUPERIOR) >> 8) & 0xFF);
-    hyst_sup_dec = (get_memoria_temp(MEMORIA_HYST, SUPERIOR) & 0xFF);
-    hyst_inf_ent = ((get_memoria_temp(MEMORIA_HYST, INFERIOR) >> 8) & 0xFF);
-    hyst_inf_dec = (get_memoria_temp(MEMORIA_HYST, INFERIOR) & 0xFF);
+      datoih = ((temp >> 8) & 0xFF);
+      datoil = (temp & 0xFF);
+
+      set_temp_enth = ((get_memoria_temp(MEMORIA_TEMP, ENTERO) >> 8) & 0xFF);
+      set_temp_entl = (get_memoria_temp(MEMORIA_TEMP, ENTERO) & 0xFF);
+
+      set_temp_dech = ((get_memoria_temp(MEMORIA_TEMP, DECIMAL_T) >> 8) & 0xFF);
+      set_temp_decl = (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T) & 0xFF);
+
+
+      /// Cargar datos de memoria
+      hyst_sup_ent = ((get_memoria_temp(MEMORIA_HYST, SUPERIOR) >> 8) & 0xFF);
+      hyst_sup_dec = (get_memoria_temp(MEMORIA_HYST, SUPERIOR) & 0xFF);
+      hyst_inf_ent = ((get_memoria_temp(MEMORIA_HYST, INFERIOR) >> 8) & 0xFF);
+      hyst_inf_dec = (get_memoria_temp(MEMORIA_HYST, INFERIOR) & 0xFF);
+      
+      alrm_sup_ent = ((get_memoria_temp(MEMORIA_ALAR, SUPERIOR) >> 8) & 0xFF);
+      alrm_sup_dec = (get_memoria_temp(MEMORIA_ALAR, SUPERIOR) & 0xFF);
+      alrm_inf_ent = ((get_memoria_temp(MEMORIA_ALAR, INFERIOR) >> 8) & 0xFF);
+      alrm_inf_dec = (get_memoria_temp(MEMORIA_ALAR, INFERIOR) & 0xFF);
     
-    alrm_sup_ent = ((get_memoria_temp(MEMORIA_ALAR, SUPERIOR) >> 8) & 0xFF);
-    alrm_sup_dec = (get_memoria_temp(MEMORIA_ALAR, SUPERIOR) & 0xFF);
-    alrm_inf_ent = ((get_memoria_temp(MEMORIA_ALAR, INFERIOR) >> 8) & 0xFF);
-    alrm_inf_dec = (get_memoria_temp(MEMORIA_ALAR, INFERIOR) & 0xFF);
-  
-  }
-  
-  ISR(USART_RX_vect)
-  {
-    int16_t dato;
-    dato = mi_serial_read();
-    if (dato == 'A')
-    {
-      CTMAX = 10;
     }
 
-    if (dato == 'B')
+  /*****************************************************
+   ****------RECEPTOR-----
+  *****************************************************/
+    volatile char rx_buf[RX_BUF_SIZE];
+    volatile uint8_t rx_in = 0;
+    volatile uint8_t rx_count = 0;
+
+    int16_t rx_getchar(void)
     {
-      CTMAX = 100;
+        static uint8_t rx_out = 0;
+        int16_t c = -1;
+
+        cli();
+        if (rx_count > 0)
+        {
+            c = rx_buf[rx_out];
+            rx_out = (rx_out + 1) % RX_BUF_SIZE;
+            rx_count--;
+        }
+        sei();
+
+        return c;
     }
-  }
+
+    void recibir_comandos(void)
+    {
+        static char comando = 0;
+        static char buffer[20];
+        static uint8_t index = 0;
+
+        int16_t d = rx_getchar(); // lee si hay algo
+        if (d == -1) return; // nada para procesar
+
+        char c = (char)d;
+
+        // ======= 1) Todavía no tengo comando =======
+        if (comando == 0)
+        {
+            if (c == '\n' || c == '\r') return;
+            comando = c;     // ej "A"
+            index = 0;
+            return;
+        }
+
+        // ======= 2) Estoy leyendo números =======
+        if (c == '\n' || c == '\r')
+        {
+            buffer[index] = '\0';
+            float valor = atof(buffer);
+            procesar_comando(comando, valor);
+
+            comando = 0;
+            index = 0;
+            return;
+        }
+
+        if ((c >= '0' && c <= '9') || c == '.' || c == '-')
+        {
+            if (index < sizeof(buffer)-1)
+            {
+                buffer[index++] = c;
+            }
+        }
+    }
+
+    void procesar_comando(char comando, float valor)
+    {
+      if (comando == 'A')
+        CTMAX = 10;
+
+      if (comando == 'B')
+        CTMAX = 100;
+
+      switch (comando)
+      {
+        case 'a':
+        {
+            set_memoria_temp(MEMORIA_HYST, SUPERIOR, (uint16_t)valor);
+        }  break;
+      
+        case 's':
+        {
+            set_memoria_temp(MEMORIA_HYST, INFERIOR, (uint16_t)valor);
+        }  break;
+
+        case 'd':
+        {
+            set_memoria_temp(MEMORIA_ALAR, SUPERIOR, (uint16_t)valor);
+        }  break;
+        case 'f':
+        {
+            set_memoria_temp(MEMORIA_ALAR, INFERIOR, (uint16_t)valor);
+        }  break;
+                
+
+      }
+    }
+
+
+  /*****************************************************
+   ****------INTERRUPCIÓN-----
+  *****************************************************/
+    ISR(USART_RX_vect)
+    {
+        char dato = UDR0;   // Leer UDR0 en ISR
+
+        if (rx_count < RX_BUF_SIZE)   // espacio
+        {
+            rx_buf[rx_in] = dato;
+            rx_in = (rx_in + 1) % RX_BUF_SIZE;
+            rx_count++;
+        }
+    }
+
+
+
+
 
 
 

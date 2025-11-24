@@ -35,7 +35,7 @@ extern "C"
 /*****************************************************
     FUNCIONES CONTROL
 *****************************************************/
-    void receptor_transmisor();
+    void transmisor_ps();
 
 /*****************************************************
     FUNCIONES FSERIE
@@ -46,6 +46,11 @@ extern "C"
     uint8_t mi_serial_read();
     int16_t mi_serial_read2();
     void mi_serial_write_str(char *pal);
+
+    int16_t rx_getchar(void);
+    void recibir_comandos(void);
+    void procesar_comando(char comando, float valor);
+
 
     /*********************************************************************************************************
         GLUT
