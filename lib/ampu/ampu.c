@@ -28,7 +28,7 @@
   
             TCCR0A = 0b00000010; // modo CTC 
             TCCR0B = 0b00000011; 
-            
+
             TIMSK0 = 0b00000010; // habilitar interrupción de comparación A
             OCR0A = 249;         //para (1 mseg) de retardo//249
         }
@@ -273,7 +273,7 @@
                             //LCD_Clear();
                             ///////------PARPADEO------{
                             LCD_SetCursor(2,0);
-                            _delay_ms(2);
+                             
 
                             if (flg_parpadeo)
                                 LCD_Msg2LCD( "    PAUSADO     " );
@@ -380,22 +380,22 @@
                         {
                         case 1: // SECUENCIA DE PARPADEO TERMINADO
                             LCD_SetCursor(1,0);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( "   FINALIZADO    " );
                             
                             LCD_SetCursor(2,0);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( " TERMINADO 0000  " );
                         
                             break;
                         
                         case 0: // SECUENCIA DE PARPADEO TERMINADO
                             LCD_SetCursor(1,0);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( "###FINALIZADO### " );
                             
                             LCD_SetCursor(2,0);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( "#TERMINADO 0000# " );
                         
                             break;
@@ -458,14 +458,14 @@
                         {
                         case 1: // SECUENCIA DE PARPADEO TERMINADO
                             LCD_SetCursor(1,cnt_pcman1);
-                            _delay_ms(2);
+                             
                             LCD_Char2LCD(0x04);
 
                             break;
                         
                         case 0: // SECUENCIA DE PARPADEO TERMINADO
                             LCD_SetCursor(1,cnt_pcman1);
-                            _delay_ms(2);
+                             
                             LCD_Char2LCD(0x03);
                             
                             break;
@@ -473,19 +473,19 @@
                         ///----
                         cnt_pcman2 = cnt_pcman1-1; 
                             LCD_SetCursor(1,cnt_pcman2);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD(" ");
                         ///////------PARPADEO------{
                         if(cnt_pcman1 >= 5)
                         {
                                 LCD_SetCursor(1,cnt_fntm1);
-                                _delay_ms(2);
+                                 
                                 LCD_Char2LCD(0x07);
 
 
                             cnt_fntm2 = cnt_fntm1-1;
                                 LCD_SetCursor(1,cnt_fntm2);
-                                _delay_ms(2);
+                                 
                                 LCD_Msg2LCD(" ");
                                 LCD_SetCursor(1,cnt_fntm2-1);
                                 if(cnt_fntm2 == 1) LCD_Msg2LCD(" ");
@@ -558,7 +558,7 @@
                         #if PUNTO_ESTADO == CONTADOR_SEGUNDOS
 
                             LCD_SetCursor(2,0);
-                            _delay_ms(2);
+                             
 
                             if (corriendo != 5 && corriendo != CORRIENDO)
                                 LCD_Msg2LCD("----DETENIDO----  ");
@@ -583,7 +583,7 @@
                             sprintf(&str_cnt[0], " TIMER: %d s     ", numero_g );
 
                             LCD_SetCursor(1,0);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( &str_cnt[0] );
                         }
                         #endif
@@ -623,16 +623,16 @@
 
                         //-------Mostrarlo en LCD-------
                             LCD_SetCursor(1,2);
-                            _delay_ms(2);
+                             
                             LCD_Msg2LCD( &str[0] );
                         //-------
                             LCD_SetCursor(1,0);
-                            _delay_ms(2);
+                             
                             LCD_Char2LCD(0x06);
                             // LCD_Msg2LCD("0");
                         //-------
                             LCD_SetCursor(1,15);
-                            _delay_ms(2);
+                             
                             LCD_Char2LCD(0x05);
                             // LCD_Msg2LCD("5");
                         //-------

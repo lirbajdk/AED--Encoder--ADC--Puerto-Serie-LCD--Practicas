@@ -51,6 +51,7 @@
                         static uint32_t tiempo = 0;
                         static uint32_t tiempo_confirmacion = 0;
                         static uint8_t flg_tmpo_cnfir = 0;
+                        static uint8_t flg_2do_toque = 0;
             
                 if (get_time() >= tiempo) // && (numero_g == 0 && corriendo == 1))
                 {
@@ -95,9 +96,9 @@
                     LCD_SetCursor(1, 0);
                     _delay_ms(1);
                     LCD_Msg2LCD(str_cnt);
-                
+                    
                     // --- Detectar click del encoder ---
-                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
+                    if (enco_bot == APRETADO && enco_bot_ant == SUELTO && flg_2do_toque == 1)
                     {
                         if (estado_seteo == 0)      //? 1° clic → pasar a modificar decimales
                         {
@@ -116,21 +117,19 @@
                             estado_seteo = 2;
                         }
                     }
-                
+                    enco_bot_ant = enco_bot;
+                    flg_2do_toque = SET;
                     // --- Luego de confirmar ---
                     if (flg_tmpo_cnfir && get_time() > tiempo_confirmacion)
                     {
                         modo_seteo = ESPERA_ORDEN;
                         flg_tmpo_cnfir = RESET;
                         estado_seteo = RESET;
-                        set_1ra_vez = RESET;
-                        enco_set_temp(RESET); // reseteá el contador del encoder para usarlo con decimales
-
-
-                        
+                        // set_1ra_vez = SET;
+                        // enco_set_temp(RESET); // reseteá el contador del encoder para usarlo con decimales
+                        flg_2do_toque = RESET;
                     }
                 
-                    enco_bot_ant = enco_bot;
                     tiempo = get_time() + MUXomg;
                 }
             } 
