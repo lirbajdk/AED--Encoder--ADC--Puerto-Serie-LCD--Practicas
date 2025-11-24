@@ -22,10 +22,15 @@
     *****************************************************/
         void config_timer0()
         {
-            TCCR0A = 0b00000010; // modo CTC
+
+            TCCR0A = 0;                // El registro de control A queda todo en 0
+            TCCR0B = 0;                // El registro de control B queda todo en 0
+  
+            TCCR0A = 0b00000010; // modo CTC 
+            TCCR0B = 0b00000011; 
+            
             TIMSK0 = 0b00000010; // habilitar interrupción de comparación A
-            OCR0A = 249;         //
-            TCCR0B = 0b00000011; // prescaler 64
+            OCR0A = 249;         //para (1 mseg) de retardo//249
         }
     /*****************************************************
      ****------PUERTOS-----

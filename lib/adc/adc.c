@@ -13,7 +13,7 @@
       - Chanel 6 (nro 5): 
       - Chanel 7 (nro 6): 
 *********************************************************************************************************/   
-#define ADC_ACTIVE_CHANNELS 3
+#define ADC_ACTIVE_CHANNELS 2
 
 uint16_t valorAdc[ADC_ACTIVE_CHANNELS];
 

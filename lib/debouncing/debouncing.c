@@ -1,6 +1,6 @@
 #include "debouncing.h"
 
-int8_t estado_botn()
+uint8_t estado_botn()
 {
     static estado_bot_t bot_state = SUELTO_BOT;
     // copia del tiempo, que uso para comparar el debouncing

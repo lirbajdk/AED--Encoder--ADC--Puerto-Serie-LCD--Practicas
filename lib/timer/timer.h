@@ -5,17 +5,24 @@
 extern "C" {
 #endif
 
-#include <Arduino.h>
+/*********************************************************************************************************
+    INCLUDES
+*********************************************************************************************************/
+    #include <Arduino.h>
 
-/*
-devuelve el tiempo en milisegundos(32bit) desde que arranco el timer0
-*/
-uint32_t get_time(void);
-void set_time(uint32_t time);
+/*********************************************************************************************************
+    DEFINES
+*********************************************************************************************************/
 
+/*********************************************************************************************************
+    PROTOTIPOS DE FUNCIONES
+*********************************************************************************************************/
+    /* devuelve el tiempo en milisegundos(32bit) desde que arranco el timer0 */
+    uint32_t get_time(void);
+    void set_time(uint32_t time);
 
-uint8_t get_valor(void);
-void set_valor(uint8_t new_valor);
+    uint8_t get_valor(void);
+    void set_valor(uint8_t new_valor);
 
 #ifdef __cplusplus
 }

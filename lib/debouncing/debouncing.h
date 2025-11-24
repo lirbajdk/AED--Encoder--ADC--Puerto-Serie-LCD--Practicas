@@ -34,9 +34,9 @@ extern "C" {
 
 // extern volatile uint16_t time;
 
-int8_t estado_botn();
-int8_t estado_botn2();
-int8_t estado_botn3();
+uint8_t estado_botn();
+uint8_t estado_botn2();
+uint8_t estado_botn3();
 
 //-----DEBOUNCING-----//   MEFFFFF :D BOTÖN 1
 typedef enum

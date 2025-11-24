@@ -5,6 +5,7 @@
     #include "timer.h"
     #include "adc.h"
     #include "atum.h"
+    #include "puerto_serie.h"
     #include "encoder.h"
     #include "driver_lcd.h"
     #include "manjo_lcd.h"
@@ -223,7 +224,8 @@
         default:
             break;
         }
-
+     
+        receptor_transmisor();
 
         if(flg_back == 1)
         {

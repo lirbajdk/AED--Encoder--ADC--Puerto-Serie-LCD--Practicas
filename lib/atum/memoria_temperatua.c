@@ -29,23 +29,23 @@
         /***************************************************
             SISTEMA DE MEMORIA (inicialmente con un default)
         ***************************************************/
-            static uint8_t memoria_set[3][4] =
+            static uint16_t memoria_set[3][4] =
             {                    
                 {28, 1, 0 , 0}, //~ TEMPWERATURA
-                {24, 32, 0, 0}, //~ HYSTERESIS
-                {26, 30, 0 ,0}  //~ ALARMAS
+                {265, 305, 0, 0}, //~ HYSTERESIS
+                {244, 328, 0 ,0}  //~ ALARMAS
             };
 
 
         /***************************************************
             SISTEMA DE MEMORIA (inicialmente con un default)
         ***************************************************/
-            uint8_t get_memoria_temp(uint8_t fila, uint8_t columna)
+            uint16_t get_memoria_temp(uint8_t fila, uint8_t columna)
             {                    
                 return memoria_set[fila][columna]; 
             }
 
-            void set_memoria_temp(uint8_t fila, uint8_t columna, uint8_t new_val)
+            void set_memoria_temp(uint8_t fila, uint8_t columna, uint16_t new_val)
             {                    
                 memoria_set[fila][columna] = new_val;
             }

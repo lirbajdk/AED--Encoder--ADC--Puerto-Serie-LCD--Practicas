@@ -40,21 +40,25 @@
         #define ADC_MIN 0      // Valor ADC para 0°C (100 Ω)ienjshfgiushgpojds
         #define ADC_MAX 1023   // Valor ADC para 100°C (138.5 Ω)
 
+        #define ADC_RES 1023.0f
+        #define VCC 5.0f
+        #define R_FIXED 1000.0f   // <-- poné el valor real de tu R fija en ohms
+
     /***************************************************************
      *& ***------MEDIR-----
     ***************************************************************/ 
-        float calcular_temperatura(void) 
+        float calcular_temperatura() 
         {
-            // Leer ADC
-            uint16_t adc_val = get_AD(1);
-
-            // Mapear linealmente: 100 Ω (adc_val ≈ 847) → 0°C, 138.5 Ω (adc_val ≈ 0) → 100°C
-
-            float temperatura = ((float)((adc_val-100)/0.00385));
-        
-            return temperatura;
-
-            // return adc_val;
+            uint16_t adc_val = get_AD(1); // lectura 0..1023
+            float Vadc = (adc_val * VCC) / ADC_RES; // V
+            // Evitar división por cero
+            if (Vadc <= 0.0001f) return -1000.0f;
+            if (Vadc >= VCC - 0.0001f) return 1000.0f;
+            // Rpt = R_fixed * (Vadc / (Vcc - Vadc))
+            float Rpt = R_FIXED * (Vadc / (VCC - Vadc));
+            // temperatura lineal aproximada
+            float temp = (Rpt - 100.0f) / 0.00385f;
+            return temp;
         }
 
     /***************************************************************
@@ -87,10 +91,10 @@
             //------//------------------------------//------//
             //------//------Límites------//------//
             float temp_set = (get_memoria_temp(MEMORIA_TEMP, ENTERO) + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T))/10);
-            float hyst_inf = get_memoria_temp(MEMORIA_HYST, INFERIOR);
-            float hyst_sup = get_memoria_temp(MEMORIA_HYST, SUPERIOR);
-            float alar_inf = get_memoria_temp(MEMORIA_ALAR, INFERIOR);
-            float alar_sup = get_memoria_temp(MEMORIA_ALAR, SUPERIOR);
+            float hyst_inf = get_memoria_temp(MEMORIA_HYST, INFERIOR)/10;
+            float hyst_sup = get_memoria_temp(MEMORIA_HYST, SUPERIOR)/10;
+            float alar_inf = get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10;
+            float alar_sup = get_memoria_temp(MEMORIA_ALAR, SUPERIOR)/10;
 
             if (get_time() >= tiempo) {
                 // Evaluar estados térmicos
@@ -170,6 +174,7 @@
 
                                 sprintf(str1_2, " Set=%d.%dC      ", 
                                         get_memoria_temp(MEMORIA_TEMP, ENTERO), 
+
                                         get_memoria_temp(MEMORIA_TEMP, DECIMAL_T));
                                 
                                 LCD_SetCursor(2, 0);
@@ -182,9 +187,12 @@
                             char str2[20];
                             memset(str2, 0, sizeof(str2));
                                     
-                            sprintf(str2, "HYST:%d/%d      ",    
-                                    get_memoria_temp(MEMORIA_HYST, INFERIOR), 
-                                    get_memoria_temp(MEMORIA_HYST, SUPERIOR));
+                            sprintf(str2, "HYST: %d.%d/%d.%d      ",    
+                                    get_memoria_temp(MEMORIA_HYST, INFERIOR)/10, 
+                                    get_memoria_temp(MEMORIA_HYST, INFERIOR)%10, 
+
+                                    get_memoria_temp(MEMORIA_HYST, SUPERIOR)/10,
+                                    get_memoria_temp(MEMORIA_HYST, SUPERIOR)%10);
                             
                             LCD_SetCursor(1, 0);
                             LCD_Msg2LCD(str2);
@@ -192,9 +200,12 @@
                             char str3[20];
                             memset(str3, 0, sizeof(str3));
                             
-                            sprintf(str3, "ALARMAS:%d/%d      ",    
-                                    get_memoria_temp(MEMORIA_ALAR, INFERIOR), 
-                                    get_memoria_temp(MEMORIA_ALAR, SUPERIOR));
+                            sprintf(str3, "ALAR:%d.%d/%d.%d      ",    
+                                    get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10, 
+                                    get_memoria_temp(MEMORIA_ALAR, INFERIOR)%10, 
+
+                                    get_memoria_temp(MEMORIA_ALAR, SUPERIOR)/10,
+                                    get_memoria_temp(MEMORIA_ALAR, SUPERIOR)%10);
                             
                             LCD_SetCursor(2, 0);
                             LCD_Msg2LCD(str3);

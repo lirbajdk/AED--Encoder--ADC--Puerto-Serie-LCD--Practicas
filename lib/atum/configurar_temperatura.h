@@ -54,17 +54,7 @@ extern "C" {
         #define DECIMALES_TEMP 1
         #define CONFIRMADOS_TEMP 2
 
-    /*****************************************************
-        MEMORIAS BROOOOOO
-    *****************************************************/
-        #define MEMORIA_TEMP    0
-                #define ENTERO      0
-                #define DECIMAL_T     1 
 
-        #define MEMORIA_HYST    1 
-        #define MEMORIA_ALAR    2 
-                #define INFERIOR    0
-                #define SUPERIOR    1
 
 
 

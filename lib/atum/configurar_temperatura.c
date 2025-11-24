@@ -36,10 +36,10 @@
         *************************************************************************************************/   
             void elegir_temp(void)
             {
-
-                int8_t enco_bot = estado_botn();
                 
                 static uint8_t enco_bot_ant = 0;
+                
+                uint8_t enco_bot = estado_botn();
             
                 int16_t val_enco_entero =  get_memoria_temp(MEMORIA_TEMP, ENTERO);   // parte entera
                 int16_t val_enco_decimal = get_memoria_temp(MEMORIA_TEMP, DECIMAL_T);   // parte decimal (0-9)
@@ -123,6 +123,11 @@
                         modo_seteo = ESPERA_ORDEN;
                         flg_tmpo_cnfir = RESET;
                         estado_seteo = RESET;
+                        set_1ra_vez = RESET;
+                        enco_set_temp(RESET); // reseteá el contador del encoder para usarlo con decimales
+
+
+                        
                     }
                 
                     enco_bot_ant = enco_bot;

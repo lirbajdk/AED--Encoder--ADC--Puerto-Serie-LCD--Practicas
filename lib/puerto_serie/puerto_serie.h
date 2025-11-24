@@ -5,176 +5,57 @@
 extern "C"
 {
 #endif
-    /*********************************************************************************************************
-     *** INCLUDES GLOBALES
-     *********************************************************************************************************/
+/*********************************************************************************************************
+ *** INCLUDES GLOBALES
+*********************************************************************************************************/
 
-#include <Arduino.h>
-#include "ampu.h"
-#include "atum.h"
-#include <string.h>
-#include "avr/io.h"
+    #include <Arduino.h>
+    #include "ampu.h"
+    #include "atum.h"
+    #include <string.h>
+    #include "avr/io.h"
 
-    /*********************************************************************************************************
-     *** DEFINES
-     **********************************************************************************************************/
+/*********************************************************************************************************
+ *** DEFINES
+**********************************************************************************************************/
 
-#define initserie serialbegin
-#define seriereadch serialread
-#define seriewritech serialwrite
-#define serieavailable serialavailable
-#define seriereadch2 serialread2
+    #define initserie mi_serial_begin
+    #define seriereadch mi_serial_read
+    #define mi_serial_write_ch mi_serial_write
+    #define serieavailable mi_serial_available
+    #define seriereadch2 mi_serial_read2
 
-    /*****************************************************
-        TIEMPOS DE ESPERA
-    *****************************************************/
+/*****************************************************
+    TIEMPOS DE ESPERA
+*****************************************************/
 
-    /*********************************************************************************************************
-        PROTOTIPOS DE FUNCIONES GLOBALES
-    **********************************************************************************************************/
-    /*****************************************************
-        FUNCIONES CONTROL
-    *****************************************************/
+/*********************************************************************************************************
+    PROTOTIPOS DE FUNCIONES GLOBALES
+**********************************************************************************************************/
+/*****************************************************
+    FUNCIONES CONTROL
+*****************************************************/
     void receptor_transmisor();
 
-    /*****************************************************
-        FUNCIONES FSERIE
-    *****************************************************/
-    void serialbegin(uint32_t velo)
-    {
+/*****************************************************
+    FUNCIONES FSERIE
+*****************************************************/
+    void mi_serial_begin(uint32_t velo);
+    void mi_serial_write(uint8_t ch);
+    bool mi_serial_available();
+    uint8_t mi_serial_read();
+    int16_t mi_serial_read2();
+    void mi_serial_write_str(char *pal);
 
-        switch (velo)
-        {
-        case 1200:
+    /*********************************************************************************************************
+        GLUT
+    *********************************************************************************************************/
+        volatile int16_t cmr1,mcr1,ctinc,CTMAX;
+        volatile int16_t datoih,datoil;
 
-            UBRR0H = 0x03;
-            UBRR0L = 0x40;
-            UCSR0A = 0x0;
-            break;
-
-        case 2400:
-
-            UBRR0H = 0x01;
-            UBRR0L = 0xA0;
-            UCSR0A = 0x0;
-            break;
-
-        case 4800:
-
-            UBRR0H = 0x00;
-            UBRR0L = 207;
-            UCSR0A = 0x0;
-            break;
-
-        case 9600:
-
-            UBRR0H = 0x00;
-            UBRR0L = 103;
-            UCSR0A = 0x0;
-            break;
-
-        case 19200:
-
-            UBRR0H = 0x00;
-            UBRR0L = 51;
-            UCSR0A = 0x0;
-            break;
-        case 38400:
-
-            UBRR0H = 0x00;
-            UBRR0L = 25;
-            UCSR0A = 0x0;
-            break;
-
-        case 57600:
-
-            UBRR0H = 0x00;
-            UBRR0L = 16;
-            UCSR0A = 0x0;
-            break;
-
-        case 115200:
-
-            UBRR0H = 0x00;
-            UBRR0L = 0x08;
-            UCSR0A = 0x0;
-            break;
-
-        case 200000:
-
-            UBRR0H = 0x00;
-            UBRR0L = 9;
-            UCSR0A = 0x2;
-            break;
-
-        case 500000:
-
-            UBRR0H = 0x00;
-            UBRR0L = 3;
-            UCSR0A = 0x2;
-            break;
-
-        case 1000000:
-
-            UBRR0H = 0x00;
-            UBRR0L = 1;
-            UCSR0A = 0x2;
-            break;
-        };
-
-        UCSR0B = (1 << RXEN0) | (1 << TXEN0);
-        UCSR0C = (1 << UCSZ00) | (1 << UCSZ01);
-    }
-
-    void serialwrite(uint8_t ch)
-    {
-        uint8_t datoser;
-        do
-        {
-
-            datoser = (UCSR0A & (1 << UDRE0));
-
-        } while (datoser == 0);
-
-        UDR0 = ch;
-    }
-
-    bool serialavailable()
-    {
-        if ((UCSR0A & (1 << RXC0)) != 0)
-            return (true);
-        else
-            return (false);
-    }
-
-    uint8_t serialread()
-    {
-
-        return (UDR0);
-    }
-
-    int16_t serialread2()
-    {
-        if ((UCSR0A & (1 << RXC0)) != 0)
-            return (UDR0);
-        else
-            return (256);
-    }
-
-    void seriewritestr(char *pal)
-    {
-        int16_t ct;
-        int16_t ctmax;
-        ctmax = strlen(pal);
-        ct = 0;
-
-        for (ct = 0; ct < ctmax; ct++)
-        {
-
-            seriewritech(pal[ct]);
-        }
-    }
-
+        volatile uint16_t hyst_sup_ent, hyst_sup_dec, hyst_inf_ent, hyst_inf_dec;
+        volatile uint16_t alrm_sup_ent, alrm_sup_dec, alrm_inf_ent, alrm_inf_dec;
+        volatile uint16_t set_temp_enth, set_temp_entl, set_temp_dech, set_temp_decl;
     /*********************************************************************************************************
         PROTOTIPOS DE ESTRUCTURAS/ENUM
     **********************************************************************************************************/
