@@ -6,7 +6,6 @@
   #include "puerto_serie.h"
   #include "stdio.h"
   #include "stdlib.h"
-  #include <util/delay.h>
   #include "memoria_temperatura.h"
 
 
@@ -167,13 +166,6 @@
         }
     }
 
-
-
-
-
-
-
-
 /*********************************************************************************************************
  ****------FUNCIONES_FSERIE-----
 *********************************************************************************************************/
@@ -267,8 +259,7 @@
   void mi_serial_write(uint8_t ch)
   {
       uint8_t datoser;
-      do
-      {
+      do{
 
           datoser = (UCSR0A & (1 << UDRE0));
 

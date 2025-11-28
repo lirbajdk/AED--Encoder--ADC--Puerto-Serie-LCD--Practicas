@@ -83,6 +83,7 @@ extern "C" {
         *************************************************/
             void sistema_reloj(int8_t a);
             uint16_t encoder_actualizar(void);
+            void enco_actualizar_set(uint8_t set);
 
         /*************************************************
          ****------GRUPO II-----

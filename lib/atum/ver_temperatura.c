@@ -50,15 +50,7 @@
         float calcular_temperatura() 
         {
             uint16_t adc_val = get_AD(1); // lectura 0..1023
-            float Vadc = (adc_val * VCC) / ADC_RES; // V
-            // Evitar división por cero
-            if (Vadc <= 0.0001f) return -1000.0f;
-            if (Vadc >= VCC - 0.0001f) return 1000.0f;
-            // Rpt = R_fixed * (Vadc / (Vcc - Vadc))
-            float Rpt = R_FIXED * (Vadc / (VCC - Vadc));
-            // temperatura lineal aproximada
-            float temp = (Rpt - 100.0f) / 0.00385f;
-            return temp;
+            return adc_val;
         }
 
     /***************************************************************
@@ -91,10 +83,10 @@
             //------//------------------------------//------//
             //------//------Límites------//------//
             float temp_set = (get_memoria_temp(MEMORIA_TEMP, ENTERO) + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T))/10);
-            float hyst_inf = get_memoria_temp(MEMORIA_HYST, INFERIOR)/10;
-            float hyst_sup = get_memoria_temp(MEMORIA_HYST, SUPERIOR)/10;
-            float alar_inf = get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10;
-            float alar_sup = get_memoria_temp(MEMORIA_ALAR, SUPERIOR)/10;
+            float hyst_inf = (float)get_memoria_temp(MEMORIA_HYST, INFERIOR)/10;
+            float hyst_sup = (float)get_memoria_temp(MEMORIA_HYST, SUPERIOR)/10;
+            float alar_inf = (float)get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10;
+            float alar_sup = (float)get_memoria_temp(MEMORIA_ALAR, SUPERIOR)/10;
 
             if (get_time() >= tiempo) {
                 // Evaluar estados térmicos

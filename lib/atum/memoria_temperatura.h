@@ -34,7 +34,7 @@ extern "C" {
     PROTOTIPOS DE FUNCIONES GLOBALES
 **********************************************************************************************************/
             void set_memoria_temp(uint8_t fila, uint8_t columna, uint16_t new_val);
-            uint16_t get_memoria_temp(uint8_t fila, uint8_t columna);
+            uint16_t get_memoria_temp(uint16_t fila, uint16_t columna);
 
 /*********************************************************************************************************
     PROTOTIPOS DE ESTRUCTURAS/ENUM

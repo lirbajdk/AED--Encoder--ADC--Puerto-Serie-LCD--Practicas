@@ -15,7 +15,7 @@
     #include "manjo_lcd.h"
     #include "stdio.h"
     #include "stdlib.h"
-    #include <util/delay.h>
+    // #include <util/delay.h>
     #include "atum.h"
     #include "promm.h"
 
@@ -57,7 +57,6 @@
                 {
                     //* --- Mostrar info dependiendo del estado ---
                     LCD_SetCursor(2, 0);
-                    _delay_ms(1);
                     LCD_Msg2LCD("Atras: bot nro 4 ");
                 
                     char str_cnt[20];
@@ -94,7 +93,6 @@
                 
                 
                     LCD_SetCursor(1, 0);
-                    _delay_ms(1);
                     LCD_Msg2LCD(str_cnt);
                     
                     // --- Detectar click del encoder ---
@@ -233,7 +231,6 @@
                                     uint16_t enco_alar_dec = val_enco % 10;     // parte decimal
                                 sprintf(&str_alar_inf[0], " VALOR: %d.%d     ", enco_alar_ent, enco_alar_dec );
                                 LCD_SetCursor(2,0);
-                                _delay_ms(1);
                                 LCD_Msg2LCD( &str_alar_inf[0] );
                             }
 
@@ -281,7 +278,6 @@
                                     uint16_t enco_alar_dec = val_enco % 10;     // parte decimal
                                 sprintf(&str_alar_sup[0], " VALOR: %d.%d     ", enco_alar_ent, enco_alar_dec );
                                 LCD_SetCursor(2,0);
-                                _delay_ms(1);
                                 LCD_Msg2LCD( &str_alar_sup[0] );
                                 
                             }
@@ -414,7 +410,6 @@
                                     uint16_t enco_hyst_dec = val_enco % 10;     // parte decimal
                                 sprintf(&str_hyst_inf[0], "VALOR: %d.%d     ", enco_hyst_ent, enco_hyst_dec );
                                 LCD_SetCursor(2,0);
-                                _delay_ms(1);
                                 LCD_Msg2LCD( &str_hyst_inf[0] );
                             }
 
@@ -460,7 +455,6 @@
                                     uint16_t enco_hyst_dec = val_enco % 10;     // parte decimal
                                 sprintf(&str_hyst_sup[0], "VALOR: %d.%d     ", enco_hyst_ent, enco_hyst_dec );
                                 LCD_SetCursor(2,0);
-                                _delay_ms(1);
                                 LCD_Msg2LCD( &str_hyst_sup[0] );
                                 
                             }

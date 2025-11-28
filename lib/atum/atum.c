@@ -13,7 +13,7 @@
     #include "stdlib.h"
     #include "promm.h"
     #include "debouncing.h"
-    #include <util/delay.h>
+    // #include <util/delay.h>
     #include "ver_temperatura.h"
     #include "memoria_temperatura.h"
     #include "configurar_temperatura.h"
@@ -55,11 +55,9 @@
                 case CNT_TEMP_3: // case CNT_TEMP_4:
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("  SET TEMP  <--  ");
 
                     LCD_SetCursor(2, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("  SET HYST       ");
 
                     // si se presiona el eje cambio al modo 
@@ -69,11 +67,11 @@
                         //// modo_seteo = SETEO_T_DESEADA;
                         set_ = SETEADO;
                         LCD_SetCursor(2, 0);
-                        _delay_us(30);
                         LCD_Msg2LCD("  PRESSSS ");
                         LCD_SetCursor(1, 0);
                         LCD_Msg2LCD("  PRESSSS ");
                         // seteo_temp();
+                        enco_actualizar_set(RESET);
 
                     }enco_bot_ant = enco_bot;
 
@@ -83,11 +81,9 @@
                 case CNT_HYST_3: // case CNT_HYST_4:
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("  SET TEMP       ");
 
                     LCD_SetCursor(2, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("  SET HYST  <--  ");
 
                     // si se presiona el eje cambio al modo 
@@ -96,6 +92,7 @@
                         set_modo(SETEO_HISTERESYS);
                         //// modo_seteo = SETEO_HISTERESYS;
                         set_ = SETEADO;
+                        enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
                 }break; 
 
@@ -103,11 +100,9 @@
                 case CNT_ALAR_3: // case CNT_ALAR_4:
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD(" SET ALARMA <--  ");
 
                     LCD_SetCursor(2, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("   VOLVER        ");
 
                     // si se presiona el eje cambio al modo 
@@ -116,6 +111,7 @@
                         set_modo(SETEO_ALARMAS);
                         //// modo_seteo = SETEO_ALARMAS;
                         set_ = SETEADO;
+                        enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
 
                 }break;
@@ -124,11 +120,9 @@
                 case CNT_BACK_3: // case CNT_BACK_4: 
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD(" SET ALARMA      ");
 
                     LCD_SetCursor(2, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("   VOLVER   <--  ");
 
                     // si se presiona el eje cambio al modo 
@@ -139,8 +133,13 @@
                         // hacer que vuelva a la primera funcion XD
                         flg_back = 1;
                         set_ = SET;
+
+                        enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
                 }break;
+                if (cnt_modos >= CNT_BACK_3) cnt_modos = CNT_TEMP_1;
+    
+                
             }
             tiempo = get_time() + MUXomg;
 
@@ -170,7 +169,6 @@
                 case CARGA:
                 {
                     LCD_SetCursor(2, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("PARA EMPEZAR    ");
 
                     LCD_SetCursor(1, 0);
@@ -182,7 +180,6 @@
             case MODO_MEDICION:
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("VER MEDICION <-- ");
 
                     LCD_SetCursor(2, 0);
@@ -199,7 +196,6 @@
             case MODO_CONFIGURAR:
                 {
                     LCD_SetCursor(1, 0);
-                    _delay_us(30);
                     LCD_Msg2LCD("VER MEDICION     ");
 
                     LCD_SetCursor(2, 0);
@@ -225,8 +221,8 @@
             break;
         }
      
-        transmisor_ps();
-        recibir_comandos();
+        // transmisor_ps();
+        // recibir_comandos();
 
         if(flg_back == 1)
         {

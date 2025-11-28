@@ -38,7 +38,7 @@ int main()
 	/*Configuración de Puerto Serie*/
 	init();
 
-	mi_serial_begin(1000000);
+	mi_serial_begin(9600);
 
 	UCSR0B |= (1 << RXCIE0); // habilita las interrupciones de recepcion
 							 // del USART
@@ -51,6 +51,8 @@ int main()
 		asm("NOP"); // ILUVIT
 		// mood();
 		// menu_principal();
+        transmisor_ps();
+        recibir_comandos();
 
 		mood_atum();
 	}

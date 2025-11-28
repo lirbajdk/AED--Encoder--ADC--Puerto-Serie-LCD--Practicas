@@ -10,7 +10,7 @@
     #include "manjo_lcd.h"
     #include "stdio.h"
     #include "stdlib.h"
-    #include <util/delay.h>
+    // #include <util/delay.h>
     // #include "atum.h"
     #include "promm.h"
 

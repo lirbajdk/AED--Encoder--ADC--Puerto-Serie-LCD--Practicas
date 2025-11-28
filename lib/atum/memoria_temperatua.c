@@ -40,7 +40,7 @@
         /***************************************************
             SISTEMA DE MEMORIA (inicialmente con un default)
         ***************************************************/
-            uint16_t get_memoria_temp(uint8_t fila, uint8_t columna)
+            uint16_t get_memoria_temp(uint16_t fila, uint16_t columna)
             {                    
                 return memoria_set[fila][columna]; 
             }

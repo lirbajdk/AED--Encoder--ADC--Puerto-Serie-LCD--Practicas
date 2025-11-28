@@ -220,6 +220,11 @@
                 return numero_g;
             }
 
+            void enco_actualizar_set(uint8_t set)
+            {
+                numero_g = set;
+            }
+
     /***************************************************************
     *! ------GRUPO_2-----GRUPO_2-----GRUPO_2-----GRUPO_2-----H
     ***************************************************************/
@@ -424,7 +429,6 @@
         memset(str, 0, sizeof(str));
         sprintf(str, "VALOR: %4d    ", numero_g);
         LCD_SetCursor(1, 0);
-        _delay_ms(2);
         LCD_Msg2LCD(str);
     }
 
