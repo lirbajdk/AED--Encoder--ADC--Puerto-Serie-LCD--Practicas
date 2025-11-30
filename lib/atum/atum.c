@@ -151,6 +151,7 @@
 *****************************************************************************************************/ 
     void mood_atum()
     {
+
         cli();
         uint8_t current_count = get_ENCODER();
         sei();
@@ -161,20 +162,55 @@
             static uint16_t flag_modo = 0;
             static uint8_t set_ = 0;
 
-        if (set_ != SETEADO)
+           
+        uint16_t n_button = (uint32_t)get_AD(0) * 500 / 1024;
+        static uint16_t est_ant_bot = 0;
+        static uint8_t ctrl_nomencla = 0;
+        // static uint8_t unidad_temp= 0;
+
+        if (ctrl_nomencla == 0)
+        {
+            LCD_SetCursor(2, 0);
+            LCD_Msg2LCD("CELSIUS:    bot2 ");
+
+            LCD_SetCursor(1, 0);
+            LCD_Msg2LCD("FAHRANHEIT: bot1 ");
+            
+                ctrl_nomencla = SET;
+        }
+            else if ((n_button != APRETADO && est_ant_bot != SUELTO) && ctrl_nomencla == SET)
+            {
+                if (n_button != APRETADO && BOTON_2) 
+                {
+                    set_unit_system(CELSIUS);
+                    unit_system();
+                    ctrl_nomencla = 2;
+                }
+                if (n_button != APRETADO && BOTON_1) 
+                {
+                    set_unit_system(FAHRANHEIT);
+                    unit_system();
+                    ctrl_nomencla = 2;
+                }
+            
+            } est_ant_bot = n_button;
+
+
+        if (set_ != SETEADO && ctrl_nomencla == 2)
         {
 
             switch (current_count)
             {
                 case CARGA:
                 {
-                    LCD_SetCursor(2, 0);
-                    LCD_Msg2LCD("PARA EMPEZAR    ");
-
                     LCD_SetCursor(1, 0);
-                    LCD_Msg2LCD("GIRE EL ENCODER ");
+                LCD_Msg2LCD("GIRE EL ENCODER  ");
 
+                    LCD_SetCursor(2, 0);
+                    LCD_Msg2LCD("PARA EMPEZAR     ");
                     flag_modo = F_SIN_ELECCION;
+                    
+                    return;
                 }
                 break;
             case MODO_MEDICION:
@@ -230,9 +266,15 @@
             flag_modo = RESET;
             flg_back = RESET;
             funcion_flg_reset(RESET);
-
         }
-            select_ADC_ch(0);
+
+        if (n_button != APRETADO && est_ant_bot != SUELTO)
+        {
+            if (n_button != APRETADO && BOTON_4) ctrl_nomencla = RESET;
+
+        }est_ant_bot = n_button;
+        
+        select_ADC_ch(0);
     }
 
 

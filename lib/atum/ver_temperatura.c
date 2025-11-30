@@ -49,6 +49,7 @@
     ***************************************************************/ 
         uint16_t calcular_temperatura() 
         {
+
             uint16_t adc_val = (uint32_t)get_AD(1) * 1000 / 1023; // 0..1000
             
             uint32_t temp_ = (uint32_t)adc_val * 1000 / 443;   // 443 corresponde a 44.3 -> 100.0°C
@@ -154,8 +155,8 @@
 
                             //--- Separar temperatura en parte entera y decimal ---
                             // float temp_f = media_movil(temperatura);
-                                    uint8_t temp_ent = pote/10;      // parte entera
-                                    uint8_t temp_dec = pote % 10;     // parte decimal
+                                    uint16_t temp_ent = pote/10;      // parte entera
+                                    uint16_t temp_dec = pote % 10;     // parte decimal
 
                             //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
