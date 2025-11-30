@@ -193,11 +193,15 @@
                     ctrl_nomencla = 2;
                 }
             
-            } est_ant_bot = n_button;
+            } if (ctrl_nomencla != 2) est_ant_bot = n_button;
 
 
         if (set_ != SETEADO && ctrl_nomencla == 2)
-        {
+        {        
+            if (n_button != APRETADO && est_ant_bot != SUELTO)
+            {
+                if (n_button != APRETADO && BOTON_4) ctrl_nomencla = RESET;
+            }est_ant_bot = n_button;
 
             switch (current_count)
             {
@@ -268,12 +272,8 @@
             funcion_flg_reset(RESET);
         }
 
-        if (n_button != APRETADO && est_ant_bot != SUELTO)
-        {
-            if (n_button != APRETADO && BOTON_4) ctrl_nomencla = RESET;
 
-        }est_ant_bot = n_button;
-        
+
         select_ADC_ch(0);
     }
 

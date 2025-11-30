@@ -49,7 +49,8 @@
       alrm_sup_dec = (get_memoria_temp(MEMORIA_ALAR, SUPERIOR) & 0xFF);
       alrm_inf_ent = ((get_memoria_temp(MEMORIA_ALAR, INFERIOR) >> 8) & 0xFF);
       alrm_inf_dec = (get_memoria_temp(MEMORIA_ALAR, INFERIOR) & 0xFF);
-    
+      
+      unidad = (int8_t)get_unit_system();
     }
 
   /*****************************************************
@@ -90,34 +91,34 @@
         // ======= 1) Todavía no tengo comando =======
         if (comando == 0)
         {
-            if (c == '\n' || c == '\r') return;
-            comando = c;     // ej "A"
-            index = 0;
-            return;
+          if (c == '\n' || c == '\r') return;
+          comando = c;     // ej "A"
+          index = 0;
+          return;
         }
 
         // ======= 2) Estoy leyendo números =======
         if (c == '\n' || c == '\r')
         {
-            buffer[index] = '\0';
-            float valor = atof(buffer);
-            procesar_comando(comando, valor);
+          buffer[index] = '\0';
+          uint16_t valor = atoi(buffer);   // << ENTERO DIRECTO
+          procesar_comando(comando, valor);
 
-            comando = 0;
-            index = 0;
-            return;
+          comando = 0;
+          index = 0;
+          return;
         }
 
         if ((c >= '0' && c <= '9') || c == '.' || c == '-')
         {
-            if (index < sizeof(buffer)-1)
-            {
-                buffer[index++] = c;
-            }
+          if (index < sizeof(buffer)-1)
+          {
+              buffer[index++] = c;
+          }
         }
     }
 
-    void procesar_comando(char comando, float valor)
+    void procesar_comando(char comando, uint16_t valor)
     {
       if (comando == 'A')
         CTMAX = 10;
@@ -129,23 +130,27 @@
       {
         case 'a':
         {
-            set_memoria_temp(MEMORIA_HYST, SUPERIOR, (uint16_t)valor);
+            set_memoria_temp(MEMORIA_HYST, SUPERIOR, valor);
         }  break;
       
         case 's':
         {
-            set_memoria_temp(MEMORIA_HYST, INFERIOR, (uint16_t)valor);
+            set_memoria_temp(MEMORIA_HYST, INFERIOR, valor);
         }  break;
 
         case 'd':
         {
-            set_memoria_temp(MEMORIA_ALAR, SUPERIOR, (uint16_t)valor);
+            set_memoria_temp(MEMORIA_ALAR, SUPERIOR, valor);
         }  break;
         case 'f':
         {
-            set_memoria_temp(MEMORIA_ALAR, INFERIOR, (uint16_t)valor);
+            set_memoria_temp(MEMORIA_ALAR, INFERIOR, valor);
         }  break;
-                
+        case 'g':
+        {
+            set_memoria_temp(MEMORIA_TEMP, ENTERO, valor/10);
+            set_memoria_temp(MEMORIA_TEMP, DECIMAL_T, valor%10);
+        }  break;
 
       }
     }

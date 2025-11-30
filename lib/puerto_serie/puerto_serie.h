@@ -49,7 +49,7 @@ extern "C"
 
     int16_t rx_getchar(void);
     void recibir_comandos(void);
-    void procesar_comando(char comando, float valor);
+    void procesar_comando(char comando, uint16_t valor);
 
 
     /*********************************************************************************************************
@@ -61,6 +61,7 @@ extern "C"
         volatile uint16_t hyst_sup_ent, hyst_sup_dec, hyst_inf_ent, hyst_inf_dec;
         volatile uint16_t alrm_sup_ent, alrm_sup_dec, alrm_inf_ent, alrm_inf_dec;
         volatile uint16_t set_temp_enth, set_temp_entl, set_temp_dech, set_temp_decl;
+        volatile uint8_t unidad;
     /*********************************************************************************************************
         PROTOTIPOS DE ESTRUCTURAS/ENUM
     **********************************************************************************************************/

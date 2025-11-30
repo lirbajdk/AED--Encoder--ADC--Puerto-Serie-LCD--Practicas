@@ -46,6 +46,8 @@ extern "C" {
                 #define VER8 7
                 // #define CNT_BACK_3 11
                 // #define CNT_BACK_4 15
+        #define SI_CELSIUS if(unidad_temp == CELSIUS)
+        #define SI_FAHRANHEIT else if(unidad_temp == FAHRANHEIT)
 
 /*********************************************************************************************************
     PROTOTIPOS DE FUNCIONES GLOBALES
@@ -54,6 +56,8 @@ extern "C" {
         FUCIONES MEDICIÓN TEMPERATURA
     *****************************************************/
         void adquisidor_temp();
+        void ver_parametros(uint16_t pt100);
+
         uint16_t calcular_temperatura();
         
         uint8_t viajar_memoria(int8_t fila, int8_t columna);

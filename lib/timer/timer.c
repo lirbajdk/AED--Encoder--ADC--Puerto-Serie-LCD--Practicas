@@ -63,6 +63,7 @@
             mi_serial_write(set_temp_dech);  // 12
             mi_serial_write(set_temp_decl);  // 13
 
+            mi_serial_write(unidad);  // 14
         }
 
  //**para un supuesto pulsador

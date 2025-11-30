@@ -14,6 +14,7 @@
         #include <util/delay.h>
         #include "stdio.h"
         #include "stdlib.h"
+    #include "memoria_temperatura.h"
 
 /*********************************************************************************************************
  ------Interrupción por cambio en Puerto C (PCINT8-14)------
@@ -236,9 +237,13 @@
             /////////////////////////////
             void sistema_sube_baja(int8_t snt_g) // snt_g = sentido de giro
             {
+                uint16_t valor_limite_hyst;
+                    if (get_unit_system() == CELSIUS)           valor_limite_hyst = LIMITE_SUPERIOR_HYSTERESIS;
+                    else if (get_unit_system() == FAHRANHEIT)   valor_limite_hyst = LIMITE_F_SUPERIOR_HYSTERESIS;
+            
                 if (snt_g > 0) // giro horario
                 {
-                    if (valor_hyst < LIMITE_SUPERIOR_HYSTERESIS) // limite max
+                    if (valor_hyst < valor_limite_hyst) // limite max
                         valor_hyst++;
                 }
                 else if (snt_g < 0) // giro antihorario
@@ -301,9 +306,13 @@
             /////////////////////////////
             void sistema_sube_baja_alar(int8_t snt_g) // snt_g = sentido de giro
             {
+                uint16_t valor_limite_alar;
+                    if (get_unit_system() == CELSIUS)           valor_limite_alar = LIMITE_SUPERIOR_HYSTERESIS;
+                    else if (get_unit_system() == FAHRANHEIT)   valor_limite_alar = LIMITE_F_SUPERIOR_HYSTERESIS;
+            
                 if (snt_g > 0) // giro horario
                 {
-                    if (valor_alar < LIMITE_SUPERIOR_ALARMAS) // limite max
+                    if (valor_alar < valor_limite_alar) // limite max
                         valor_alar++;
                 }
                 else if (snt_g < 0) // giro antihorario
@@ -366,9 +375,13 @@
             /////////////////////////////
             void sistema_sube_baja_temp(int8_t snt_g) // snt_g = sentido de giro
             {
+                uint16_t valor_limite_temp;
+                    if (get_unit_system() == CELSIUS)           valor_limite_temp = LIMITE_SUPERIOR_HYSTERESIS;
+                    else if (get_unit_system() == FAHRANHEIT)   valor_limite_temp = LIMITE_F_SUPERIOR_HYSTERESIS;
+            
                 if (snt_g > 0) // giro horario
                 {
-                    if (valor_temp < LIMITE_SUPERIOR_TEMPERATURA) // limite max
+                    if (valor_temp < valor_limite_temp) // limite max
                         valor_temp++;
                 }
                 else if (snt_g < 0) // giro antihorario

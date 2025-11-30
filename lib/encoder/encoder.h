@@ -34,14 +34,20 @@ extern "C" {
     #define SPEED_DES 50 // velocidad del descuento
 
     
-    #define LIMITE_SUPERIOR_TEMPERATURA 800 // velocidad del descuento
-    #define LIMITE_INFERIOR_TEMPERATURA 0 // velocidad del descuento
-    #define LIMITE_SUPERIOR_HYSTERESIS 40 // velocidad del descuento
-    #define LIMITE_INFERIOR_HYSTERESIS 0 // velocidad del descuento
-    #define LIMITE_SUPERIOR_ALARMAS 40 // velocidad del descuento
-    #define LIMITE_INFERIOR_ALARMAS 0 // velocidad del descuento
-    #define VALOR_LIM 11 // velocidad del descuento
+    #define LIMITE_SUPERIOR_TEMPERATURA 800     // niveles para CELCIUS xd 
+    #define LIMITE_INFERIOR_TEMPERATURA 0       // niveles para CELCIUS xd 
+    #define LIMITE_SUPERIOR_HYSTERESIS 40       // niveles para CELCIUS xd 
+    #define LIMITE_INFERIOR_HYSTERESIS 0        // niveles para CELCIUS xd 
+    #define LIMITE_SUPERIOR_ALARMAS 40          // niveles para CELCIUS xd 
+    #define LIMITE_INFERIOR_ALARMAS 0           // niveles para CELCIUS xd 
+    #define VALOR_LIM 11                        // niveles xd 
 
+    #define LIMITE_F_SUPERIOR_TEMPERATURA 800     // niveles para FAHRANHEIT xd 
+    #define LIMITE_F_INFERIOR_TEMPERATURA 0       // niveles para FAHRANHEIT xd 
+    #define LIMITE_F_SUPERIOR_HYSTERESIS 100       // niveles para FAHRANHEIT xd 
+    #define LIMITE_F_INFERIOR_HYSTERESIS 0        // niveles para FAHRANHEIT xd 
+    #define LIMITE_F_SUPERIOR_ALARMAS 100          // niveles para FAHRANHEIT xd 
+    #define LIMITE_F_INFERIOR_ALARMAS 0           // niveles para FAHRANHEIT xd 
 /*********************************************************************************************************
  ****------PROTOTIPOS DE FUNCIONES-----
 *********************************************************************************************************/

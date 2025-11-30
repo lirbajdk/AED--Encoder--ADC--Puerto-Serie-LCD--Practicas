@@ -38,3 +38,17 @@ apra el 1
     //}//else multiplex(0, BINARIO_2);
     ////else PORTD &= ~(1<<4);
     //last_state = cnt;
+
+
+
+
+
+
+
+
+                //------//------Límites------//------//
+            // uint16_t temp_set = (get_memoria_temp(MEMORIA_TEMP, ENTERO)*10 + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T)));
+            // uint16_t hyst_inf = get_memoria_temp(MEMORIA_HYST, INFERIOR);
+            // uint16_t hyst_sup = get_memoria_temp(MEMORIA_HYST, SUPERIOR);
+            // uint16_t alar_inf = get_memoria_temp(MEMORIA_ALAR, INFERIOR);
+            // uint16_t alar_sup = get_memoria_temp(MEMORIA_ALAR, SUPERIOR);
