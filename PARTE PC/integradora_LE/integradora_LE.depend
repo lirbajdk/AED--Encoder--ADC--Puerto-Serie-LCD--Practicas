@@ -1,0 +1,45 @@
+# depslib dependency file v1.0
+1764532394 source:c:\users\ariel\desktop\conjunto glut\conjunto glut\integradora_le\main.cpp
+	<windows.h>
+	<GLUT/glut.h>
+	<GL/glut.h>
+	"fserie.h"
+	"utiles.h"
+	<stdint.h>
+	<stdio.h>
+	<locale.h>
+
+976681372 c:\users\ariel\desktop\conjunto glut\conjunto glut\glut\include\gl\glut.h
+	<windows.h>
+	<GL/gl.h>
+	<GL/glu.h>
+
+1651550074 c:\users\ariel\desktop\conjunto glut\conjunto glut\integradora_le\fserie.h
+	<sys/ioctl.h>
+	<asm/ioctls.h>
+	<termios.h>
+	<fcntl.h>
+	<unistd.h>
+	<string.h>
+	<stdlib.h>
+	<windows.h>
+	<assert.h>
+	<stdbool.h>
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+
+1697861392 c:\users\ariel\desktop\conjunto glut\conjunto glut\integradora_le\utiles.h
+	<stdbool.h>
+	<sys/ioctl.h>
+	<asm/ioctls.h>
+	<termios.h>
+	<fcntl.h>
+	<unistd.h>
+	<signal.h>
+	<assert.h>
+	"termios.h"
+	<stdlib.h>
+	<string.h>
+	<conio.h>
+
