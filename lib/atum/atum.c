@@ -42,7 +42,7 @@
         static uint8_t enco_bot_ant = 0;
 
         // static uint8_t flag_modo_ant = 0;
-        static uint8_t set_ = 0;
+        // static uint8_t set_ = 0;
         uint16_t cnt_modos = encoder_actualizar();
 
                 static uint32_t tiempo = 0;
@@ -65,13 +65,13 @@
                     {
                         set_modo(SETEO_T_DESEADA);
                         //// modo_seteo = SETEO_T_DESEADA;
-                        set_ = SETEADO;
+                        // set_ = SETEADO;
                         LCD_SetCursor(2, 0);
                         LCD_Msg2LCD("  PRESSSS ");
                         LCD_SetCursor(1, 0);
                         LCD_Msg2LCD("  PRESSSS ");
                         // seteo_temp();
-                        enco_actualizar_set(RESET);
+                        // enco_actualizar_set(RESET);
 
                     }enco_bot_ant = enco_bot;
 
@@ -91,8 +91,8 @@
                     {
                         set_modo(SETEO_HISTERESYS);
                         //// modo_seteo = SETEO_HISTERESYS;
-                        set_ = SETEADO;
-                        enco_actualizar_set(RESET);
+                        // set_ = SETEADO;
+                        // enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
                 }break; 
 
@@ -110,8 +110,8 @@
                     {
                         set_modo(SETEO_ALARMAS);
                         //// modo_seteo = SETEO_ALARMAS;
-                        set_ = SETEADO;
-                        enco_actualizar_set(RESET);
+                       //  set_ = SETEADO;
+                        // enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
 
                 }break;
@@ -132,13 +132,13 @@
                         //// modo_seteo = ESPERA_ORDEN;
                         // hacer que vuelva a la primera funcion XD
                         flg_back = 1;
-                        set_ = SET;
+                       //  set_ = SET;
 
-                        enco_actualizar_set(RESET);
+                        // enco_actualizar_set(RESET);
                     }enco_bot_ant = enco_bot;
                 }break;
-                if (cnt_modos >= CNT_BACK_3) cnt_modos = CNT_TEMP_1;
     
+                // enco_actualizar_set(RESET);
                 
             }
             tiempo = get_time() + MUXomg;
@@ -221,8 +221,8 @@
             break;
         }
      
-        // transmisor_ps();
-        // recibir_comandos();
+        transmisor_ps();
+        recibir_comandos();
 
         if(flg_back == 1)
         {

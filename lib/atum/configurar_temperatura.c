@@ -18,6 +18,7 @@
     // #include <util/delay.h>
     #include "atum.h"
     #include "promm.h"
+    #include "debouncing.h"
 
 /*********************************************************************************************************
  ****------DEFINES-----
@@ -559,19 +560,14 @@
             elegir_alar(lvl_alar);
 
         } break;
-
-        case SERIE_RS232:
-        {
-        } 
-        break;
         }
 
     }
 
-    uint8_t get_modo()
-    {
-
-    }
+    // uint8_t get_modo()
+    // {
+// 
+    // }
 
     void set_modo(uint8_t m)
     {

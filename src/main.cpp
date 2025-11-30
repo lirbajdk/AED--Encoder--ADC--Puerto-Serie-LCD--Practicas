@@ -51,8 +51,6 @@ int main()
 		asm("NOP"); // ILUVIT
 		// mood();
 		// menu_principal();
-        transmisor_ps();
-        recibir_comandos();
 
 		mood_atum();
 	}

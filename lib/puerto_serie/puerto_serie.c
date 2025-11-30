@@ -24,7 +24,7 @@
     void transmisor_ps()
     {
       // Leer la temperatura en grados Celsius del primer sensor en el bus (índice 0)
-      float tempC = calcular_temperatura();
+      float tempC = (float)calcular_temperatura();
 
       uint16_t temp = tempC * 100;
 

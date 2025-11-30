@@ -47,10 +47,13 @@
     /***************************************************************
      *& ***------MEDIR-----
     ***************************************************************/ 
-        float calcular_temperatura() 
+        uint16_t calcular_temperatura() 
         {
-            uint16_t adc_val = get_AD(1); // lectura 0..1023
-            return adc_val;
+            uint16_t adc_val = (uint32_t)get_AD(1) * 1000 / 1023; // 0..1000
+            
+            uint32_t temp_ = (uint32_t)adc_val * 1000 / 443;   // 443 corresponde a 44.3 -> 100.0°C
+            uint16_t val_prom = media_movil(temp_);
+            return val_prom;
         }
 
     /***************************************************************
@@ -69,7 +72,7 @@
             //------//------POTENCIOMETRO------//------//
                 // uint16_t poto_sf = (uint32_t)get_AD(1);// * 5000 / 1023; // mV
                 // uint16_t poto_sf = (uint32_t)get_AD(1); // mV
-                float pote = calcular_temperatura();//(media_movil(poto_sf) - 100) / 0.00385;// media_movil(poto_sf); // poto_sf; //
+                uint16_t pote = calcular_temperatura();//(media_movil(poto_sf) - 100) / 0.00385;// media_movil(poto_sf); // poto_sf; //
                 // uint16_t pote = ((R_FIJA * (((p_te * VCC) / ADC_RES) / (VCC - ((p_te * VCC) / ADC_RES)))) - 100) / 0.00385;
             //------//-------------------------//------//
             //pablo te amo. M
@@ -82,13 +85,14 @@
                 // float temperatura = (Rpt100 - 100) / 0.00385; // °C aproximado
             //------//------------------------------//------//
             //------//------Límites------//------//
-            float temp_set = (get_memoria_temp(MEMORIA_TEMP, ENTERO) + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T))/10);
-            float hyst_inf = (float)get_memoria_temp(MEMORIA_HYST, INFERIOR)/10;
-            float hyst_sup = (float)get_memoria_temp(MEMORIA_HYST, SUPERIOR)/10;
-            float alar_inf = (float)get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10;
-            float alar_sup = (float)get_memoria_temp(MEMORIA_ALAR, SUPERIOR)/10;
+            uint16_t temp_set = (get_memoria_temp(MEMORIA_TEMP, ENTERO)*10 + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T)));
+            uint16_t hyst_inf = get_memoria_temp(MEMORIA_HYST, INFERIOR);
+            uint16_t hyst_sup = get_memoria_temp(MEMORIA_HYST, SUPERIOR);
+            uint16_t alar_inf = get_memoria_temp(MEMORIA_ALAR, INFERIOR);
+            uint16_t alar_sup = get_memoria_temp(MEMORIA_ALAR, SUPERIOR);
 
-            if (get_time() >= tiempo) {
+            if (get_time() >= tiempo) 
+            {
                 // Evaluar estados térmicos
                 if (pote <= alar_inf) 
                     pt100_estado = LOWER_LEVEL_ACTIVATION;
@@ -132,14 +136,17 @@
                         break;
                 }
         
-                        uint16_t est_ver = encoder_actualizar();
-                        static uint32_t tiempo = 0;
+                tiempo = get_time() + MUXomg;
 
-                if (get_time() >= tiempo)//&& (numero_g == 0 && corriendo == 1))
-                {
+            }
+                        uint16_t est_ver = encoder_actualizar();
+
+
+                // if (get_time() >= tiempo2)//&& (numero_g == 0 && corriendo == 1))
+                // {
                     switch (est_ver)
                     {
-                        case VER1: case VER2:
+                        case VER1: case VER2: case VER5: case VER6:
                         {
                             //------ Mostrar en pantalla ------
                             char str1[20];
@@ -147,12 +154,12 @@
 
                             //--- Separar temperatura en parte entera y decimal ---
                             // float temp_f = media_movil(temperatura);
-                                    uint8_t temp_ent = (uint16_t)pote;      // parte entera
-                                    uint8_t temp_dec = (uint16_t)pote % 10;     // parte decimal
+                                    uint8_t temp_ent = pote/10;      // parte entera
+                                    uint8_t temp_dec = pote % 10;     // parte decimal
 
                             //if (temp_dec > 9) temp_dec = 9; // seguridad por redondeo
 
-                            sprintf(&str1[0], " T=%1d.%1dC       ", 
+                            sprintf(&str1[0], " T=%1d.%1dC           ", 
                                     temp_ent, temp_dec);
                             
                             LCD_SetCursor(1, 0);
@@ -164,7 +171,7 @@
 
                             //--- Separar temperatura en parte entera y decimal ---
 
-                                sprintf(str1_2, " Set=%d.%dC      ", 
+                                sprintf(str1_2, " Set=%d.%dC        ", 
                                         get_memoria_temp(MEMORIA_TEMP, ENTERO), 
 
                                         get_memoria_temp(MEMORIA_TEMP, DECIMAL_T));
@@ -173,7 +180,7 @@
                                 LCD_Msg2LCD(str1_2);
                         }break;
                     
-                        case VER3: case VER4:
+                        case VER3: case VER4: case VER7: case VER8:
                         {
                             //------ Segunda línea ------
                             char str2[20];
@@ -192,7 +199,7 @@
                             char str3[20];
                             memset(str3, 0, sizeof(str3));
                             
-                            sprintf(str3, "ALAR:%d.%d/%d.%d      ",    
+                            sprintf(str3, "ALAR: %d.%d/%d.%d      ",    
                                     get_memoria_temp(MEMORIA_ALAR, INFERIOR)/10, 
                                     get_memoria_temp(MEMORIA_ALAR, INFERIOR)%10, 
 
@@ -205,41 +212,12 @@
 
                         }break; 
                     
-                        case VER5: case VER6:
-                        // case CNT_ALAR_3: // case CNT_ALAR_4:
-                        {
 
-                        
-                        }break;
-                    
-                        case VER7: case VER8: 
-                        // case CNT_BACK_3: // case CNT_BACK_4: 
-                        {
-//                                 LCD_SetCursor(1, 0);
-//                                 _delay_us(30);
-//                                 LCD_Msg2LCD(" SET ALARMA      ");
-//                             
-//                                 LCD_SetCursor(2, 0);
-//                                 _delay_us(30);
-//                                 LCD_Msg2LCD("   V  ");
-//                             
-//                                 // si se presiona el eje cambio al modo 
-//                                 if (enco_bot == APRETADO && enco_bot_ant == SUELTO)
-//                                 {
-//                                     modo_seteo = ESPERA_ORDEN;
-//                                     // hacer que vuelva a la primera funcion XD
-//                                     flg_back = 1;
-//                                     // set_ = RESET;
-//                                 }enco_bot_ant = enco_bot;
-                        }break;
                     }
-                    tiempo = get_time() + MUXomg;
-                }
+                   //  tiempo2 = get_time() + MUXomg;
+                // }
 
-
-
-            }
-
+            
             if (n_button != APRETADO && est_ant_bot != APRETADO)
             {
                 // if (n_button != APRETADO && BOTON_1) numer_show ++;

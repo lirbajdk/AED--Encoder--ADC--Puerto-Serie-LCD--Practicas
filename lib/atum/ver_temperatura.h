@@ -54,7 +54,7 @@ extern "C" {
         FUCIONES MEDICIÓN TEMPERATURA
     *****************************************************/
         void adquisidor_temp();
-        float calcular_temperatura();
+        uint16_t calcular_temperatura();
         
         uint8_t viajar_memoria(int8_t fila, int8_t columna);
     

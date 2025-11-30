@@ -103,9 +103,9 @@ extern "C" {
         ESPERA_ORDEN,
         SETEO_T_DESEADA,
         SETEO_HISTERESYS,
-        SETEO_ALARMAS,
-        MIDIENDO,
-        SERIE_RS232
+        SETEO_ALARMAS
+        // MIDIENDO
+        // SERIE_RS232
     } modos_set_t;
 
 
