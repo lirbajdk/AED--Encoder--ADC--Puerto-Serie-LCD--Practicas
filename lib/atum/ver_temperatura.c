@@ -52,7 +52,7 @@
             unit_t unidad_temp = get_unit_system();
             
             uint16_t adc_val = (uint32_t)get_AD(1) * 1000 / 1023;
-            uint32_t temp_ = (uint32_t)adc_val * 1000 / 443;   // 443 corresponde a 44.3 -> 100.0°C
+            uint32_t temp_ = ((uint32_t)adc_val * 1000 / 443)+180;   // 443 corresponde a 44.3 -> 100.0°C
                     
             uint16_t val_prom = 0;
 
@@ -102,12 +102,10 @@
             if (get_time() >= tiempo) 
             {
                 // Evaluar estados térmicos
-                if (pote <= get_memoria_temp(MEMORIA_ALAR, INFERIOR)) 
-                    pt100_estado = LOWER_LEVEL_ACTIVATION;
-                else if (pote >= get_memoria_temp(MEMORIA_ALAR, SUPERIOR))
+                //if (pote <= get_memoria_temp(MEMORIA_ALAR, INFERIOR)) pt100_estado = LOWER_LEVEL_ACTIVATION;
+                /*else*/ if (pote >= get_memoria_temp(MEMORIA_ALAR, SUPERIOR))
                     pt100_estado = UPPER_LEVEL_ACTIVATION;
-                else 
-                    pt100_estado = T_DESEADA_ACTIVATION;
+                else pt100_estado = T_DESEADA_ACTIVATION;
             
                 switch (pt100_estado) {
                     case LOWER_LEVEL_ACTIVATION:  // Muy frío: resistencia y ventilador encendidos, alarma activada
@@ -119,15 +117,15 @@
                     case T_DESEADA_ACTIVATION:  // Rango normal o cercano a temp_set
                         if (pote < get_memoria_temp(MEMORIA_HYST, INFERIOR)) {  // Muy frío (dentro de histéresis)
                             set_bit(PORTD, CALOVENTOR);      // Resistencia para calentar
-                            reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
+                            set_bit(PORTD, VENTILADOR);    // Ventilador apagado
                             reset_bit(PORTC, ALARMA);
                         } else if (pote < (get_memoria_temp(MEMORIA_TEMP, ENTERO)*10 + (get_memoria_temp(MEMORIA_TEMP, DECIMAL_T)))) {  // Subiendo hacia temp_set
-                            set_bit(PORTD, CALOVENTOR);      // Mantener resistencia
-                            reset_bit(PORTD, VENTILADOR);    // Ventilador apagado
+                            // set_bit(PORTD, CALOVENTOR);      // Mantener resistencia
+                            // set_bit(PORTD, VENTILADOR);    // Ventilador prendido
                             reset_bit(PORTC, ALARMA);
                         } else if (pote <= get_memoria_temp(MEMORIA_HYST, SUPERIOR)) {  // Normal (rango deseado)
                             reset_bit(PORTD, CALOVENTOR);    // Apagar resistencia
-                            set_bit(PORTD, VENTILADOR);      // Ventilador para circulación
+                            reset_bit(PORTD, VENTILADOR);      // Ventilador para circulación
                             reset_bit(PORTC, ALARMA);
                         } else {  // Calor leve (antes de alarma superior)
                             reset_bit(PORTD, CALOVENTOR);    // Apagar resistencia
@@ -137,8 +135,8 @@
                         break;
 
                     case UPPER_LEVEL_ACTIVATION:  // Calor extremo: todo apagado, alarma activada
-                        reset_bit(PORTD, CALOVENTOR);
-                        reset_bit(PORTD, VENTILADOR);
+                        set_bit(PORTD, CALOVENTOR);
+                        set_bit(PORTD, VENTILADOR);
                         set_bit(PORTC, ALARMA);
                         break;
                 }
